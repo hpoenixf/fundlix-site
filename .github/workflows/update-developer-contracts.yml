@@ -1,0 +1,110 @@
+name: Qualify verified developer documentation updates
+
+# One low-frequency fallback check. A maintainer may dispatch after a qualified
+# product release; unchanged identities never build, download tarballs or produce candidate artifacts.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-developer-contracts
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    if: github.repository_id == '1511357289' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test qualification logic
+        run: |
+          python3 docs-site/sync-developer-contracts.test.py
+          python3 docs-site/check-developer-update.test.py
+      - id: discover
+        name: Discover only qualified public releases and documented previews
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 docs-site/sync-developer-contracts.py --write
+          if git diff --quiet -- docs-site/developer-contracts.json; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - id: agent
+        if: steps.discover.outputs.changed == 'true'
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,appendFileSync} from 'node:fs'
+          import {validateLock} from './mount.mjs'
+          const lock=validateLock(JSON.parse(readFileSync('source-lock.json')))
+          appendFileSync(process.env.GITHUB_OUTPUT,'commit='+lock.agentEvidence.commit+'\n')
+          NODE
+      - uses: actions/checkout@v4
+        if: steps.discover.outputs.changed == 'true'
+        with:
+          repository: hpoenixf/fundlix
+          ref: ${{ steps.agent.outputs.commit }}
+          path: agent-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/finance/
+            /src/core/
+            /src/etf-compare-cli.mjs
+            /fixtures/wealth-life/
+            /fixtures/financial-report/
+            /fixtures/etf-compare/
+            /docs-site/ivv-disclosure.mjs
+            /docs/assets/brand/
+            /docs/contributor-checklist.md
+            /README.md
+            /README.zh-CN.md
+            /CONTRIBUTING.md
+      - name: Regenerate and verify the exact product-owned pages only
+        if: steps.discover.outputs.changed == 'true'
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict'
+          import {execFileSync} from 'node:child_process'
+          import {readFileSync} from 'node:fs'
+          const expected=JSON.parse(readFileSync('source-lock.json')).agentEvidence
+          const git=(...args)=>execFileSync('git',['-C','agent-source',...args],{encoding:'utf8'}).trim()
+          assert.equal(git('rev-parse','HEAD'),expected.commit)
+          assert.equal(git('rev-parse','HEAD^{tree}'),expected.tree)
+          assert.equal(git('status','--porcelain','--untracked-files=no'),'')
+          NODE
+          npm ci --ignore-scripts --no-audit --no-fund
+          node docs-site/build.mjs
+          node --test docs-site/developer-center.test.mjs
+          node docs-site/check.mjs
+          node docs-site/refresh-public-lock.mjs
+      - id: patch
+        if: steps.discover.outputs.changed == 'true'
+        name: Seal one reviewable patch; no publish permission
+        run: |
+          git diff --binary > "$RUNNER_TEMP/developer-update.patch"
+          git show HEAD:docs-site/check-developer-update.py | python3 - \
+            --patch "$RUNNER_TEMP/developer-update.patch" \
+            --manifest "$RUNNER_TEMP/developer-update-manifest.json"
+          sha256sum "$RUNNER_TEMP/developer-update.patch" "$RUNNER_TEMP/developer-update-manifest.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.discover.outputs.changed == 'true'
+        with:
+          name: developer-contract-update
+          path: |
+            ${{ runner.temp }}/developer-update.patch
+            ${{ runner.temp }}/developer-update-manifest.json
+          retention-days: 3
+          if-no-files-found: error

@@ -40,6 +40,7 @@ Fundlix DevOps: https://hpoenixf.com/fundlix/zh-CN/#devops
 
 首页: https://hpoenixf.com/fundlix/zh-CN/
 Fundlix Agent: https://hpoenixf.com/fundlix/zh-CN/product/
+开发者文档: https://hpoenixf.com/fundlix/zh-CN/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/zh-CN/data/
 Fundlix Eval: https://hpoenixf.com/fundlix/zh-CN/eval/
 Fundlix Suite: https://hpoenixf.com/fundlix/zh-CN/suite/

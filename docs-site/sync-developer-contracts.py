@@ -1,0 +1,435 @@
+#!/usr/bin/env python3
+"""Read only official release evidence; write deterministic candidate pins, never publish.
+
+No product package is installed or executed here. New npm versions must match the
+official manifest, tarball integrity, exact tag/source, and documented paths.
+"""
+import argparse
+import base64
+import copy
+import hashlib
+import io
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import subprocess
+import tarfile
+import urllib.error
+import urllib.parse
+import urllib.request
+
+HERE = Path(__file__).resolve().parent
+CATALOG = HERE / "developer-catalog.json"
+CONTRACTS = HERE / "developer-contracts.json"
+PACKAGES = HERE / "package-versions.json"
+PIN = re.compile(r"[0-9a-f]{40}\Z")
+SEMVER = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\Z")
+SRI = re.compile(r"sha512-[A-Za-z0-9+/]{86}==\Z")
+MAX_DOWNLOAD = 32 * 1024 * 1024
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+class RejectRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        raise ValueError("Unexpected redirect from official endpoint")
+
+
+def request(url, limit=MAX_DOWNLOAD):
+    parsed = urllib.parse.urlsplit(url)
+    require(parsed.scheme == "https" and parsed.netloc in
+            ("registry.npmjs.org", "api.github.com"), "Unexpected source origin")
+    headers = {"Accept": "application/json", "User-Agent": "Fundlix-site-public-docs"}
+    if parsed.netloc == "api.github.com" and os.environ.get("GH_TOKEN"):
+        headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
+        headers["X-GitHub-Api-Version"] = "2022-11-28"
+    opener = urllib.request.build_opener(RejectRedirect())
+    with opener.open(urllib.request.Request(url, headers=headers), timeout=45) as response:
+        require(response.status == 200, "Official source did not return HTTP 200")
+        payload = response.read(limit + 1)
+        require(len(payload) <= limit, "Oversized public source response")
+        return payload
+
+
+def api(repo, path, get=request):
+    require(re.fullmatch(r"hpoenixf/fundlix(?:-[a-z]+)?", repo), "Unknown product repository")
+    return json.loads(get("https://api.github.com/repos/" + repo + ("/" + path if path else "")))
+
+
+def version_parts(version):
+    require(isinstance(version, str) and SEMVER.fullmatch(version), "Not a stable release")
+    return tuple(map(int, version.split(".")))
+
+
+def forward(before, after):
+    require(version_parts(after) >= version_parts(before), "Unexpected release downgrade")
+
+
+def package_name(key):
+    return "@fundlix/" + key
+
+
+def package_identity(key, cfg, metadata, before):
+    version = metadata.get("version")
+    forward(before["version"], version)
+    name = package_name(key)
+    require(metadata.get("name") == name, "Unexpected npm identity")
+    origin = metadata.get("repository", {}).get("url", "").removeprefix("git+").removesuffix(".git")
+    historical_suite = (key == "suite" and version == before["version"] and
+                        origin == "https://github.com/hpoenixf/agent-engineering-suite")
+    require(origin == "https://github.com/" + cfg["repository"] or historical_suite,
+            "Unexpected npm repository")
+    dist = metadata.get("dist", {})
+    expected = "https://registry.npmjs.org/" + name + "/-/" + key + "-" + version + ".tgz"
+    require(dist.get("tarball") == expected and SRI.fullmatch(dist.get("integrity", "")),
+            "Unexpected npm artifact identity")
+    return version, expected, dist["integrity"]
+
+
+def normalized_path(value):
+    require(isinstance(value, str), "Invalid package entry path")
+    value = value.removeprefix("./")
+    path = PurePosixPath(value)
+    require(not path.is_absolute() and str(path) == value and
+            all(x not in ("..", ".", "") for x in value.split("/")) and
+            re.fullmatch(r"[A-Za-z0-9_@./-]+", value), "Unsupported package entry path")
+    return value
+
+
+def surface(manifest):
+    """Return declared keys, bins and type paths; no inferred wildcard or main API."""
+    exports = manifest.get("exports")
+    names, paths, types = set(), set(), set()
+
+    def walk(value, type_condition=False):
+        if value is None:
+            return
+        if isinstance(value, str):
+            path = normalized_path(value)
+            paths.add(path)
+            if type_condition:
+                types.add(path)
+            return
+        if isinstance(value, list):
+            for item in value:
+                walk(item, type_condition)
+            return
+        require(isinstance(value, dict), "Unsupported export map")
+        for cond, target in value.items():
+            walk(target, type_condition or cond == "types")
+
+    if isinstance(exports, dict) and any(key.startswith(".") for key in exports):
+        for key, value in exports.items():
+            require(key == "." or (key.startswith("./") and
+                    normalized_path(key) == key[2:]), "Unsupported export key")
+            if value is not None:
+                names.add(key)
+            walk(value)
+    elif exports is not None:
+        names.add(".")
+        walk(exports)
+    bins = manifest.get("bin", {})
+    require(isinstance(bins, dict), "Unsupported CLI bin declaration")
+    for name, target in bins.items():
+        require(re.fullmatch(r"[A-Za-z0-9_-]+", name), "Unsafe CLI name")
+        paths.add(normalized_path(target))
+    for key in ("types", "typings"):
+        if manifest.get(key):
+            types.add(normalized_path(manifest[key]))
+            paths.add(normalized_path(manifest[key]))
+    return {"exports": sorted(names), "bins": sorted(bins), "declarations": sorted(types)}, paths
+
+
+def verify_tar(payload, name, version, integrity, manifest):
+    require("sha512-" + base64.b64encode(hashlib.sha512(payload).digest()).decode() == integrity,
+            "npm tarball SRI mismatch")
+    entries = {}
+    total = 0
+    with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as archive:
+        for member in archive:
+            require(len(entries) < 10000, "Too many package members")
+            require(member.name.startswith("package/") and
+                    normalized_path(member.name.rstrip("/")) == member.name.rstrip("/"),
+                    "Unsafe npm package path")
+            if member.isdir():
+                continue
+            require(member.isfile() and member.name not in entries, "Unexpected tar member")
+            total += member.size
+            require(total <= 128 * 1024 * 1024, "Expanded package too large")
+            entries[member.name] = member
+        require("package/package.json" in entries, "Missing archived manifest")
+        raw = archive.extractfile(entries["package/package.json"]).read()
+        obj = json.loads(raw)
+        require(obj.get("name") == name and obj.get("version") == version and
+                obj.get("private", False) is False, "Archived package identity mismatch")
+        actual, paths = surface(obj)
+        public, _ = surface(manifest)
+        require(actual == public, "Registry and archived API declarations differ")
+        require(all("package/" + p in entries for p in paths), "Declared API entry missing in archive")
+    return {**actual, "evidence": "verified-tarball",
+            "sha256": hashlib.sha256(payload).hexdigest(),
+            "manifestSha256": hashlib.sha256(raw).hexdigest()}
+
+
+def npm_metadata(key, version, get):
+    return json.loads(get("https://registry.npmjs.org/" +
+                         urllib.parse.quote(package_name(key), safe="") + "/" + version))
+
+
+def tag_commit(repo, tag, get):
+    ref = api(repo, "git/ref/tags/" + urllib.parse.quote(tag, safe=""), get)["object"]
+    for _ in range(3):
+        require(PIN.fullmatch(ref["sha"]), "Invalid immutable tag object")
+        if ref["type"] == "commit":
+            return ref["sha"]
+        require(ref["type"] == "tag", "Unsupported tag object")
+        ref = api(repo, "git/tags/" + ref["sha"], get)["object"]
+    raise ValueError("Tag chain too deep")
+
+
+def commit_tree(repo, sha, get):
+    require(PIN.fullmatch(sha), "Invalid immutable source")
+    row = api(repo, "git/commits/" + sha, get)
+    require(row["sha"] == sha and PIN.fullmatch(row["tree"]["sha"]), "Invalid commit tree")
+    return row["tree"]["sha"]
+
+
+def document(repo, commit, path, get):
+    require(normalized_path(path) == path, "Unsafe doc path")
+    entry = api(repo, "contents/" + urllib.parse.quote(path, safe="/") + "?ref=" + commit, get)
+    require(entry.get("type") == "file" and entry.get("path") == path and
+            PIN.fullmatch(entry.get("sha", "")) and entry.get("encoding") == "base64", "Missing exact document")
+    body = base64.b64decode(entry["content"])
+    digest = hashlib.sha1(b"blob " + str(len(body)).encode() + b"\0" + body).hexdigest()
+    require(digest == entry["sha"], "Document blob digest mismatch")
+    return entry["sha"], body
+
+
+def source_docs(cfg, commit, get):
+    hashes, contents = {}, {}
+    for _, _, path in cfg["docs"]:
+        hashes[path], contents[path] = document(cfg["repository"], commit, path, get)
+    return hashes, contents
+
+
+def excerpt_items(spec, body):
+    """Deterministic bounded source declarations, not a generated paraphrase."""
+    text = body.decode("utf-8")
+    kind = spec["kind"]
+    if "heading" in spec:
+        match = re.search(r"^(#{1,6}) "+re.escape(spec["heading"])+r"\s*$", text, re.M)
+        require(match, "Documented interface section moved")
+        rest = text[match.end():]
+        following = re.search(r"^#{1,"+str(len(match[1]))+r"} ", rest, re.M)
+        text = rest[:following.start()] if following else rest
+    if kind == "markdown-codes":
+        values = [v for v in re.findall(r"(?<!`)\x60([^\x60\n]+)\x60(?!`)", text)
+                  if re.fullmatch(r"[a-z][A-Za-z0-9_]*(?:\([^\n]*\))?", v)
+                  and (re.search(r"[A-Z_]",v) or "(" in v)]
+    elif kind == "markdown-table":
+        values = re.findall(r"^\|\s*`([a-z][A-Za-z0-9_]+)`\s*\|", text, re.M)
+    elif kind == "markdown-bold-list":
+        values = []
+        for name,tail in re.findall(r"^- \*\*([^\n*]+)\*\*([^\n]*)", text, re.M):
+            inline = re.findall(r"`([^\n`]+)`",tail)
+            values.append(name + (": " + inline[0] if inline and len(inline[0]) <= 180 else ""))
+    elif kind == "typescript-functions":
+        values = [re.sub(r"\s+", " ", v).strip() for v in
+                  re.findall(r"^export (?:declare )?function [^\n;]+;[ \t]*(?=\n|$)", text, re.M)]
+    elif kind == "module-ids":
+        values = [m["id"] for m in json.loads(text)["modules"]]
+    elif kind == "cli-help":
+        values, seen = [], set()
+        for line in text.splitlines():
+            if re.match(r"^  fundlix [a-z]+", line):
+                command = re.split(r"\s{2,}|\s+#", line.strip(),maxsplit=1)[0]
+                verb = command.split()[1]
+                if verb not in seen:
+                    values.append(command)
+                    seen.add(verb)
+    else:
+        raise ValueError("Unsupported excerpt type")
+    bounded=[]
+    for value in values:
+        if isinstance(value,str) and 0<len(value)<=220 and not re.search(r"[\x00-\x1f\x7f]",value) and value not in bounded:
+            bounded.append(value)
+        if len(bounded)==8:
+            break
+    require(bounded, "No bounded source declarations in " + spec["path"])
+    return bounded
+
+
+def source_excerpts(cfg, bodies):
+    return [{"path":spec["path"],"items":excerpt_items(spec,bodies[spec["path"]])}
+            for spec in cfg.get("excerpts",[])]
+
+
+def source_record(cfg, commit, get):
+    repo = cfg["repository"]
+    docs, bodies = source_docs(cfg, commit, get)
+    return {"repository": repo, "repositoryId": cfg["repositoryId"], "kind": cfg["kind"], "commit": commit,
+            "tree": commit_tree(repo, commit, get), "documents": docs,
+            "excerpts": source_excerpts(cfg,bodies)}, bodies
+
+
+def qualify_npm(key, cfg, before, get, run_example=None):
+    latest = npm_metadata(key, "latest", get)
+    version, tar, integrity = package_identity(key, cfg, latest, before)
+    published = npm_metadata(key, version, get)
+    require(package_identity(key, cfg, published, before) == (version, tar, integrity),
+            "Version-specific metadata differs from latest")
+    fields, _ = surface(published)
+    require(surface(latest)[0] == fields, "Version-specific API differs from latest")
+    if version == before["version"]:
+        pkg = before["package"]
+        require(tar == pkg["tarball"] and integrity == pkg["integrity"] and
+                all(pkg[k] == v for k, v in fields.items()), "Published version mutated")
+        # Unchanged pins never download a package or rewrite output.
+        return before
+    payload = get(tar)
+    artifact = verify_tar(payload, package_name(key), version, integrity, published)
+    if key in ("data", "eval", "suite") and run_example:
+        run_example(key, version, tar, integrity, payload)
+    tag = cfg["tagPrefix"] + version
+    release = tag_commit(cfg["repository"], tag, get)
+    commit = release
+    candidate_sha = None
+    if key == "cli":
+        _, raw = document(cfg["repository"], release, ".github/cli-candidate.json", get)
+        candidate = json.loads(raw)
+        require(candidate["version"] == version and PIN.fullmatch(candidate["source"]) and
+                re.fullmatch(r"[0-9a-f]{64}", candidate["sha256"]) and
+                isinstance(candidate["artifact"], int) and candidate["artifact"] > 0,
+                "CLI release does not name an exact qualified source")
+        commit, candidate_sha = candidate["source"], candidate["sha256"]
+    row, bodies = source_record(cfg, commit, get)
+    if key == "cli":
+        literal = bodies["packages/cli/version.mjs"].decode().strip()
+        require(literal == "export const version = '" + version + "';",
+                "CLI candidate source version differs from released package")
+    else:
+        manifest = json.loads(bodies["package.json"])
+        require(manifest.get("name") == package_name(key) and manifest.get("version") == version,
+                "Tagged source manifest version differs from npm")
+        if key in ("data", "eval"):
+            require(surface(manifest)[0] == fields, "Tagged source API differs from archived npm")
+    row.update(version=version, tag=tag, releaseCommit=release,
+               package={"name": package_name(key), "tarball": tar, "integrity": integrity, **artifact})
+    if candidate_sha:
+        row["candidateArtifactSha256"] = candidate_sha
+    final = npm_metadata(key, "latest", get)
+    require(package_identity(key,cfg,final,before) == (version,tar,integrity) and
+            surface(final)[0] == fields and tag_commit(cfg["repository"],tag,get) == release,
+            "Latest or tag moved while qualifying")
+    return row
+
+
+def qualify_release(cfg, before, get):
+    repo = cfg["repository"]
+    latest = api(repo, "releases/latest", get)
+    tag = latest.get("tag_name", "")
+    require(tag.startswith("v") and not latest["draft"] and not latest["prerelease"],
+            "Not an official stable server release")
+    version = tag[1:]
+    forward(before["version"], version)
+    commit = tag_commit(repo, tag, get)
+    if version == before["version"]:
+        require(commit == before["releaseCommit"], "Previously published server tag moved")
+        return before
+    row, bodies = source_record(cfg, commit, get)
+    modules = json.loads(bodies["docs/module-status.json"])
+    require(modules["reviewedVersion"] == version and isinstance(modules["layers"], list) and modules["layers"],
+            "Architecture source does not match the server release")
+    row.update(version=version, tag=tag, releaseCommit=commit,
+               layers=[layer["title"] for layer in modules["layers"]])
+    require(api(repo, "releases/latest", get)["tag_name"] == tag and tag_commit(repo,tag,get) == commit,
+            "Server release moved during qualification")
+    return row
+
+
+def qualify_preview(key, cfg, before, get):
+    repo = cfg["repository"]
+    current = api(repo, "git/ref/heads/main", get)["object"]
+    require(current["type"] == "commit" and PIN.fullmatch(current["sha"]), "Invalid public preview source")
+    commit = current["sha"]
+    if commit == before["commit"]:
+        return before
+    row, bodies = source_record(cfg, commit, get)
+    if key == "pass":
+        pkg = json.loads(bodies["package.json"])
+        require(pkg.get("name") == "@fundlix/pass" and pkg.get("private") is True,
+                "Pass changed publication state; review before relabeling")
+        fields, _ = surface(pkg)
+        row["previewInterfaces"] = {k: fields[k] for k in ("exports", "bins")}
+    # Changes that don't touch any indexed public contract do not generate PRs.
+    if row["documents"] == before["documents"]:
+        return before
+    return row
+
+
+def verify_example(key, version, tar, integrity, payload):
+    # Keep the established no-key product example gate. The exact already
+    # verified archive is fed over stdin; no second download and no credentials.
+    script = """import { readFileSync } from 'node:fs';
+import { verifyExample } from './docs-site/verify-package-example.mjs';
+const [key,version,tarball,integrity] = process.argv.slice(1);
+const bytes=readFileSync(0);
+await verifyExample(key,{name:'@fundlix/'+key,version,dist:{tarball,integrity}},
+  async () => new Response(bytes,{status:200}));"""
+    subprocess.run(["node", "--input-type=module", "-e", script, key, version, tar, integrity],
+                   input=payload, cwd=HERE.parent, check=True, timeout=90,
+                   env={k:v for k,v in os.environ.items() if k in ("PATH","HOME","LANG")})
+
+
+def discover(catalog, current, get=request, run_example=verify_example):
+    result = copy.deepcopy(current)
+    require(list(catalog) == list(current["products"]), "Product catalog drift")
+    checked = set()
+    for key, cfg in catalog.items():
+        if cfg["repository"] not in checked:
+            repo = api(cfg["repository"], "", get)
+            require(repo["id"] == cfg["repositoryId"] and repo["full_name"] == cfg["repository"] and
+                    repo["private"] is False, "Repository identity or visibility changed")
+            checked.add(cfg["repository"])
+        before = current["products"][key]
+        require(before["repository"] == cfg["repository"] and before["kind"] == cfg["kind"] and
+                before["repositoryId"] == cfg["repositoryId"],
+                "Product identity changed")
+        if cfg["kind"] == "npm":
+            row = qualify_npm(key, cfg, before, get, run_example)
+        elif cfg["kind"] == "release":
+            row = qualify_release(cfg, before, get)
+        else:
+            require(cfg["kind"] == "preview", "Unknown product kind")
+            row = qualify_preview(key, cfg, before, get)
+        result["products"][key] = row
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    args = parser.parse_args()
+    current = json.loads(CONTRACTS.read_text())
+    catalog = json.loads(CATALOG.read_text())
+    next_ = discover(catalog,current)
+    if current == next_:
+        print("All developer contracts are current; no candidate write.")
+        return
+    keys = [k for k in current["products"] if current["products"][k] != next_["products"][k]]
+    print("Qualified changed contracts: " + ", ".join(keys))
+    if not args.write:
+        raise SystemExit(2)
+    # All checks above succeed before any write. No remote action is taken here.
+    CONTRACTS.write_text(json.dumps(next_, ensure_ascii=False, indent=2) + "\n")
+    pins = json.loads(PACKAGES.read_text())
+    for key in pins:
+        pins[key] = next_["products"][key]["version"]
+    PACKAGES.write_text(json.dumps(pins, indent=2) + "\n")
+
+if __name__ == "__main__":
+    main()

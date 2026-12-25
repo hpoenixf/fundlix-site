@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 1,
+  "products": {
+    "agent": {
+      "repository": "hpoenixf/fundlix",
+      "kind": "release",
+      "commit": "3db704a74bb53e78c37a81c3f034fb5c7f88b7d4",
+      "tree": "5bc7447c88c1592d96527cb2eae5d69cf4daa8b6",
+      "documents": {
+        "docs/module-status.json": "e31cc770bd472c41fa7585f7ae35d40faac7c575",
+        "docs/composition.md": "d013f3fd80372b29c3bf2242847b6333e38cd966",
+        "docs/research-project.md": "0336d49a30eb0b132b58b26311b3d6a8c1338f08",
+        "docs/local-gui.md": "8492226668bcf9c480bc6c0ac7f9070899db2865"
+      },
+      "version": "2.2.2",
+      "tag": "v2.2.2",
+      "releaseCommit": "3db704a74bb53e78c37a81c3f034fb5c7f88b7d4",
+      "layers": [
+        {
+          "en": "Inputs & triggers",
+          "zh": "任务输入与触发"
+        },
+        {
+          "en": "Identity, session & context",
+          "zh": "身份、会话与上下文"
+        },
+        {
+          "en": "Agent decisions & execution",
+          "zh": "Agent 决策与运行"
+        },
+        {
+          "en": "Tools & domain capabilities",
+          "zh": "工具与领域能力"
+        },
+        {
+          "en": "Publication & delivery",
+          "zh": "结果发布与交付"
+        },
+        {
+          "en": "User interfaces",
+          "zh": "用户界面"
+        }
+      ],
+      "repositoryId": 1434437757,
+      "excerpts": [
+        {
+          "path": "docs/research-project.md",
+          "items": [
+            "validateResearchConfig",
+            "createResearchProject({directory,config})",
+            "inspectResearchProject({projectDir})",
+            "updateResearchProject({projectDir,config,expectedConfigSha256})",
+            "importProjectSources({projectDir,files})",
+            "loadProjectSources({projectDir,manifestSha256})",
+            "submitResearchTask({projectDir,runId,question,sourceManifestSha256,authorization,memoryMode,memoryEntryIds,memoryIntents,taskTime,schedule})",
+            "workResearchTask({projectDir,runId,apiKey,hostSignal})"
+          ]
+        }
+      ]
+    },
+    "cli": {
+      "repository": "hpoenixf/fundlix",
+      "kind": "npm",
+      "commit": "66fd151aea4be49fd13e17f67592a8984db5cdc6",
+      "tree": "3e81736b5c74516eb4b7d92c9bf9c7a16a27dbc9",
+      "documents": {
+        "packages/cli/build.mjs": "53a07f475b5dc41e4be5925f5b5f89c8547dfc1b",
+        "packages/cli/fundlix.mjs": "b624ba22172b23d02bae22dd36549add7ce20592",
+        "packages/cli/version.mjs": "53eaa0ccf5ddff06e61e1dd918f456695cfbd4e5"
+      },
+      "version": "2.2.1",
+      "tag": "npm-cli-v2.2.1",
+      "releaseCommit": "2078fb7862f94572651735a94f35886ddf94fda1",
+      "package": {
+        "name": "@fundlix/cli",
+        "tarball": "https://registry.npmjs.org/@fundlix/cli/-/cli-2.2.1.tgz",
+        "integrity": "sha512-nZwqamuYN99Fgz21YC0jn8ubCunutPwxFB+qDLxZQnWzzZZnzOY6GBbJiQfPwfxyit7IkEsTWTO+XDW9FVmbbg==",
+        "exports": [],
+        "bins": [
+          "fundlix"
+        ],
+        "declarations": [],
+        "evidence": "published-registry-manifest"
+      },
+      "candidateArtifactSha256": "330e4fff03e18ec3683b69fe2a8670b05aaa1068e8ed3e436f30d80649d59774",
+      "repositoryId": 1434437757,
+      "excerpts": [
+        {
+          "path": "packages/cli/fundlix.mjs",
+          "items": [
+            "fundlix demo --case career-break",
+            "fundlix data",
+            "fundlix read RUN_ID"
+          ]
+        }
+      ]
+    },
+    "data": {
+      "repository": "hpoenixf/fundlix-data",
+      "kind": "npm",
+      "commit": "3f6ccd4a9b0959c0973c78366ce5046c3db4ba81",
+      "tree": "bbea908c65c23dea52f2b7180327d1a36dce9ce4",
+      "documents": {
+        "API.md": "9f554a0dfa95d1a0372f1df8c11a3361c9dae3ca",
+        "MCP.md": "ecfa6c35068acbc8138f69f70c8e517b3e38e420",
+        "PROVIDERS.md": "fb62321be9fa8977d22dfd4ecc43ae4df26563b4",
+        "CONNECT.md": "87297f224fe10b2bcb6061342fce382e4bbdb998",
+        "package.json": "559b1e6119bc66c24905d12f4615ee873305526a"
+      },
+      "version": "1.7.0",
+      "tag": "v1.7.0",
+      "releaseCommit": "3f6ccd4a9b0959c0973c78366ce5046c3db4ba81",
+      "package": {
+        "name": "@fundlix/data",
+        "tarball": "https://registry.npmjs.org/@fundlix/data/-/data-1.7.0.tgz",
+        "integrity": "sha512-v70x6fWGotEJuehJNsOAlquyJMNI+ptWzq/qexa4HExOYlZemTUShJVcvhMmtDWtGH2LnRFuaOKI+586XHB3WA==",
+        "exports": [
+          "."
+        ],
+        "bins": [
+          "fundlix-data",
+          "fundlix-data-mcp"
+        ],
+        "declarations": [
+          "dist/index.d.mts"
+        ],
+        "evidence": "verified-tarball",
+        "sha256": "ea91290b896cf83496e785b11f7d364e57d9fd89f48a205a781f869233efd91b",
+        "manifestSha256": "edaffcce159f881ebcc7a27500f0f7ffc55693106de3c132ad28bb916aa1195e"
+      },
+      "repositoryId": 1502908557,
+      "excerpts": [
+        {
+          "path": "API.md",
+          "items": [
+            "fundIdentity",
+            "fundQuery",
+            "fundObservation",
+            "knownBy",
+            "readFund(query, source, {signal})",
+            "selectFundObservation(query, rows)",
+            "selectFundHistory(query, rows, from)",
+            "latestAvailable"
+          ]
+        },
+        {
+          "path": "MCP.md",
+          "items": [
+            "list_data",
+            "describe_data",
+            "query_data"
+          ]
+        }
+      ]
+    },
+    "eval": {
+      "repository": "hpoenixf/fundlix-eval",
+      "kind": "npm",
+      "commit": "ea378d1355a9d727f5ce71fb85686ae198931b0a",
+      "tree": "74b87e04d8ee00f8333ea942a3510b750e5bfc33",
+      "documents": {
+        "index.d.ts": "99c5cefeb49b35d11b575587c810d2f8240592bc",
+        "core.d.ts": "ba717b887965c3e9d84b929150d9ada1426bbfa5",
+        "docs/cli.md": "d7d0210c78d3c62365904e61a7584ba0f76d8290",
+        "README.md": "6bbff8f867ab90b61bedf0587b6320601817e930",
+        "package.json": "dbbb46ac2bb3f763254869a1e35e3ed9ddd4a931"
+      },
+      "version": "0.8.0",
+      "tag": "v0.8.0",
+      "releaseCommit": "ea378d1355a9d727f5ce71fb85686ae198931b0a",
+      "package": {
+        "name": "@fundlix/eval",
+        "tarball": "https://registry.npmjs.org/@fundlix/eval/-/eval-0.8.0.tgz",
+        "integrity": "sha512-boRLrkYPsT4cHSThmf0vNuk2WCzryxK/Sc3/Fke84eYsHDO7P0h1W3Zh5wuGw8C7Pef3ToZFLmyulSR1YABX9w==",
+        "exports": [
+          ".",
+          "./core"
+        ],
+        "bins": [
+          "fundlix-eval"
+        ],
+        "declarations": [
+          "core.d.ts",
+          "index.d.ts"
+        ],
+        "evidence": "published-registry-manifest"
+      },
+      "repositoryId": 1501940093,
+      "excerpts": [
+        {
+          "path": "core.d.ts",
+          "items": [
+            "export function evaluate(casesDocument: unknown, answersDocument: unknown): Evaluation;",
+            "export function toMarkdown(report: Evaluation): string;",
+            "export function questions(casesDocument: unknown): Question[];"
+          ]
+        }
+      ]
+    },
+    "suite": {
+      "repository": "hpoenixf/fundlix-suite",
+      "kind": "npm",
+      "commit": "0ca9e7f3fbac64a2cdc30e3b8d70ec1b2356cd55",
+      "tree": "baa3afe3ba3e50bee0c3bde797563fafea654904",
+      "documents": {
+        "catalog.json": "f9252af95a1e70f547a61f5e9af578f8d0924886",
+        "packaging/npm/README.md": "2ec2aa02297cbc0ffb7111b867f5f02c1013aff0",
+        "docs/installation.md": "a3c76fcfe8bab5d76c9a62b74b8dcd6d74ee9f76",
+        "package.json": "afc50fb33408ae8874180eb49c9209d34ca49d0f"
+      },
+      "version": "0.5.1",
+      "tag": "npm-v0.5.1",
+      "releaseCommit": "0ca9e7f3fbac64a2cdc30e3b8d70ec1b2356cd55",
+      "package": {
+        "name": "@fundlix/suite",
+        "tarball": "https://registry.npmjs.org/@fundlix/suite/-/suite-0.5.1.tgz",
+        "integrity": "sha512-tgvcyRIOBguVcpeVwgexiwTdttJD0l5jjw3ajngWoLRTB2kPba9UuhJK1TJwUp5VBy1fgXGaBXmnq9WsV1yyVA==",
+        "exports": [],
+        "bins": [
+          "agent-engineering-suite"
+        ],
+        "declarations": [],
+        "evidence": "published-registry-manifest"
+      },
+      "repositoryId": 1436819866,
+      "excerpts": [
+        {
+          "path": "catalog.json",
+          "items": [
+            "spec-flow",
+            "history",
+            "architecture",
+            "grilling",
+            "code-review",
+            "docs-maintenance",
+            "maturity",
+            "roadmap"
+          ]
+        }
+      ]
+    },
+    "pass": {
+      "repository": "hpoenixf/fundlix-pass",
+      "kind": "preview",
+      "commit": "34188ddcbe202929fa851ec1bfd1756c1bb96468",
+      "tree": "9a9f18f4501498a94db4cda5a0f228d9c7ef220b",
+      "documents": {
+        "README.md": "fb83e76a5ddfed4630c7fddded2a42c47849c93c",
+        "docs/records-and-sync.md": "8578cbc242b2017b3b8232f3f861f4669ed9c5c2",
+        "docs/conversation-import.md": "23fb06396c62c0eb73ca77b62ee0b49a92e31b2b",
+        "docs/mcp-stdio.md": "c09002e5067e41787469afc41f4f01e097dd1f90",
+        "docs/security.md": "0972470e307a8392be78ec47fc35863b6b4e994c",
+        "package.json": "fd2b8a698d8eae763eb7575968fabd73e2d50528"
+      },
+      "previewInterfaces": {
+        "exports": [
+          ".",
+          "./conversation-import",
+          "./synthetic"
+        ],
+        "bins": [
+          "fundlix-pass",
+          "fundlix-pass-mcp"
+        ]
+      },
+      "repositoryId": 1511303979,
+      "excerpts": [
+        {
+          "path": "docs/records-and-sync.md",
+          "items": [
+            "initPass(options, {members})",
+            "openPass(options)",
+            "exportRecords",
+            "previewImport",
+            "commitImport"
+          ]
+        },
+        {
+          "path": "docs/mcp-stdio.md",
+          "items": [
+            "read_context",
+            "structuredContent"
+          ]
+        }
+      ]
+    },
+    "devops": {
+      "repository": "hpoenixf/fundlix-devops",
+      "kind": "preview",
+      "commit": "db4f45ad6623f12fd7b95d5495254e040e86726a",
+      "tree": "457af40b904e4838fdd5b7dfc409e3b4ec9d443c",
+      "documents": {
+        "README.md": "db5c4d2c406bd600db22503800c10c3d3048b3df",
+        "protocol/PROTOCOL.md": "75ee5bf9eac204c7e46db55080dd5bbf545faea7",
+        "artifacts/README.md": "94a8d118032e6034fa8548bc0b6f6d410c0ec699",
+        "host/README.md": "ab9093437908376c5b6952ff4c6358316321fe72",
+        "protocol/deploy_protocol.py": "bc253a04ed1f3a728404d560d4b88d7d5e40a98f",
+        "artifacts/artifact.mjs": "39a9e91c7a2c011cabd0c0a3bc89139c64a80054"
+      },
+      "repositoryId": 1508717599,
+      "excerpts": [
+        {
+          "path": "protocol/PROTOCOL.md",
+          "items": [
+            "Target manifest: deploy-target@1",
+            "Exact request: {target, manifestDigest, operation, origin:{issuer,repositoryId,eventId}, artifact:{repositoryId,revision,digest:{algorithm:'sha256',value}}, generation, issuedAt, expiresAt}",
+            "Read-only observation: {receiptId, requestId, manifestDigest, artifact, phase, outcome, checks}"
+          ]
+        }
+      ]
+    }
+  }
+}
