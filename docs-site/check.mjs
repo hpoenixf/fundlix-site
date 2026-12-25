@@ -16,7 +16,7 @@ execFileSync(process.execPath, [build, '--check'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--test', ...['sync-package-versions.test.mjs', 'local-address.test.mjs', 'household-trial.test.mjs', 'analytics.test.mjs'].map(name => fileURLToPath(new URL(name, import.meta.url)))], { stdio: 'inherit' });
 const base = 'https://hpoenixf.com/fundlix/';
 const zh = 'zh-CN/';
-const files = [...developerPublicFiles.filter(path=>!path.endsWith('index.html')), 'llms.txt', 'analytics.js', 'local-address.js', 'assets/fundlix-logo.svg', 'assets/xiaoling.png', 'docs.css', 'sitemap.xml', 'overview.txt', zh + 'overview.txt'];
+const files = [...developerPublicFiles.filter(path=>!path.endsWith('index.html')), 'llms.txt', 'analytics.js', 'local-address.js', 'assets/fundlix-logo.svg', 'assets/xiaoling.png', 'assets/xiaoling-128.png', 'docs.css', 'sitemap.xml', 'overview.txt', zh + 'overview.txt'];
 const pages = [...slugs,...developerRoutes].flatMap((slug) => [slug, zh + slug]);
 const expectedFiles = [...files, ...pages.map((p) => p + 'index.html')].sort();
 function actualFiles(path = '') {
@@ -231,7 +231,7 @@ for (const [page, html] of docs) {
     const images = [...html.matchAll(/<img\s+([^>]+)>/g)];
     const mascot = images.filter(([, attributes]) => {
       const src = attributes.match(/(?:^|\s)src="([^"]+)"/)?.[1];
-      return src && new URL(src, label).href === base + 'assets/xiaoling.png';
+      return src && new URL(src, label).href === base + 'assets/xiaoling-128.png';
     });
     assert.equal(mascot.length, 1, label + ' mascot image');
     const alt = mascot[0][1].match(/(?:^|\s)alt="([^"]*)"/)?.[1];
@@ -529,6 +529,15 @@ function readApprovedAsset(name) {
   const approved = readFileSync(resolve(brandRoot, name));
   assert.ok(output.equals(approved), 'Public asset differs from approved source: ' + name);
   return output;
+}
+// The 38px portrait and favicon must not download the 1254px social preview.
+const icon = readFileSync(resolve(root, 'assets', 'xiaoling-128.png'));
+assert.equal(icon.readUInt32BE(16),128);
+assert.equal(icon.readUInt32BE(20),128);
+assert.ok(icon.length < 24 * 1024, 'Mascot icon exceeds its lightweight budget');
+for (const page of pages) {
+  const html = readFileSync(resolve(root, page, 'index.html'), 'utf8');
+  assert.match(html, /<link rel="icon"[^>]*href="[^"]*assets\/xiaoling-128\.png"/, 'Small favicon: ' + page);
 }
 const png = readApprovedAsset('xiaoling.png');
 assert.equal(png.readUInt32BE(16), 1254);

@@ -972,7 +972,7 @@ function render(lang, i) {
     metadata(lang, i),
     '<script type="module" src="' + p + 'analytics.js"></script>',
     ...(i === 2 ? ['<script type="module" src="' + p + 'local-address.js"></script>'] : []),
-    '<link rel="icon" type="image/png" href="' + p + 'assets/xiaoling.png">',
+    '<link rel="icon" type="image/png" href="' + p + 'assets/xiaoling-128.png">',
     '<link rel="stylesheet" href="' + p + 'docs.css">',
     '</head><body><a class="skip" href="#content">' + text(c.skip) + '</a>',
     '<header class="top"><div class="shell head"><a class="brand" href="' +

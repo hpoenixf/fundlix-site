@@ -12,7 +12,7 @@ import { validateLock } from '../mount.mjs';
 const root=fileURLToPath(new URL('./public/',import.meta.url));
 const lockPath=new URL('../source-lock.json',import.meta.url);
 const lock=validateLock(JSON.parse(readFileSync(lockPath,'utf8')));
-const fixed=[...developerPublicFiles,'llms.txt','analytics.js','local-address.js','assets/fundlix-logo.svg','assets/xiaoling.png','docs.css','sitemap.xml','overview.txt','zh-CN/overview.txt'];
+const fixed=[...developerPublicFiles,'llms.txt','analytics.js','local-address.js','assets/fundlix-logo.svg','assets/xiaoling.png','assets/xiaoling-128.png','docs.css','sitemap.xml','overview.txt','zh-CN/overview.txt'];
 const expected=[...fixed,...slugs.flatMap(slug=>[slug+'index.html','zh-CN/'+slug+'index.html'])].sort();
 function walk(path=''){
   return readdirSync(resolve(root,path),{withFileTypes:true}).flatMap(entry=>{
