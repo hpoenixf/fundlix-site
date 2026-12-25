@@ -26,3 +26,16 @@
 @media(max-width:670px){.hero h1{font-size:clamp(2.65rem,10vw,3.6rem)}.hero-question{margin-bottom:13px}.hero-questions{font-size:13px;margin-bottom:20px}.scenes-grid{grid-template-columns:1fr;gap:13px}.scene-card{padding:20px}.scene-demo{padding-top:14px}}
 
 .source-code{overflow:auto;background:#eef5f0;border-radius:12px;padding:1rem;color:#103437;font-size:.93rem}.footer a{color:inherit;text-decoration:underline;text-underline-offset:.18em}
+/* Product-first landing: two short areas after the hero, no architecture panel. */
+.hero-layout{min-height:520px;padding:clamp(44px,5.5vw,74px) 0;gap:clamp(25px,4.5vw,62px)}
+.hero .lead{margin:18px 0 24px;max-width:37ch}
+.passport-stage{padding:.5rem 0}
+.scenes.section{padding:clamp(44px,5.8vw,74px) 0}
+.scenes .section-heading{margin-bottom:25px}
+.scenes .scene-card{padding:clamp(18px,2vw,25px)}
+.pass-boundary{padding:22px 0;background:#f1f8f4;border-top:1px solid var(--line)}
+.pass-boundary p{display:flex;gap:12px;align-items:flex-start;margin:0;color:#355650;font-size:.94rem;line-height:1.65}
+.pass-boundary .ico{flex:0 0 20px;width:20px;height:20px;margin-top:2px;color:var(--leaf)}
+.footer{padding:20px 0}
+@media(max-width:850px){.hero-layout{min-height:0}}
+@media(max-width:670px){.hero-layout{padding:32px 0 28px;gap:22px}.hero h1{font-size:clamp(2.7rem,10.6vw,3.8rem)}.hero .badge{margin-bottom:13px}.hero .lead{margin:14px 0 20px}.passport-stage{padding:0 .25rem}.scenes.section{padding:38px 0}.scenes .section-heading{margin-bottom:19px}.pass-boundary{padding:17px 0}}

@@ -58,15 +58,21 @@ def check():
         assert alternates == locales
         robots = [a["content"] for t, a in parsed.tags if t == "meta" and a.get("name") == "robots"]
         assert robots == ["index,follow"]
-        assert {"main", "scenarios", "architecture", "try", "status"}.issubset(parsed.ids)
+        assert {"main", "scenarios", "status"}.issubset(parsed.ids)
+        assert not ({"architecture", "flow", "ecosystem", "try", "data"} & parsed.ids)
+        assert sum(tag == "section" for tag, _ in parsed.tags) == 2
+        assert sum(tag == "article" for tag, _ in parsed.tags) == 3
+        assert not any(tag in {"pre", "code"} for tag, _ in parsed.tags)
+        assert not any("architecture-" in attrs.get("src", "") for _, attrs in parsed.tags)
         links = [a["href"] for t, a in parsed.tags if t == "a" and "href" in a]
-        assert REPO in links and REPO + "/blob/main/docs/security.md" in links
+        assert links.count(REPO) == 1
+        assert ("en/" if lang == "zh-CN" else "../") in links
         assert ("https://fundlix.net/zh-CN/" if lang == "zh-CN" else "https://fundlix.net/") in links
         visible = " ".join(parsed.texts)
-        for phrase in (["MIT", "仅合成数据", "未发布 npm", "只读 stdio MCP", "Node.js 24.24.0", "真实密钥管理"] if lang == "zh-CN"
-                       else ["MIT", "Synthetic-only", "no npm release", "read-only stdio MCP", "Node.js 24.24.0", "real key management"]):
+        for phrase in (["MIT", "仅合成数据", "未发布 npm", "凭证功能尚未支持", "不要输入真实个人资料"] if lang == "zh-CN"
+                       else ["MIT", "Synthetic-only", "no npm release", "Credentials are not supported", "do not enter real personal data"]):
             assert phrase.casefold() in visible.casefold(), (relative, phrase)
-        assert not re.search(r"仓库仍为私有|仓库私有|repository (?:is|remains) private|AGY/Gemini|Ant Fund|蚂蚁基金", visible, re.I)
+        assert not re.search(r"仓库仍为私有|仓库私有|repository (?:is|remains) private|AGY/Gemini|Ant Fund|蚂蚁基金|第二个产品|第二个独立产品|产品\s*02|product\s*02|四层架构|four.layer|工程设计|engineering design|stdio MCP|Node.js|npm test", visible, re.I)
         for tag, attrs in parsed.tags:
             for key in ("src", "href"):
                 if key not in attrs:
@@ -74,7 +80,7 @@ def check():
                 value = attrs[key]
                 part = urlsplit(value)
                 if part.netloc or part.scheme:
-                    assert key == "href" and value in {*locales.values(), REPO, REPO + "/blob/main/docs/security.md",
+                    assert key == "href" and value in {*locales.values(), REPO,
                                                         "https://fundlix.net/", "https://fundlix.net/zh-CN/"}, (relative, value)
                 elif not part.path:
                     if part.fragment:
