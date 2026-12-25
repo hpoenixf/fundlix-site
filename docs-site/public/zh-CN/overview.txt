@@ -26,12 +26,12 @@ Fundlix Pass · 让记忆、家庭账本和保单记录跟着你，而不是跟�
 
 首页: https://hpoenixf.com/fundlix/zh-CN/
 Fundlix Agent: https://hpoenixf.com/fundlix/zh-CN/product/
-技术产品: https://hpoenixf.com/fundlix/zh-CN/engineering/
+研发中心: https://hpoenixf.com/fundlix/zh-CN/engineering/
 开发者文档: https://hpoenixf.com/fundlix/zh-CN/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/zh-CN/data/
 Fundlix Eval: https://hpoenixf.com/fundlix/zh-CN/eval/
 Fundlix Suite: https://hpoenixf.com/fundlix/zh-CN/suite/
-试用与文档: https://hpoenixf.com/fundlix/zh-CN/try/
+立即体验: https://hpoenixf.com/fundlix/zh-CN/try/
 技术文章: https://hpoenixf.com/fundlix/zh-CN/reading/
 路线图: https://hpoenixf.com/fundlix/zh-CN/roadmap/
 GitHub: https://github.com/hpoenixf/fundlix

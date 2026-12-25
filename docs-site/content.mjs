@@ -4,7 +4,7 @@ export { packages };
 export const copy = {
   en: {
     language: 'en',
-    labels: ['Home', 'Fundlix Agent', 'Try & docs', 'Roadmap', 'Articles', 'Fundlix Eval', 'Fundlix Suite', 'Fundlix Data', 'Developer documentation'],
+    labels: ['Home', 'Fundlix Agent', 'Try Fundlix', 'Roadmap', 'Articles', 'Fundlix Eval', 'Fundlix Suite', 'Fundlix Data', 'Developer documentation'],
     skip: 'Skip to content',
     nav: 'Product navigation',
     docs: 'Fundlix · Open-source product',
@@ -38,8 +38,8 @@ export const copy = {
       ],
       [
         'Follow the numbers behind a decision.',
-        'Calculate your own cash buffer in this browser, inspect examples or try the self-hosted workspace and CLI. Browser trials need no account or model key.',
-        'Fundlix trial and docs'
+        'Calculate your own cash buffer in this browser, then compare fund and retirement examples. You need no account or model key. Local setup is optional.',
+        'Try Fundlix'
       ],
       [
         'Build toward decisions you can revisit.',
@@ -212,23 +212,23 @@ export const copy = {
     limitsTitle: 'What the trial does not do',
     limits:
       'The bundled example uses synthetic data. It does not place trades, access a hosted account or send mail. The result is for research and education, not investment advice.',
-    roadmapTitle: 'Delivery stages, not date promises',
+    roadmapTitle: 'What can I do, and what is still ahead?',
     roadmap: [
       [
-        'Make the current workspace easier to use',
-        'The offline CLI and local PostgreSQL workspace are already available. The next polish pass should lower installation friction and improve the first-run experience.'
+        'Calculate with your own numbers',
+        'Check how long your cash might last, compare fund examples and explore retirement scenarios in your browser. No account or model key; your calculator inputs are not uploaded.'
       ],
       [
-        'Try real research deliberately',
-        'Optional real-model use is configured by the operator. We want to make the difference between demo data, real material and confirmed results clearer before expanding it.'
+        'Keep and revisit research reports',
+        'Set up the wealth workspace on your own computer, select the original evidence and reopen the same saved report. Real research, reminders and mail require authorized data, model and service configuration.'
       ],
       [
-        'A long-term wealth and life plan',
-        'Planned: compare retirement, savings and career paths from assumptions you choose. Keep a reproducible baseline and show why each scenario changes the result.'
+        'Explore portable data and memory',
+        'Fundlix Pass has a local synthetic-data preview of portable records and memories. It is not a released npm package, production vault or remote synchronization service. Do not use real personal data or credentials.'
       ],
       [
-        'Bring your preferences with you',
-        'Planned: preview and confirm relevant preferences from another assistant, without importing balances and trades as if they were verified records.'
+        'One long-term wealth and life plan',
+        'Our direction is to connect household goals, retirement, savings and career choices, and carry reviewed preferences between assistants. This wider workflow is still planned; balances and transactions need their own evidence.'
       ]
     ],
     scenario: [
@@ -259,7 +259,7 @@ export const copy = {
   },
   zh: {
     language: 'zh-CN',
-    labels: ['首页', 'Fundlix Agent', '试用与文档', '路线图', '技术文章', 'Fundlix Eval', 'Fundlix Suite', 'Fundlix Data', '开发者文档'],
+    labels: ['首页', 'Fundlix Agent', '立即体验', '路线图', '技术文章', 'Fundlix Eval', 'Fundlix Suite', 'Fundlix Data', '开发者文档'],
     skip: '跳到正文',
     nav: '产品导航',
     docs: 'Fundlix · 开源产品',
@@ -293,8 +293,8 @@ export const copy = {
       ],
       [
         '选一个问题，看看怎么算。',
-        '先在浏览器试算自己的备用金，再看基金与养老示例；也可在本机启动工作台与命令行。浏览器试算无需账号或模型密钥。',
-        'Fundlix 试用与文档'
+        '先在浏览器试算自己的备用金，再看基金与养老示例。无需安装、登录或模型密钥；想在本机继续研究时再了解安装方式。',
+        'Fundlix 立即体验'
       ],
       [
         '把重要决定留成可以回看的方案。',
@@ -463,23 +463,23 @@ export const copy = {
     limitsTitle: '试用不包括什么',
     limits:
       '自带例子用合成数据，不下单、不读线上账户、不发邮件。结果用于研究和学习，不是投资建议。',
-    roadmapTitle: '按可验证的交付阶段看，不是发布日期',
+    roadmapTitle: '现在能做什么？下一步做什么？',
     roadmap: [
       [
-        '让这版工作台更好上手',
-        '离线命令行和本机 PostgreSQL 工作台现在就能试。接下来优先降低安装门槛，让第一次报告更容易跑出来、核对清楚。'
+        '用自己的数字试算',
+        '在浏览器试算现金能撑多久，看看基金对比和退休方案的示例。无需登录或模型密钥；计算器中的数字不会上传。'
       ],
       [
-        '把真实研究配置得明明白白',
-        '真实模型是操作员显式配置的可选路径。扩展前，先把合成示例、自有资料、已经确认的结果区分清楚。'
+        '保存并回看研究报告',
+        '在自己的电脑上运行财富工作台，选定原始资料，再回看同一份报告。真实研究、提醒和邮件需要配置有权使用的数据、模型和服务。'
       ],
       [
-        '把财富规划和人生选择放在一起',
-        '规划中：围绕自己选择的退休、储蓄或职业路径做长期情景比较，保留可复算基线，并说明差额从哪来。'
+        '探索数据和记忆如何跟着自己',
+        'Fundlix Pass 目前只有本地合成数据示例，可以探索记录和记忆的迁移。未发行 npm，也不是生产级保险库或远程同步服务。不要放入真实个人资料或凭据。'
       ],
       [
-        '换工具时，少重复介绍自己',
-        '规划中：从其他助手带入长期偏好，先预览再确认；余额、交易和持仓仍须独立核对，不能用聊天记忆代替。'
+        '把长期财富规划和人生选择连起来',
+        '愿景是联动家庭目标、退休、储蓄和职业选择，并让经过确认的偏好跟着你。完整流程仍在规划中；余额、交易和持仓需要独立核对。'
       ]
     ],
     scenario: [
@@ -513,7 +513,7 @@ copy.en.pageTitles.push('Versioned API and architecture documentation | Fundlix'
 copy.zh.pageTitles.push('版本化 API 与架构文档 | Fundlix');
 copy.en.headings.push(['Developer documentation', 'Find the published package APIs, exact architecture references and clearly labeled source previews for every Fundlix project.', 'Versioned developer reference']);
 copy.zh.headings.push(['开发者文档', '查阅各 Fundlix 项目的已发行 API、确切架构文档与明确标识的源码预览。', '版本化开发者参考']);
-copy.en.labels.push('Technology products');copy.zh.labels.push('技术产品');
+copy.en.labels.push('Engineering center');copy.zh.labels.push('研发中心');
 copy.en.pageTitles.push('Technology products | Fundlix');copy.zh.pageTitles.push('技术产品 | Fundlix');
 copy.en.headings.push(['Technology products','Independent data, evaluation, engineering workflow, and deployment products for trustworthy agent engineering.','Engineering ecosystem']);
 copy.zh.headings.push(['技术产品','为可信 Agent 工程提供独立的数据、评测、研发工作流与部署能力。','研发体系']);
@@ -560,7 +560,7 @@ export const matrix = {
     progress: 'Fundlix installs Data by default as an optional dependency. Check the host lockfile for its version. In the Fundlix checkout, run npm run data for the offline example. In one authorized comparison, the HiThink unit NAV for share class 110020 A on 18 Dec 2026 matched the manager’s disclosure to four decimals. This check covered one date and no model answer.',
     comparison: 'See the dated comparison',
     roadmap: 'Track the data roadmap',
-    receipt: 'Check the installation tests'
+    receipt: 'Read the historical v1.3.0 installation checks'
   },
   zh: {
     title: 'Fundlix 产品矩阵',
@@ -594,6 +594,6 @@ export const matrix = {
     progress: 'Fundlix 默认安装 Data 这个可选依赖，随应用安装的版本以锁文件为准。在 Fundlix 源码目录运行 npm run data 可试用离线样例。一次获授权的核对显示，110020 A 类在 2026 年 12 月 18 日的单位净值，同花顺与基金管理人披露值保留四位小数后一致。此次仅核对一个份额、一个日期，未评测模型回答。',
     comparison: '查看这次净值核对记录',
     roadmap: '跟踪数据层路线图',
-    receipt: '查看安装验证步骤'
+    receipt: '查看 v1.3.0 历史安装验证步骤'
   }
 };

@@ -59,7 +59,7 @@ for (const [page, html] of docs) {
     assert.ok(html.includes('<link rel="canonical" href="'+label+'">'),'special canonical '+page);
     assert.ok(html.includes('hreflang="en" href="'+base+special+'"'));
     assert.ok(html.includes('hreflang="zh-CN" href="'+base+zh+special+'"'));
-    assert.equal((html.match(/<h1>/g)??[]).length,1);
+    assert.equal((html.match(/<h1(?:\s[^>]*)?>/g)??[]).length,1);
     const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
     for(const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)){
       const target=new URL(match[1],label);
@@ -76,7 +76,7 @@ for (const [page, html] of docs) {
   const locale = chinese ? copy.zh.language : copy.en.language;
   const peer = chinese ? route : zh + route;
   const label = base + page;
-  const headerTrial = html.match(/<header class="top">[\s\S]*?<a href="([^"]+)" class="button primary">/)?.[1];
+  const headerTrial = html.split('</header>')[0].match(/<header class="top">[\s\S]*?<a href="([^"]+)" class="button primary"[^>]*>/)?.[1];
   assert.ok(headerTrial, 'Header trial link: ' + label);
   assert.equal(new URL(headerTrial, label).href, base + (chinese ? zh : '') + (['data/','eval/','suite/'].includes(route)?'developers/'+route:'try/#'+householdRoute),
     'Header opens the matching user or developer task: ' + label);
@@ -119,6 +119,8 @@ for (const [page, html] of docs) {
     assert.ok(next.includes('href="https://github.com/hpoenixf/fundlix/blob/main/docs/guest-mode.md"'));
     assert.match(next, chinese ? /公开[\s\S]*?GitHub 账号[\s\S]*?不要分享/ : /public[\s\S]*?GitHub account[\s\S]*?Do not share/);
     assert.ok(firstCase > 0 && command > firstCase && address > command, label + ' local setup follows the no-install demo');
+    const optionalSetup=html.indexOf('<details class="setup-disclosure">',html.indexOf('id="try"'));
+    assert.ok(optionalSetup>firstCase&&optionalSetup<command,label+' local installation is secondary and collapsed by default');
     assert.match(html, /id="workspace-url"[^>]*value="http:\/\/127\.0\.0\.1:19876"/);
     assert.match(html, /<label for="workspace-url">/);
     assert.match(html, /<button type="button" id="copy-workspace-url" hidden/);
@@ -160,16 +162,40 @@ for (const [page, html] of docs) {
     const destination = new URL(href, label).href;
     assert.equal(
       /\baria-current="page"/.test(attributes),
-      destination === label,
+      new URL(destination).pathname === new URL(label).pathname && new URL(destination).origin === new URL(label).origin,
       label + ' current product tab: ' + destination
     );
     return destination;
   });
   const home = base + (chinese ? zh : '');
   const isTechnical=['data/','eval/','suite/'].includes(route);
-  const expectedTabs=isTechnical?[home+'engineering/',home+'data/',home+'eval/',home+'suite/',home+'engineering/#devops',home,home+'developers/']:[0,1,9,8,2,4,3].map(index=>home+slugs[index]);
-  if(!isTechnical)expectedTabs.splice(2,0,'https://fundlix.net/pass/'+(chinese?'':'en/'));
+  const expectedTabs=isTechnical
+    ? [home+'engineering/',home+route,home,home+'developers/'+route]
+    : [home+'product/','https://fundlix.net/pass/'+(chinese?'':'en/'),home+'try/#'+householdRoute,home+'engineering/'];
   assert.deepEqual(tabs, expectedTabs, label + ' product destinations and order');
+  if(!isTechnical){
+    assert.ok(html.includes('data-menu="user"'), label + ' consumer menu');
+    assert.equal((navs[0][1].match(/<a /g)??[]).length,4);
+    assert.doesNotMatch(navs[0][1],/popover|#builder-path/);
+    assert.match(html, /<input type="checkbox" aria-controls="main-nav">/);
+    const actualCurrent=html.match(/<a\s+([^>]*aria-current="page"[^>]*)>/)?.[1];
+    const currentHref=actualCurrent?.match(/href="([^"]+)"/)?.[1];
+    assert.ok(currentHref,label+' accessible current location');
+    assert.equal(new URL(currentHref,label).pathname,new URL(label).pathname);
+    const footer=html.split('<footer class="foot">')[1].split('</footer>')[0];
+    for(const secondary of ['roadmap/','reading/'])
+      assert.ok([...footer.matchAll(/\bhref="([^"]+)"/g)].some(([,href])=>new URL(href,label).href===home+secondary), label+' secondary '+secondary);
+  }
+  if(route==='roadmap/'){
+    const stages=html.indexOf('id="delivery-stages"'),notes=html.indexOf('id="engineering-notes"');
+    assert.ok(stages>0&&notes>stages,label+' user delivery stages before engineering');
+    const top=html.slice(stages,notes);
+    assert.doesNotMatch(top,/npm run|lockfile|可选依赖|PostgreSQL/);
+    for(const status of (chinese?['现在可用','自行部署后使用','合成数据试点','后续规划']:['Available now','Available with local setup','Synthetic-only pilot','Planned']))assert.ok(top.includes('>'+status+'<'),label+' availability '+status);
+    const tail=html.slice(notes);
+    for(const id of ['data-roadmap','engineering-roadmap'])assert.match(tail,new RegExp('<details class="setup-disclosure" id="'+id+'">'));
+    assert.ok(tail.includes('npm run data'),label+' retained Data evidence');
+  }
   if (route === '' || route === 'product/') {
     const pass='https://fundlix.net/pass/'+(chinese?'':'en/');
     const card = html.match(/id="product-pass">([\s\S]*?)<\/section>/)?.[1];
@@ -187,7 +213,7 @@ for (const [page, html] of docs) {
   if (route === '') {
     const brief = html.match(/<section class="section" id="developer-tools">([\s\S]*?)<\/section>/)?.[1];
     assert.ok(brief, label+' concise engineering entry');
-    assert.ok(brief.includes('engineering/')&&brief.includes('developers/'));
+    assert.ok(brief.includes('engineering/')&&!brief.includes('developers/'),label+' one calm engineering entrance');
     for(const id of ['ecosystem','eval-details','suite','devops','builder-path'])assert.ok(brief.includes('id="'+id+'"'),label+' legacy home anchor');
     assert.doesNotMatch(brief, /<pre>|<details|@fundlix\/suite|sample-suite/);
     assert.ok(html.indexOf('id="investing-questions"') < html.indexOf('id="developer-tools"'), label+' prioritize consumer tasks');
@@ -249,7 +275,9 @@ for (const prefix of ['', zh]) {
   for(const route of ['', 'product/']){
     const html=docs.get(prefix+route);
     assert.ok(hasLink(html,prefix+route,base+prefix+'engineering/'),prefix+route+' technical product entrance');
-    assert.ok(hasLink(html,prefix+route,base+prefix+'developers/'),prefix+route+' independent developer docs entrance');
+    assert.ok(!hasLink(html,prefix+route,base+prefix+'developers/'),prefix+route+' developer docs live in the engineering center');
+    assert.ok(hasLink(docs.get(prefix+'engineering/'),prefix+'engineering/',base+prefix+'developers/'),prefix+' engineering-to-developer docs');
+    assert.ok(hasLink(docs.get(prefix+'engineering/'),prefix+'engineering/',base+prefix+'reading/'),prefix+' engineering-to-curated articles');
     assert.ok(html.includes('id="ecosystem"'),prefix+route+' legacy ecosystem anchor');
   }
   assert.ok(data.indexOf('id="coverage"') < data.indexOf('id="install"'));

@@ -27,15 +27,12 @@ button,input{font:inherit;color:inherit}
 .head{min-height:78px;gap:clamp(1.2rem,3.5vw,3.1rem);font-size:.925rem;font-weight:560}
 .brand img{display:block;width:136px;height:auto}
 .nav,.utilities{gap:clamp(1rem,2vw,1.9rem)}
-.nav a,.utilities a,.nav button{color:var(--ink);white-space:nowrap;text-decoration:none;line-height:1.5;padding:.6rem 0}
-.nav button{border:0;background:none;cursor:pointer}
-.nav button::after{content:"";display:inline-block;width:.4em;height:.4em;border:solid;border-width:0 1.5px 1.5px 0;transform:translateY(-.2em) rotate(45deg);margin-left:.55rem}
-.nav [popover]{position:fixed;inset:66px auto auto max(11rem,calc(50% - 410px));margin:0;width:232px;padding:.45rem;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px #01252325}
-.nav #developers{margin-left:6rem}
-.nav [popover] a{display:block;padding:.7rem .9rem;border-radius:9px}
-.nav [popover] a:hover,.nav [popover] [aria-current]{background:var(--sky)}
-.nav :is(a,button):hover,.nav button.active,.nav a[aria-current]{color:var(--leaf)}
-.nav a[aria-current]{font-weight:700}
+.nav a,.utilities a{color:var(--ink);white-space:nowrap;text-decoration:none;line-height:1.5;padding:.6rem 0}
+.nav a:hover,.nav a[aria-current]{color:var(--leaf)}
+.nav a[aria-current],.foot a[aria-current]{font-weight:700}
+.nav>a{white-space:normal;text-align:center}
+.nav>.button.primary{padding:.64rem 1.05rem;color:white;background:var(--leaf);border-color:transparent}
+.nav>.button.primary:hover{background:#024e43}
 .utilities{margin-left:auto;gap:1.15rem}
 .menu-toggle{display:none}
 .eyebrow,.scene small,#module-guide small{font-size:.77rem;line-height:1.55;letter-spacing:.12em;text-transform:uppercase;color:var(--leaf);font-weight:700}
@@ -172,6 +169,10 @@ meter::-moz-meter-bar{background:var(--leaf)}
 .section:last-child{border:0}
 .section>p,.section>ul,.section>ol{max-width:78ch}
 .section p:last-child,.section .actions:last-child{margin-bottom:0}
+.setup-disclosure{margin-top:.85rem;border:1px solid var(--line);border-radius:12px;padding:0 1rem;background:var(--sky)}
+.setup-disclosure>summary{min-height:44px;display:list-item;cursor:pointer;padding:.7rem 0;font-weight:650;color:var(--leaf)}
+.setup-disclosure[open]>summary{border-bottom:1px solid var(--line);margin-bottom:.9rem}
+.setup-disclosure[open]{padding-bottom:1rem}
 .jump,.product-demo{padding:2rem 0 0;display:flex;gap:.75rem 1.4rem;flex-wrap:wrap;font-size:.94rem}
 .split,.cards,.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
 .split{gap:2.4rem}
@@ -235,12 +236,11 @@ thead th{font-size:.88rem}
 }
 @media(max-width:940px){
   .head{flex-wrap:wrap;min-height:68px;gap:.35rem 1rem}
-  .menu-toggle{display:inline-block;order:2;padding:.5rem .8rem;background:var(--sky);font-size:.85rem}
-  .nav{display:none;order:3;width:100%;align-items:stretch;padding:.45rem 0 1.1rem;gap:.25rem;grid-template-columns:1fr 1fr}
+  .menu-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:44px;order:2;padding:.5rem .8rem;background:var(--sky);font-size:.85rem}
+  .nav{display:none;order:3;width:100%;align-items:stretch;padding:.45rem 0 .85rem;gap:.4rem;grid-template-columns:repeat(2,minmax(0,1fr))}
   .head:has(.menu-toggle :checked) .nav{display:grid}
-  .nav [popover],.nav [popover]:not(:popover-open){display:contents}
-  .nav button{display:none}
-  .nav>a,.nav [popover] a{border-radius:7px;padding:.6rem .5rem;font-size:.87rem;background:var(--sky)}
+  .nav>a{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;border-radius:8px;padding:.55rem .5rem;text-align:center;white-space:normal;overflow-wrap:anywhere;font-size:.87rem;background:var(--sky)}
+  .nav>.button.primary{padding:.55rem .5rem;border-radius:8px}
   .hero-layout,.suite-intro{grid-template-columns:1fr;padding-block:3.5rem;max-width:690px}
   .hero h1{font-size:clamp(3.25rem,8vw,4.35rem)}
   .pitch p{max-width:33em}
@@ -324,16 +324,10 @@ thead th{font-size:.88rem}
 
 /* Older browsers still expose destinations and example text. */
 @supports not selector(:has(*)){
-  .menu-toggle,.nav button,fieldset>label{display:none}
+  .menu-toggle,fieldset>label{display:none}
   .head,.nav{display:flex;flex-wrap:wrap}
-  .nav [popover]{display:contents}
   .scene{display:grid}
   .plot{display:block}
-}
-@supports not selector(:popover-open){
-  .head,.nav{flex-wrap:wrap}
-  .nav button{display:none}
-  .nav [popover]{display:contents}
 }
 
 .pitch .proof-link{display:block;color:var(--mint);margin:12px 0 6px;text-decoration:underline;text-underline-offset:4px;font-weight:600}

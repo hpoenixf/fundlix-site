@@ -79,7 +79,6 @@ export function welcome(lang, c, inner, prefix, starLink, link) {
       ${starLink}</div>
     <a class="proof-link" href="${inner(2)}#${trialRoute}">${t('我的基金涨了，为什么还跑输指数？','My fund gained. Why did it lag the index?')} →</a>
     <a class="proof-link" href="#investing-questions">${t('看看更多家庭问题','Explore more household questions')} →</a>
-    <a class="proof-link" href="#builder-path">${t('想自己做研究工具？从开发者路线开始','Building a research tool? Start with the developer path')} →</a>
     <small>${t('在浏览器直接试算，不用安装、登录或 Key。输入不上传。','Calculate in your browser. No install, account or API key. Your inputs are not uploaded.')}</small></div>
     ${report(lang, {src:prefix + 'assets/xiaoling.png', alt:c.mascot}, inner(2))}
     </div></div>`;
@@ -133,7 +132,7 @@ export function scenarios(lang, trial) {
     </div></section>`;
 }
 
-export function directory(lang, guide, dataRepo, revision) {
+export function directory(lang, guide, dataRepo, revision, evidenceRevision) {
   const t = translate(lang);
   const rows = [
     [t('中国公募与 ETF','China funds & ETFs'),t('近一个月场外单位净值、已披露持仓、ETF 前复权日线','A month of unit NAV, disclosed holdings and forward-adjusted ETF daily bars'),t('同花顺','HiThink'),'key'],
@@ -157,7 +156,8 @@ export function directory(lang, guide, dataRepo, revision) {
     <p class="actions"><a href="${guide}">${t('配置数据源','Connect a source')} ↗</a>
       <a href="${dataRepo}/blob/${revision}/API.md">TypeScript API ↗</a>
       <a href="${dataRepo}/blob/${revision}/MCP.md">MCP ↗</a></p>
-    <p class="note">${t('MCP 默认离线，仅可按需开启公开 SOFR 查询。','MCP starts offline. Only public SOFR can be enabled for network access.')}</p>
+    <p class="note">${t('MCP 默认离线；SOFR 和 CPI-U 的公开网络查询需分别显式开启。','MCP starts offline; public SOFR and CPI-U network queries must be explicitly enabled separately.')}</p>
+    <p class="note"><a href="${dataRepo}/blob/${evidenceRevision}/${lang==='zh'?'CONNECT.zh-CN.md':'CONNECT.md'}">${t('目录依据：v1.3.0 历史快照','Catalog evidence: historical v1.3.0 snapshot')} ↗</a></p>
     <small>This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</small></section>`;
 }
 
