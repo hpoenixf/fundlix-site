@@ -513,8 +513,12 @@ copy.en.pageTitles.push('Versioned API and architecture documentation | Fundlix'
 copy.zh.pageTitles.push('版本化 API 与架构文档 | Fundlix');
 copy.en.headings.push(['Developer documentation', 'Find the published package APIs, exact architecture references and clearly labeled source previews for every Fundlix project.', 'Versioned developer reference']);
 copy.zh.headings.push(['开发者文档', '查阅各 Fundlix 项目的已发行 API、确切架构文档与明确标识的源码预览。', '版本化开发者参考']);
-export const slugs = ['', 'product/', 'try/', 'roadmap/', 'reading/', 'eval/', 'suite/', 'data/', 'developers/'];
-export const navOrder = [0, 1, 8, 7, 5, 6, 2, 4, 3];
+copy.en.labels.push('Technology products');copy.zh.labels.push('技术产品');
+copy.en.pageTitles.push('Technology products | Fundlix');copy.zh.pageTitles.push('技术产品 | Fundlix');
+copy.en.headings.push(['Technology products','Independent data, evaluation, engineering workflow, and deployment products for trustworthy agent engineering.','Engineering ecosystem']);
+copy.zh.headings.push(['技术产品','为可信 Agent 工程提供独立的数据、评测、研发工作流与部署能力。','研发体系']);
+export const slugs = ['', 'product/', 'try/', 'roadmap/', 'reading/', 'eval/', 'suite/', 'data/', 'developers/', 'engineering/'];
+export const navOrder = [0, 1, 9, 8, 7, 5, 6, 2, 4, 3];
 export const chapters = [
   'open-etf-agent-verify-and-reopen-research',
   'agent-independent-evolution-panorama',

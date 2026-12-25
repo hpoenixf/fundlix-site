@@ -23,6 +23,16 @@
         "Local GUI and boundaries",
         "本地界面与边界",
         "docs/local-gui.md"
+      ],
+      [
+        "Application project source exports",
+        "应用项目源码导出",
+        "src/research-project/project.mts"
+      ],
+      [
+        "Source import exports",
+        "来源导入源码导出",
+        "src/research-project/sources.mts"
       ]
     ],
     "summary": [
@@ -36,8 +46,46 @@
         "kind": "markdown-codes",
         "heading": "Importable application APIs",
         "label": [
-          "Source application operations",
-          "源码应用操作"
+          "Documented application operations checked against source exports",
+          "经源码导出核验的应用操作"
+        ],
+        "codePaths": [
+          "src/research-project/project.mts",
+          "src/research-project/sources.mts"
+        ]
+      }
+    ],
+    "guides": [
+      {
+        "path": "docs/research-project.md",
+        "heading": "Start without sending anything to a provider",
+        "label": [
+          "Source checkout: setup",
+          "源码检出：环境准备"
+        ],
+        "patterns": [
+          "^npm ci --ignore-scripts --no-audit --no-fund$",
+          "^npm run build$",
+          "^npm run research -- --help$"
+        ],
+        "note": [
+          "From the exact source checkout. See the complete guide for its Node requirement.",
+          "从确切源码检出目录运行；Node 版本要求见完整教程。"
+        ]
+      },
+      {
+        "path": "docs/research-project.md",
+        "heading": "Start without sending anything to a provider",
+        "label": [
+          "Initialize an offline fixture project",
+          "初始化离线样例项目"
+        ],
+        "patterns": [
+          "^npm run research -- project init --project .+ --config .+$"
+        ],
+        "note": [
+          "First prepare the synthetic config and fixture files from the linked tutorial; this is not a live run.",
+          "先按链接教程准备合成配置和样例文件；不是线上运行。"
         ]
       }
     ]
@@ -62,6 +110,11 @@
         "Candidate source version",
         "候选源码版本",
         "packages/cli/version.mjs"
+      ],
+      [
+        "Installation and offline examples",
+        "安装与离线示例",
+        "packages/cli/README.md"
       ]
     ],
     "summary": [
@@ -76,6 +129,55 @@
         "label": [
           "Commands from CLI help",
           "CLI 帮助中的命令"
+        ]
+      }
+    ],
+    "guides": [
+      {
+        "path": "packages/cli/README.md",
+        "heading": "Install by version / 按版本安装",
+        "label": [
+          "Try the pinned npm CLI",
+          "体验固定 npm CLI"
+        ],
+        "patterns": [
+          "^npm exec --yes --ignore-scripts --package=.* -- fundlix demo$"
+        ],
+        "note": [
+          "Version comes from the published CLI lock, independent of the server. Initial npm fetch requires network; the demo is offline.",
+          "版本取自 CLI 发行锁，与服务端独立；首次 npm 下载需要网络，演示离线。"
+        ]
+      },
+      {
+        "path": "packages/cli/README.md",
+        "heading": "Install by version / 按版本安装",
+        "label": [
+          "Optional global install",
+          "可选全局安装"
+        ],
+        "patterns": [
+          "^npm install -g --ignore-scripts .*fundlix/cli.*$",
+          "^fundlix --version$",
+          "^fundlix doctor$"
+        ],
+        "note": [
+          "Only use global installation if you want the executable on your PATH.",
+          "需要把可执行文件装到 PATH 时才使用全局安装。"
+        ]
+      },
+      {
+        "path": "packages/cli/README.md",
+        "heading": "Research / 研究项目",
+        "label": [
+          "Initialize a local research project",
+          "初始化本地研究项目"
+        ],
+        "patterns": [
+          "^fundlix init --project ./study$"
+        ],
+        "note": [
+          "Creates a local project; initialization alone makes no model request. Live ask requires separate provider, data and cost approval.",
+          "创建本地项目；初始化本身不调用模型。真实研究需另行批准服务商、数据和费用。"
         ]
       }
     ]
@@ -110,6 +212,16 @@
         "Release source manifest",
         "发行源码清单",
         "package.json"
+      ],
+      [
+        "Installation and no-key examples",
+        "安装与免Key示例",
+        "README.md"
+      ],
+      [
+        "MCP tool schemas (source)",
+        "MCP 工具 Schema（源码）",
+        "src/mcp-server.mts"
       ]
     ],
     "summary": [
@@ -128,12 +240,45 @@
         ]
       },
       {
-        "path": "MCP.md",
-        "kind": "markdown-table",
-        "heading": "Tools",
+        "path": "src/mcp-server.mts",
+        "kind": "mcp-schema",
         "label": [
-          "MCP tool names",
-          "MCP 工具名称"
+          "MCP tools and top-level inputs from code",
+          "代码生成 MCP 工具及顶层参数"
+        ]
+      }
+    ],
+    "guides": [
+      {
+        "path": "CONNECT.md",
+        "heading": "1. Try one local observation",
+        "label": [
+          "Initialize a project, install and read a sample",
+          "初始化项目、安装并读取样例"
+        ],
+        "patterns": [
+          "^npm init -y$",
+          "^npm install --save-exact --ignore-scripts @fundlix/data@.*$",
+          "^\\./node_modules/\\.bin/fundlix-data$"
+        ],
+        "note": [
+          "Run in an empty project directory. Returns a bundled synthetic observation; no provider key.",
+          "在空项目目录运行。返回内置合成观察值，无需数据源密钥。"
+        ]
+      },
+      {
+        "path": "README.md",
+        "label": [
+          "Install the SDK and generate a synthetic example",
+          "安装 SDK 并生成合成样例"
+        ],
+        "patterns": [
+          "^npm install --save-exact --ignore-scripts @fundlix/data@.*$",
+          "^npx fundlix-data --example > sample.json$"
+        ],
+        "note": [
+          "Run in a new project directory; sample data needs no vendor key.",
+          "在新项目目录运行；样例不需要数据供应商密钥。"
         ]
       }
     ]
@@ -168,6 +313,11 @@
         "Release source manifest",
         "发行源码清单",
         "package.json"
+      ],
+      [
+        "CLI command definitions",
+        "CLI命令定义",
+        "bin/fundlix-eval.mjs"
       ]
     ],
     "summary": [
@@ -182,6 +332,50 @@
         "label": [
           "Core function declarations",
           "核心函数声明"
+        ]
+      },
+      {
+        "path": "bin/fundlix-eval.mjs",
+        "kind": "eval-routes",
+        "label": [
+          "Selected CLI commands from the dispatcher",
+          "代码生成 CLI 命令选摘"
+        ]
+      }
+    ],
+    "guides": [
+      {
+        "path": "README.md",
+        "heading": "Try it offline",
+        "label": [
+          "Try the offline evaluator",
+          "体验离线评测"
+        ],
+        "patterns": [
+          "^npx --yes --ignore-scripts @fundlix/eval@.*$"
+        ],
+        "note": [
+          "The command form is from the source guide; the version is the verified published lock, not the guide's historical example version.",
+          "命令形式来自原教程；版本取已验证的发行锁，不使用教程历史样例版本。"
+        ]
+      },
+      {
+        "path": "README.md",
+        "heading": "Try it offline",
+        "label": [
+          "Install and evaluate saved synthetic answers",
+          "安装并评测已保存的合成答案"
+        ],
+        "patterns": [
+          "^npm install --save-exact --ignore-scripts @fundlix/eval@.*$",
+          "^cli=./node_modules/.bin/fundlix-eval$",
+          "^\"\\$cli\" --example cases > cases.json$",
+          "^\"\\$cli\" --example answers > answers.json$",
+          "^\"\\$cli\" evaluate cases.json answers.json reports$"
+        ],
+        "note": [
+          "Use an empty project directory. The saved-answer example makes no model call.",
+          "使用空项目目录；已保存答案示例不调用模型。"
         ]
       }
     ]
@@ -211,6 +405,11 @@
         "Release source manifest",
         "发行源码清单",
         "package.json"
+      ],
+      [
+        "CLI command definitions",
+        "CLI 命令定义",
+        "bin/agent-engineering-suite.mjs"
       ]
     ],
     "summary": [
@@ -225,6 +424,46 @@
         "label": [
           "Selected module IDs from release catalog",
           "发行模块目录选摘"
+        ]
+      },
+      {
+        "path": "bin/agent-engineering-suite.mjs",
+        "kind": "suite-help",
+        "label": [
+          "Selected CLI syntax from code",
+          "代码生成 CLI 语法选摘"
+        ]
+      }
+    ],
+    "guides": [
+      {
+        "path": "packaging/npm/README.md",
+        "label": [
+          "Try and initialize project Skills",
+          "体验并初始化项目 Skills"
+        ],
+        "patterns": [
+          "^npx @fundlix/suite demo$",
+          "^npx @fundlix/suite init --help$",
+          "^npx @fundlix/suite init$"
+        ],
+        "note": [
+          "Choose and review the target in the interactive initializer. The demo does not modify project Skills; no automatic installation.",
+          "在交互式初始化器选择并确认目标；demo 不修改项目 Skills，不会自动安装。"
+        ]
+      },
+      {
+        "path": "packaging/npm/README.md",
+        "label": [
+          "Pin the CLI to your project",
+          "固定项目 CLI 版本"
+        ],
+        "patterns": [
+          "^npm install -D --save-exact @fundlix/suite$"
+        ],
+        "note": [
+          "Optional project-local dependency. Installing the package does not enable Skills.",
+          "可选项目级依赖；安装 npm 包本身不会启用 Skills。"
         ]
       }
     ]
@@ -263,6 +502,16 @@
         "Source package declaration",
         "源码包声明",
         "package.json"
+      ],
+      [
+        "Source library entry points",
+        "源码库入口",
+        "src/service/pass.mjs"
+      ],
+      [
+        "Read-only MCP schema (source)",
+        "只读 MCP Schema（源码）",
+        "src/mcp/stdio.mjs"
       ]
     ],
     "summary": [
@@ -272,21 +521,41 @@
     "repositoryId": 1511303979,
     "excerpts": [
       {
-        "path": "docs/records-and-sync.md",
-        "kind": "markdown-codes",
-        "heading": "Minimal library use",
+        "path": "src/service/pass.mjs",
+        "kind": "javascript-functions",
         "label": [
-          "Synthetic source library operations",
-          "合成数据源码库操作"
+          "Public source library functions",
+          "公开源码库函数"
         ]
       },
       {
-        "path": "docs/mcp-stdio.md",
-        "kind": "markdown-codes",
-        "heading": "Protocol surface",
+        "path": "src/mcp/stdio.mjs",
+        "kind": "mcp-schema",
         "label": [
-          "Read-only MCP contract entries",
-          "只读 MCP 契约条目"
+          "Read-only source MCP schema",
+          "源码只读 MCP Schema"
+        ]
+      }
+    ],
+    "guides": [
+      {
+        "path": "README.md",
+        "heading": "Try the synthetic core / 免 Key 的合成体验",
+        "label": [
+          "Initialize a synthetic-only source fixture",
+          "初始化仅合成数据源码示例"
+        ],
+        "patterns": [
+          "^npm test$",
+          "^node src/cli.mjs --help$",
+          "^node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo init \\\\$",
+          "^node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo create \\\\$",
+          "^node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo list \\\\$",
+          "^node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo verify$"
+        ],
+        "note": [
+          "From the exact source checkout, Node 24.24.0 on a local Linux filesystem; new fixture directory only. No released package, no real personal data or credentials.",
+          "在确切源码检出目录、Node 24.24.0/Linux 本地文件系统运行；仅限新建合成目录。未发行 npm，不输入真实个人数据或凭据。"
         ]
       }
     ]
@@ -340,6 +609,31 @@
         "label": [
           "Deployment protocol interfaces",
           "部署协议接口"
+        ]
+      },
+      {
+        "path": "artifacts/artifact.mjs",
+        "kind": "javascript-functions",
+        "label": [
+          "Source artifact functions",
+          "源码制品函数"
+        ]
+      }
+    ],
+    "guides": [
+      {
+        "path": "README.md",
+        "heading": "Optional: try the local example",
+        "label": [
+          "Run the synthetic local deployment demo",
+          "运行合成本地部署示例"
+        ],
+        "patterns": [
+          "^python3 -I -B demo/smoke.py --config demo/examples/synthetic.json$"
+        ],
+        "note": [
+          "From the source checkout; Python 3.12+ and Node 22.14+ on POSIX. No real host, secrets or deployed service.",
+          "从源码检出目录运行；POSIX 主机 Python 3.12+、Node 22.14+。无真实主机、凭据或服务部署。"
         ]
       }
     ]

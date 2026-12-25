@@ -1,9 +1,10 @@
-import { renderDeveloperCenter, validateContracts } from './developer-center.mjs';
+import { renderDeveloperCenter, validateContracts, developerProducts, developerRoutes, developerPath } from './developer-center.mjs';
+import {renderEngineeringCenter} from './engineering-center.mjs';
 import { householdRoute, householdTrial } from './household-trial.mjs';
 import { readingPilot } from './reading-pilot.mjs';
 import { reportReceipt } from './report-example.mjs';
 import { proof } from './proof.mjs';
-import { titleBreak, welcome, scenarios, ecosystem, developers, disclosure, directory, experiment, casebook } from './showcase.mjs';
+import { titleBreak, welcome, scenarios, directory, experiment, casebook } from './showcase.mjs';
 import assert from 'node:assert/strict';
 import { retirementExample } from './retirement.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -117,17 +118,8 @@ function overview(lang) {
     matrix[lang].title,
     matrix[lang].relation,
     'Fundlix Pass · ' + passSummary(lang) + ' ' + passUrl(lang),
-    ...projects.map(([, name], j) => name + ' · ' + matrix[lang].roles[j][1]),
-    '@fundlix/data · ' + matrix[lang].package,
-    installPackage('data'),
-    installPackage('eval'),
-    'npx @fundlix/suite@' + packages.suite + ' demo',
-    '',
-    c.suite.title,
-    ...c.suite.commands.map(([title], j) => '- ' + suiteTasks[j][0] + ' · ' + title),
-    suiteRepository,
-    'Fundlix DevOps: ' + url(lang, 0) + '#devops',
-    '',
+    (lang==='zh'?'技术产品':'Technology products') + ': ' + url(lang,9),
+    (lang==='zh'?'开发者文档':'Developer docs') + ': ' + url(lang,8),    '',
     ...navOrder.map((i) => c.labels[i] + ': ' + url(lang, i)),
     c.github + ': ' + repository,
     ''
@@ -364,26 +356,6 @@ const dataRepository = repository + '-data';
 const dataRevision = 'v1.3.0';
 const evalRevision = 'v0.5.0';
 const installPackage = (name) => 'npm install --save-exact @fundlix/' + name + '@' + packages[name];
-const projects = [
-  [7, 'Fundlix Data', 'M4 6c0-5 16-5 16 0s-16 5-16 0v12c0 5 16 5 16 0V6M4 12c0 5 16 5 16 0'],
-  [1, 'Fundlix', 'M4 3h12v6M4 3v18h9M8 8h4M8 12h2M20 15a4 4 0 1 1-8 0 4 4 0 1 1 8 0M19 18l3 3'],
-  [5, 'Fundlix Eval', 'M3 21h18M6 17v-6m6 6V8m6 9v-3M13 4l3 3 5-5'],
-  [6, 'Fundlix Suite', 'M3 3h7v7H3zM14 14h7v7h-7zM3 14h7v7H3zM14 6h7m-3.5-3.5v7']
-];
-
-function productMatrix(lang, i) {
-  const m = matrix[lang];
-  const cells = projects.map(([target, name, icon], j) => {
-    const [role, task, action] = m.roles[j];
-    return '<a class="project" href="' + local(lang, i, lang, target) + (target === 1 ? '#capabilities' : '') + '">' +
-      '<span class="role"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icon + '"/></svg>' +
-      text(role) + '</span><strong>' + name + '</strong><span>' + text(task) +
-      '</span><span class="go">' + text(action) + ' <span aria-hidden="true">→</span></span></a>';
-  });
-  return section(m.title, para(m.relation) + '<div class="projects">' + cells.slice(0, 3).join('') + '</div>' +
-    disclosure(lang === 'zh' ? '研发套件 · Fundlix Suite' : 'Engineering tools · Fundlix Suite', cells[3]), 'ecosystem') + passCard(lang);
-}
-
 function dataPage(lang, inner) {
   const m = matrix[lang];
   const zh = lang === 'zh';
@@ -571,19 +543,8 @@ function pageContent(lang, i) {
   const story = c.scenario;
   const starLink = link(repository, isZh ? '☆ 去 GitHub 点 Star' : '☆ Star on GitHub', 'button');
 
-  if (i === 8) return [intro(c, i), renderDeveloperCenter(lang) + '<p>' + link(parentPrefix(lang, i) + 'developers/contracts.json', isZh ? '机器可读版本契约' : 'Machine-readable version contracts') + '</p>'];
   if (i === 7) return dataPage(lang, inner);
   if (i === 0) {
-    const devops = section('Fundlix DevOps',
-      para(isZh
-        ? '从 GitHub Issue 发起部署。目标服务器执行后，把结果写回原 Issue，GitHub Actions 不必挂着等。通用流程开源；部署目标、凭据和私有回执不公开。'
-        : 'Start a deployment from a GitHub issue. The target server sends the result back to that issue, so Actions need not wait. The workflow is open source; targets, credentials and private receipts stay private.') +
-      para(isZh
-        ? '先试免 Key 的本地示例：切换到新制品，再回滚到之前验收过的制品。它不会部署到真实服务器。'
-        : 'Try the no-key local demo: switch to a new artifact, then roll back to the one you previously accepted. The demo does not deploy to a live server.') +
-      '<p class="actions">' + link(devopsRepository + '#optional-try-the-local-example',
-        isZh ? '试本地回滚' : 'Try the local rollback', 'button primary') +
-      link(devopsRepository + '#connect-an-authorized-host', isZh ? '查看服务器接入方式' : 'Connect a server') + '</p>', 'devops');
     const community = '<section class="community" id="operate"><div><div class="eyebrow">Fundlix</div>' +
       heading(isZh ? '一起建设 Fundlix' : 'Build with us') +
       para(isZh ? '欢迎提出真实家庭问题或帮忙复现示例。新人先查看留言与关联 PR，再单独回复 claim；等指派后开始，每人同时一项。' : 'Share a real household question or help reproduce an example. Check comments and linked PRs, then post claim on its own. Start after assignment; one active starter per person.') + '</div><div class="actions">' +
@@ -599,7 +560,7 @@ function pageContent(lang, i) {
           card(isZh ? '现在就能用' : 'Available now', isZh ? '在浏览器试算现金、核对基金与养老样例。无需安装、账号或模型 Key。' : 'Calculate your cash buffer and inspect fund and retirement examples. No install, account or model key.', link(inner(2) + '#' + householdRoute, isZh ? '试算自己的数字 →' : 'Calculate your own numbers →')),
           card(isZh ? '自行部署后使用' : 'Available with local setup', isZh ? '离线 CLI 可直接跑示例；Docker 工作台需启动本机服务；真实研究需有权使用的数据、模型和配置。提醒或邮件需实际配置，不默认保证持续服务。' : 'Run an offline CLI example, or start the Docker workspace locally. Live research needs authorized data and model settings. Reminders and mail need setup; continuous service is not automatic.', link(inner(2) + '#try', isZh ? '查看本机运行方式 →' : 'See local setup →')),
           card(isZh ? '后续规划' : 'Roadmap · not yet delivered', isZh ? '愿景是 24 小时 AI 私人家办。自动联动家庭目标、核对变动原因、下次回看同一份计划的完整闭环，仍属规划。' : 'Our vision is a 24/7 AI family office. A complete workflow that links household goals, explains changes and revisits the same plan next time is still on the roadmap.', link(inner(3), isZh ? '查看路线图 →' : 'See the roadmap →'))
-        ], true) + '</section>' + ecosystem(lang, inner, link) + passCard(lang) + developers(lang, inner, link, devops) + community +
+        ], true) + '</section>' + passCard(lang) + section(isZh?'研发体系':'Engineering ecosystem',para(isZh?'Fundlix 还包含独立的数据、评测、研发与部署产品。投资研究和财富规划无需安装这些工具。':'Fundlix also includes independent data, evaluation, engineering and deployment products. Investment research and household planning do not require them.')+'<span id="ecosystem"></span><span id="eval-details"></span><span id="suite"></span><span id="devops"></span><span id="builder-path"></span><span id="builder-path-heading"></span><p class="actions">'+link(inner(9),isZh?'了解技术产品 →':'Explore technology products →','button primary')+link(inner(8),isZh?'开发者文档':'Developer docs')+'</p>','developer-tools') + community +
         '<div class="fine" id="limits">' + text(c.limits) + ' ' + link(overviewName, overviewLabel(lang)) +
         ' · ' + link(parentPrefix(lang, 0) + indexName, isZh ? '双语试用与文档索引' : 'Bilingual guide to examples and docs') + '</div>'
     ];
@@ -635,16 +596,12 @@ function pageContent(lang, i) {
             link(inner(2), c.cta[0]) +
             '</p>'
         ) +
-        reportExecution(isZh) + disclosure(isZh ? '研发套件 · Fundlix Suite' : 'Engineering tools · Fundlix Suite', section(
-          c.suite.title,
-          para(c.suite.detail) +
-            '<p class="actions">' +
-            link(inner(6), c.evaluation.suite, 'button primary') +
-            link(inner(6) + '#suite-commands', c.suite.scenarios, 'button') +
-            link(inner(5), c.suite.eval) +
-            '</p>',
-          'developer-suite'
-        )) + productMatrix(lang, i)
+        reportExecution(isZh) +
+      section(isZh?'独立研发体系':'Independent engineering ecosystem',
+        para(isZh?'数据、评测、研发工作流和部署由独立产品承担。':'Independent products support data, evaluation, engineering workflows and deployment.')+
+        '<span id="ecosystem"></span><span id="developer-suite"></span><p class="actions">'+
+        link(inner(9),isZh?'技术产品介绍 →':'Technology products →','button primary')+link(inner(8),isZh?'开发者文档':'Developer docs')+'</p>','engineering-overview')+
+      passCard(lang)
     ];
   }
 
@@ -981,20 +938,25 @@ function metadata(lang, i) {
 }
 
 function render(lang, i) {
+  if(i===8)return renderDeveloperCenter(lang);
+  if(i===9)return renderEngineeringCenter(lang);
   const c = copy[lang];
   const other = lang === 'zh' ? 'en' : 'zh';
   const p = parentPrefix(lang, i);
   const zh = lang === 'zh';
-  const tab = j => '<a href="' + esc(local(lang, i, lang, j)) + '"' +
+  const tab = j => '<a href="' + esc(local(lang, i, lang, j)) + '"' + (j===8?' id="developers"':'')+
     (i === j ? ' aria-current="page"' : '') + '>' + text(c.labels[j]) + '</a>';
   const group = (id, label, tabs, extra = '') =>
     '<button type="button" popovertarget="' + id + '"' +
     (tabs.includes(i) ? ' class="active"' : '') + '>' + label + '</button>' +
     '<div popover id="' + id + '">' + tabs.map(tab).join('') + extra + '</div>';
-  const menu = group('products', zh ? '产品' : 'Product', [0, 1], link(passUrl(lang), 'Fundlix Pass')) +
-    group('developers', zh ? '开发者' : 'Developers', [8, 7, 5, 6], link(local(lang, i, lang, 0) + '#devops', 'Fundlix DevOps')) +
-    [2, 4, 3].map(tab).join('');
-  const [hero, main] = pageContent(lang, i);
+  const technical=[5,6,7].includes(i);
+  const menu = technical
+    ? [9,7,5,6].map(tab).join('')+link(local(lang,i,lang,9)+'#devops','Fundlix DevOps')+tab(0)+tab(8)
+    : group('products', zh ? '用户产品' : 'User products', [0, 1], link(passUrl(lang), 'Fundlix Pass')) + [9,8,2,4,3].map(tab).join('');
+  const [hero, body] = pageContent(lang, i);
+  const techKey={5:'eval',6:'suite',7:'data'}[i];
+  const main=techKey?' <p class="actions">'+link(local(lang,i,lang,9),zh?'技术产品目录':'Technology products')+link(local(lang,i,lang,8)+techKey+'/',zh?'版本化开发文档 →':'Versioned developer docs →','button')+'</p>'+body:body;
   return [
     '<!doctype html>',
     '<html lang="' + esc(c.language) + '"><head>',
@@ -1023,7 +985,7 @@ function render(lang, i) {
       text(c.switch) +
       '</a>' +
       link(repository, c.github) +
-      link(i === 2 ? '#' + householdRoute : local(lang, i, lang, 2) + '#' + householdRoute, zh ? '开始体验 →' : 'Try Fundlix →', 'button primary') +
+      link(technical ? local(lang,i,lang,8)+techKey+'/' : i === 2 ? '#' + householdRoute : local(lang, i, lang, 2) + '#' + householdRoute, technical ? (zh?'开发文档 →':'Developer docs →') : zh ? '开始体验 →' : 'Try Fundlix →', 'button primary') +
       '</div></div></header>',
     '<main id="content">' + hero + '<div class="shell sections">' + main + '</div></main>',
     '<footer class="foot"><div class="shell"><span>' +
@@ -1061,6 +1023,7 @@ function productIndex() {
         : (zh ? '免安装、免 Key 的模拟试算。' : 'Synthetic browser exercise; no installation or key.'))),
       '', zh ? '## 简体中文：产品与精选文章' : '## English: product pages and selected reading', '',
       ...navOrder.map(i => item(c.labels[i], url(lang, i), c.headings[i][1])),
+      ...developerProducts.map(key=>item('Fundlix '+key+' '+(zh?'开发者文档':'developer docs'),canonical+developerPath(lang,key))),
       item('Fundlix Pass', passUrl(lang), passSummary(lang)),
       item(zh ? '纯文本概览' : 'Plain-text overview', url(lang, 0) + overviewName),
       ...c.read.map(([title], i) => item(title, tech(lang, chapters[i]))));
@@ -1081,10 +1044,10 @@ function sitemap() {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
     ...Object.keys(copy).flatMap((lang) =>
-      slugs.map(
-        (_, i) =>
+      [...slugs,...developerRoutes].map(
+        slug =>
           '  <url><loc>' +
-          url(lang, i) +
+          canonical+(lang==='zh'?'zh-CN/':'')+slug +
           '</loc>' +
           ['en', 'zh', 'x-default']
             .map(
@@ -1092,7 +1055,7 @@ function sitemap() {
                 '<xhtml:link rel="alternate" hreflang="' +
                 (l === 'x-default' ? l : localeCode(l)) +
                 '" href="' +
-                url(l === 'x-default' ? 'en' : l, i) +
+                canonical+(l==='zh'?'zh-CN/':'')+slug +
                 '"/>'
             )
             .join('') +
@@ -1120,6 +1083,7 @@ for (const lang of Object.keys(copy)) {
   generated.push([path(lang, 0) + overviewName, overview(lang)]);
   for (let i = 0; i < slugs.length; i++)
     generated.push([path(lang, i) + 'index.html', render(lang, i)]);
+  for(const key of developerProducts)generated.push([developerPath(lang,key)+'index.html',renderDeveloperCenter(lang,key)]);
 }
 for (const [name, body] of generated) {
   const file = resolve(root, name);

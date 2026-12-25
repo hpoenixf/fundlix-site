@@ -19,6 +19,7 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 
 - [Home](https://hpoenixf.com/fundlix/): How long can your cash last if you stop saving? Try your own numbers, compare funds and explore retirement plans with checkable results.
 - [Fundlix Agent](https://hpoenixf.com/fundlix/product/): Read a dated CSI 300 fund fee disclosure, then trace a separate synthetic report calculation back to both source PDFs. No account or API key needed.
+- [Technology products](https://hpoenixf.com/fundlix/engineering/): Independent data, evaluation, engineering workflow, and deployment products for trustworthy agent engineering.
 - [Developer documentation](https://hpoenixf.com/fundlix/developers/): Find the published package APIs, exact architecture references and clearly labeled source previews for every Fundlix project.
 - [Fundlix Data](https://hpoenixf.com/fundlix/data/): From fund NAV to reference rates, keep the date, unit and source together. Compare feeds and check what was disclosed by a given date.
 - [Fundlix Eval](https://hpoenixf.com/fundlix/eval/): Compare agents and models on the same financial questions. Keep failures visible and rescore original answers with new rubrics.
@@ -26,6 +27,12 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 - [Try & docs](https://hpoenixf.com/fundlix/try/): Calculate your own cash buffer in this browser, inspect examples or try the self-hosted workspace and CLI. Browser trials need no account or model key.
 - [Articles](https://hpoenixf.com/fundlix/reading/): Selected engineering notes that explain the product behind the report. Full technical lessons stay on the separate engineering site.
 - [Roadmap](https://hpoenixf.com/fundlix/roadmap/): Our direction: help people explain how their money, time and life choices fit together. Here is what exists, what is in pilot and what is planned.
+- [Fundlix agent developer docs](https://hpoenixf.com/fundlix/developers/agent/)
+- [Fundlix data developer docs](https://hpoenixf.com/fundlix/developers/data/)
+- [Fundlix eval developer docs](https://hpoenixf.com/fundlix/developers/eval/)
+- [Fundlix suite developer docs](https://hpoenixf.com/fundlix/developers/suite/)
+- [Fundlix pass developer docs](https://hpoenixf.com/fundlix/developers/pass/)
+- [Fundlix devops developer docs](https://hpoenixf.com/fundlix/developers/devops/)
 - [Fundlix Pass](https://fundlix.net/pass/en/): Keep memories, household records and policies with you, not your AI. A synthetic-only experiment; no npm release.
 - [Plain-text overview](https://hpoenixf.com/fundlix/overview.txt)
 - [From first question to reopening the report](https://hpoenixf.com/fundlix-article/en/articles/open-etf-agent-verify-and-reopen-research)
@@ -47,6 +54,7 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 
 - [首页](https://hpoenixf.com/fundlix/zh-CN/): 暂停储蓄几个月，备用金还够吗？用自己的数字试算，也能核对基金重叠与退休方案。每个结果都有可核对的依据。
 - [Fundlix Agent](https://hpoenixf.com/fundlix/zh-CN/product/): 在上交所披露里找一笔沪深300基金管理费，再从另一份合成报告的营收增幅追到两份原始 PDF。无需登录或配置密钥。
+- [技术产品](https://hpoenixf.com/fundlix/zh-CN/engineering/): 为可信 Agent 工程提供独立的数据、评测、研发工作流与部署能力。
 - [开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/): 查阅各 Fundlix 项目的已发行 API、确切架构文档与明确标识的源码预览。
 - [Fundlix Data](https://hpoenixf.com/fundlix/zh-CN/data/): 从基金净值到海外利率，按来源、日期和单位核对每条记录。支持双源比较，历史复盘只使用当时已披露的数据。
 - [Fundlix Eval](https://hpoenixf.com/fundlix/zh-CN/eval/): 用同一组金融问题比较不同 Agent 和模型。保留原答、评分依据和失败记录，换一套规则也能复评。
@@ -54,6 +62,12 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 - [试用与文档](https://hpoenixf.com/fundlix/zh-CN/try/): 先在浏览器试算自己的备用金，再看基金与养老示例；也可在本机启动工作台与命令行。浏览器试算无需账号或模型密钥。
 - [技术文章](https://hpoenixf.com/fundlix/zh-CN/reading/): 精选与产品最相关的工程文章，解释报告背后的实现。完整教程仍放在独立技术站。
 - [路线图](https://hpoenixf.com/fundlix/zh-CN/roadmap/): 我们想帮助用户说清钱、时间和人生选择怎样彼此影响。这里区分当前可用、试点和后续规划。
+- [Fundlix agent 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/agent/)
+- [Fundlix data 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/data/)
+- [Fundlix eval 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/eval/)
+- [Fundlix suite 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/suite/)
+- [Fundlix pass 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/pass/)
+- [Fundlix devops 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/devops/)
 - [Fundlix Pass](https://fundlix.net/pass/): 让记忆、家庭账本和保单记录跟着你，而不是跟着某个 AI。仅合成数据实验，未发布 npm。
 - [纯文本概览](https://hpoenixf.com/fundlix/zh-CN/overview.txt)
 - [从第一次提问到重新打开](https://hpoenixf.com/fundlix-article/articles/open-etf-agent-verify-and-reopen-research)

@@ -9,7 +9,7 @@ application, financial algorithms, fixtures, account and runtime remain in
 ## Ownership
 
 - `docs-site/` owns the product presentation, generated public HTML and
-  assets, version-bound developer documentation (/developers/ and /zh-CN/developers/),
+  assets, three independent user-product, technology-product (/engineering/) and version-bound developer-documentation (/developers/{product}/) surfaces,
   package pin refresh and site-specific regression checks. Authoring
   and asset changes belong here, not in Agent after cutover.
 - `agent-source/` is an ignored, pinned read-only public checkout of the

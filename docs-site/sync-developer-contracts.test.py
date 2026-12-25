@@ -95,7 +95,7 @@ class TestQualification(unittest.TestCase):
     def test_new_release_uses_exact_tag_docs_and_one_same_byte_example(self):
         before=copy.deepcopy(lock["products"]["eval"])
         before["version"]="0.8.0"
-        cfg={**catalog["eval"],"docs":[["API","API","index.d.ts"],["Manifest","Manifest","package.json"]],"excerpts":[]}
+        cfg={**catalog["eval"],"docs":[["API","API","index.d.ts"],["Manifest","Manifest","package.json"]],"excerpts":[],"guides":[]}
         manifest={"name":"@fundlix/eval","version":"0.9.0",
                   "exports":{".":{"types":"./index.d.ts","import":"./index.mjs"},"./ordinary":"./ordinary.mjs"},
                   "bin":{"fundlix-eval":"bin/main.mjs"}}
@@ -153,6 +153,19 @@ class TestQualification(unittest.TestCase):
         self.assertEqual(sync.excerpt_items({"path":"MCP.md","kind":"markdown-table","heading":"Tools"},
                  b"## Tools\n| Tool | Input |\n| `list_data` | anything |\n| `query_data` | anything |\n"),
                  ["list_data","query_data"])
+
+    def test_mcp_input_fields_and_install_pin_are_extracted_without_executing_code(self):
+        code="""const tools=[{name:'internal'}];
+  name: 'read_context',
+  inputSchema: {type:'object',additionalProperties:false}
+  name: 'lookup',
+  inputSchema: {type:'object',properties:{id:{type:'string'},limit:{type:'int'}},required:['id']}"""
+        self.assertEqual(sync.mcp_schema_entries(code),["read_context()","lookup(id, limit?)"])
+        cfg={"repository":"hpoenixf/fundlix-eval","kind":"npm","guides":[{"path":"README.md","patterns":[r"^npx @fundlix/eval@.*$"]}]}
+        self.assertEqual(sync.source_guides(cfg,{"README.md":b"npx @fundlix/eval@0.7.5\n"},"0.8.0")[0]["commands"],["npx @fundlix/eval@0.8.0"])
+        with self.assertRaises(ValueError):
+            sync.source_guides(cfg,{"README.md":b"no install command"},"0.8.0")
+        self.assertEqual(sync.declaration_entries(b"export { readFund, type FundSource } from './fund.mts';\nexport function query(): string;"),["readFund","query"])
 
     def test_preview_no_change_is_idempotent(self):
         before=lock["products"]["pass"]

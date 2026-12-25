@@ -5,10 +5,11 @@ This directory owns the bilingual product introduction, trial and operator paths
 - English: new canonical root `https://fundlix.net/`
 - 简体中文: `https://fundlix.net/zh-CN/`
 - The source build retains the existing legacy-compatible static representation; the single publisher projects canonical URLs and article links to the new domain. Old personal-blog paths are unaffected during cutover.
-- Both languages: home, product, trial, Data, Eval, Suite, roadmap, selected reading and the unified developer reference at /developers/ and /zh-CN/developers/.
-- Data: /fundlix/data/ and /fundlix/zh-CN/data/. Pin the public Data and Eval commands to versions verified in clean registry installations. The home page keeps data and evaluation visible under #ecosystem, with engineering tools in default-closed native disclosures under #developer-tools. Product pages retain the linked project descriptions.
-- Eval: /fundlix/eval/ and /fundlix/zh-CN/eval/. Suite: /fundlix/suite/ and /fundlix/zh-CN/suite/, with a developer entry under product/#developer-suite.
-- Fundlix DevOps: the Developers menu links to the home section at /fundlix/#devops or /fundlix/zh-CN/#devops. It points to the public rollback demo and host guide, not a live deployment. Home #suite, #devops, #eval-details and #builder-path targets are inside the relevant disclosure, so fragment navigation reveals the content without custom scripts.
+- User products: the homepage and Agent/Pass introduction lead with real household questions and browser examples, with a single short engineering ecosystem entrance. The old home fragment IDs still point to that entrance.
+- Technology products: `/engineering/` and `/zh-CN/engineering/` introduce Data, Eval, Suite and DevOps as independent products. They link back to user products and forward to developer documentation. Existing Data/Eval/Suite detail pages remain available, including historical URLs and anchors; their navigation is now in the technology-product context.
+- Developer documentation: `/developers/` and `/zh-CN/developers/` are compact independent documentation indexes. Six product tabs open distinct static pages at `/developers/{agent,data,eval,suite,pass,devops}/` and their `/zh-CN/` peers. Agent contains two separate release channels (server and CLI); no seventh tab. Each page shows only that product's installation/initialization, API/CLI/MCP and architecture references. Language links retain the exact product route; tab navigation works with native links without JavaScript.
+- The technical article library remains an independent reading experience. Product introductions do not duplicate its articles or developer API reference.
+
 
 ## Edit, check and preview
 
@@ -37,7 +38,7 @@ Change localized copy in content.mjs, interactive sections in showcase.mjs and s
 
 ## Versioned developer documentation
 
-The two developer pages and machine-readable `/developers/contracts.json`
+The fourteen developer pages (two indexes and six localized product pages per language) and machine-readable `/developers/contracts.json`
 are generated from `developer-contracts.json` and `developer-catalog.json`.
 The catalog defines public product identities, publication type, and the
 authoritative docs paths; the lock binds the exact source commit, tree and
@@ -45,12 +46,18 @@ document blobs. Agent server and npm CLI are independent releases. Data, Eval
 and Suite use actual published npm API declarations, not similarly versioned
 source files on main. Pass and DevOps are explicitly source previews. The
 architecture map for the server comes from its reviewed module-status JSON.
-Selected exact source excerpts are generated from pinned public Markdown
-sections, CLI help, TypeScript declarations and the Suite catalog. Each is
-bounded to eight entries of at most 220 characters, HTML-escaped, and
-linked to the complete authoritative document. They are a compact reference,
-not a replacement for full source documentation. Registry declaration evidence
-and verified archive-byte evidence have different labels.
+Selected interfaces are generated from exact public code and declarations:
+published manifest exports/bin, named exports from verified package declaration
+bytes, CLI command source/help, TypeScript declarations, MCP tool schemas
+(top-level arguments only; nested schemas remain linked), and the Suite catalog.
+Agent's documented source application operations are checked against its exported
+source façade, rather than labeling arbitrary internal functions as SDK APIs.
+Quick-start commands are selected from the exact repository tutorials; where the
+tutorial uses latest or an old example version, the command retains its documented
+form and substitutes the verified npm release version. Source previews never
+claim npm installation or real-data qualification. Each bounded excerpt and
+guide is HTML-escaped and links to the complete immutable source. Registry
+declarations and verified archive bytes are labeled separately.
 
 Run `python3 docs-site/sync-developer-contracts.py` to check the official
 sources without writing files, or add `--write` to prepare a local candidate.
@@ -124,7 +131,7 @@ The generated bilingual `/fundlix/llms.txt` is a Markdown-formatted plain-text d
 
 Both languages use native controls, inline SVG and the existing docs.css file. No third-party scripts, browser API keys or new public assets are needed.
 
-- Open the product and developer menus. Check keyboard navigation and Escape. At 390px use the Menu control to reach all nine pages.
+- Open the product and developer menus. Check keyboard navigation and Escape. At 390px use the Menu control to reach the three product/documentation surfaces; the six developer tabs are independently horizontally scrollable, while page content fits the viewport.
 - Switch the home chart between return and drawdown. Both paths finish at +20%. At the four checkpoints the largest declines are 10% and 20%. Open the data link to see the synthetic inputs.
 - Switch among the four scenarios and follow each link. The paused saving comparison reuses the CLI result in retirement.mjs. The chart and scenario previews illustrate examples. The Product page links to the recorded report walkthrough.
 - On Data, check the full catalog and the no-key, credentials and local filters (8, 3, 4 and 1 rows). Availability follows the [1.3.0 source guide](https://github.com/hpoenixf/fundlix-data/blob/v1.3.0/PROVIDERS.md).
