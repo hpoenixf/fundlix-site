@@ -80,7 +80,7 @@ export function welcome(lang, c, inner, prefix, starLink, link) {
     <a class="proof-link" href="${inner(2)}#${trialRoute}">${t('我的基金涨了，为什么还跑输指数？','My fund gained. Why did it lag the index?')} →</a>
     <a class="proof-link" href="#investing-questions">${t('看看更多家庭问题','Explore more household questions')} →</a>
     <small>${t('在浏览器直接试算，不用安装、登录或 Key。输入不上传。','Calculate in your browser. No install, account or API key. Your inputs are not uploaded.')}</small></div>
-    ${report(lang, {src:prefix + 'assets/xiaoling.png', alt:c.mascot}, inner(2))}
+    ${report(lang, {src:prefix + 'assets/xiaoling-128.png', alt:c.mascot}, inner(2))}
     </div></div>`;
 }
 
