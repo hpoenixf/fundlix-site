@@ -5,7 +5,7 @@ This directory owns the bilingual product introduction, trial and operator paths
 - English: new canonical root `https://fundlix.net/`
 - 简体中文: `https://fundlix.net/zh-CN/`
 - The source build retains the existing legacy-compatible static representation; the single publisher projects canonical URLs and article links to the new domain. Old personal-blog paths are unaffected during cutover.
-- Both languages: home, product, trial, Data, Eval, Suite, roadmap and selected reading.
+- Both languages: home, product, trial, Data, Eval, Suite, roadmap, selected reading and the unified developer reference at /developers/ and /zh-CN/developers/.
 - Data: /fundlix/data/ and /fundlix/zh-CN/data/. Pin the public Data and Eval commands to versions verified in clean registry installations. The home page keeps data and evaluation visible under #ecosystem, with engineering tools in default-closed native disclosures under #developer-tools. Product pages retain the linked project descriptions.
 - Eval: /fundlix/eval/ and /fundlix/zh-CN/eval/. Suite: /fundlix/suite/ and /fundlix/zh-CN/suite/, with a developer entry under product/#developer-suite.
 - Fundlix DevOps: the Developers menu links to the home section at /fundlix/#devops or /fundlix/zh-CN/#devops. It points to the public rollback demo and host guide, not a live deployment. Home #suite, #devops, #eval-details and #builder-path targets are inside the relevant disclosure, so fragment navigation reveals the content without custom scripts.
@@ -35,13 +35,68 @@ production site. This recipe serves a local copy only; it does not publish anyth
 
 Change localized copy in content.mjs, interactive sections in showcase.mjs and shared layout/SEO in build.mjs, regenerate the public HTML and sitemap, then submit both sources and the outputs in the same pull request. Keep the roadmap and pilot claims distinct from release-backed product functionality. Link to the repository's current Node.js requirements rather than maintaining a second copy. Existing home section anchors remain stable.
 
-## Synchronizing published packages
+## Versioned developer documentation
 
-The checked-in `package-versions.json` records stable npm installation versions for Data, Eval and Suite. It is separate from the version Fundlix depends on, and from immutable source/pilot citations. Never use a release branch, a draft, a Git tag alone, or a product repo's package.json as proof of npm availability.
+The two developer pages and machine-readable `/developers/contracts.json`
+are generated from `developer-contracts.json` and `developer-catalog.json`.
+The catalog defines public product identities, publication type, and the
+authoritative docs paths; the lock binds the exact source commit, tree and
+document blobs. Agent server and npm CLI are independent releases. Data, Eval
+and Suite use actual published npm API declarations, not similarly versioned
+source files on main. Pass and DevOps are explicitly source previews. The
+architecture map for the server comes from its reviewed module-status JSON.
+Selected exact source excerpts are generated from pinned public Markdown
+sections, CLI help, TypeScript declarations and the Suite catalog. Each is
+bounded to eight entries of at most 220 characters, HTML-escaped, and
+linked to the complete authoritative document. They are a compact reference,
+not a replacement for full source documentation. Registry declaration evidence
+and verified archive-byte evidence have different labels.
 
-Run `node docs-site/sync-package-versions.mjs --check` in the scheduled public-repo review. On genuine drift run with `--write`: it anonymously fetches each changed npm tarball, validates its published SHA-512, installs it into an empty consumer/cache without lifecycle scripts and runs its first no-key example. The three current packages ship the example without external runtime dependencies, so installation is offline after the download. If a future example needs more dependencies or produces an incompatible result, keep the old pins and review the package; never silently publish the new command. Data must return the documented sample NAV, Eval its synthetic results, and Suite a structural-only check. It re-reads latest before writing and rebuilds both languages. A delayed release notification is only a reason to check, never a version override. Submit the snapshot and generated outputs together. Network failures, prereleases and downgrades are not approvals to change the site. Ordinary PR CI uses the snapshot offline; no release credentials or private runner are required.
+Run `python3 docs-site/sync-developer-contracts.py` to check the official
+sources without writing files, or add `--write` to prepare a local candidate.
+The compatibility `node docs-site/sync-package-versions.mjs --write` entry
+uses the same updater and regenerates and verifies the public files. There is
+one writer for the public package pins, not a separate developer-docs refresh.
+On a new npm release the updater compares version-specific and latest npm
+metadata, verifies the actual tarball SRI, inspects archive declarations and
+files without unpacking, and ties the release to its immutable source/tag.
+Changed Data, Eval and Suite installation examples still pass the existing
+no-key cold consumer gate using those same verified bytes. No second
+download, model or external service is needed. The CLI release uses the
+publisher's source-candidate reference. Previews update only when the
+selected public contract files change. Missing evidence, incompatible package
+examples, a downgrade or a moved identity stop the update; the last
+published site remains unchanged. A future preview-to-release transition
+requires catalog review rather than a silent relabeling.
 
-After a reviewed source update, refresh the exact product file hashes in the Site publication lock and prepare a verified artifact through the one Site workflow. A source-only update is not a published site update.
+The public workflow `update-developer-contracts.yml` is scheduled daily and
+may also be dispatched after a product release. Its sole job has only read
+access. Unchanged identities end without regenerating or writing an artifact;
+qualified changes pass the existing product checks and upload a sealed
+patch and manifest bound to the exact main source, run, file blobs and digest.
+The maintainer's existing operator check consumes a successful changed
+artifact, verifies its exact current base and hashes before creating one
+normal PR, and skips duplicate or stale proposals. GitHub Actions-created
+PRs are currently disabled in repository settings; this workflow does not
+request a write token or change that policy. No credential, app, service,
+automatic merge or deployment is created. The first genuine change is
+independently reviewable; normal Site build, immutable artifact review and
+deployment remain separate. The
+`source-lock.json` product output hashes cover the generated bilingual pages
+and machine-readable contracts under the existing publication receipt.
+
+After changing the catalog or lock locally, run:
+
+    node docs-site/build.mjs
+    node --test docs-site/developer-center.test.mjs
+    node docs-site/check.mjs
+    python3 docs-site/sync-developer-contracts.test.py
+    python3 docs-site/check-developer-update.test.py
+    node docs-site/refresh-public-lock.mjs
+
+Submit the source, generated public outputs and product hashes together.
+A source-only update is not published; existing article and Pass locks
+remain unchanged.
 
 ## Publishing contract
 
@@ -69,7 +124,7 @@ The generated bilingual `/fundlix/llms.txt` is a Markdown-formatted plain-text d
 
 Both languages use native controls, inline SVG and the existing docs.css file. No third-party scripts, browser API keys or new public assets are needed.
 
-- Open the product and developer menus. Check keyboard navigation and Escape. At 390px use the Menu control to reach all eight pages.
+- Open the product and developer menus. Check keyboard navigation and Escape. At 390px use the Menu control to reach all nine pages.
 - Switch the home chart between return and drawdown. Both paths finish at +20%. At the four checkpoints the largest declines are 10% and 20%. Open the data link to see the synthetic inputs.
 - Switch among the four scenarios and follow each link. The paused saving comparison reuses the CLI result in retirement.mjs. The chart and scenario previews illustrate examples. The Product page links to the recorded report walkthrough.
 - On Data, check the full catalog and the no-key, credentials and local filters (8, 3, 4 and 1 rows). Availability follows the [1.3.0 source guide](https://github.com/hpoenixf/fundlix-data/blob/v1.3.0/PROVIDERS.md).

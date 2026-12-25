@@ -19,6 +19,7 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 
 - [Home](https://hpoenixf.com/fundlix/): How long can your cash last if you stop saving? Try your own numbers, compare funds and explore retirement plans with checkable results.
 - [Fundlix Agent](https://hpoenixf.com/fundlix/product/): Read a dated CSI 300 fund fee disclosure, then trace a separate synthetic report calculation back to both source PDFs. No account or API key needed.
+- [Developer documentation](https://hpoenixf.com/fundlix/developers/): Find the published package APIs, exact architecture references and clearly labeled source previews for every Fundlix project.
 - [Fundlix Data](https://hpoenixf.com/fundlix/data/): From fund NAV to reference rates, keep the date, unit and source together. Compare feeds and check what was disclosed by a given date.
 - [Fundlix Eval](https://hpoenixf.com/fundlix/eval/): Compare agents and models on the same financial questions. Keep failures visible and rescore original answers with new rubrics.
 - [Fundlix Suite](https://hpoenixf.com/fundlix/suite/): Open-source tools for developers working with coding agents. Coordinate edits, check what shipped and investigate failures from saved records. No Fundlix installation required.
@@ -46,6 +47,7 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 
 - [首页](https://hpoenixf.com/fundlix/zh-CN/): 暂停储蓄几个月，备用金还够吗？用自己的数字试算，也能核对基金重叠与退休方案。每个结果都有可核对的依据。
 - [Fundlix Agent](https://hpoenixf.com/fundlix/zh-CN/product/): 在上交所披露里找一笔沪深300基金管理费，再从另一份合成报告的营收增幅追到两份原始 PDF。无需登录或配置密钥。
+- [开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/): 查阅各 Fundlix 项目的已发行 API、确切架构文档与明确标识的源码预览。
 - [Fundlix Data](https://hpoenixf.com/fundlix/zh-CN/data/): 从基金净值到海外利率，按来源、日期和单位核对每条记录。支持双源比较，历史复盘只使用当时已披露的数据。
 - [Fundlix Eval](https://hpoenixf.com/fundlix/zh-CN/eval/): 用同一组金融问题比较不同 Agent 和模型。保留原答、评分依据和失败记录，换一套规则也能复评。
 - [Fundlix Suite](https://hpoenixf.com/fundlix/zh-CN/suite/): 给和 AI 一起写代码的开发者。动手前看谁在改同一文件，发版时核对实际运行的版本，出故障后判断能否接着做。可以独立使用，无需安装 Fundlix。

@@ -4,7 +4,7 @@ export { packages };
 export const copy = {
   en: {
     language: 'en',
-    labels: ['Home', 'Fundlix Agent', 'Try & docs', 'Roadmap', 'Articles', 'Fundlix Eval', 'Fundlix Suite', 'Fundlix Data'],
+    labels: ['Home', 'Fundlix Agent', 'Try & docs', 'Roadmap', 'Articles', 'Fundlix Eval', 'Fundlix Suite', 'Fundlix Data', 'Developer documentation'],
     skip: 'Skip to content',
     nav: 'Product navigation',
     docs: 'Fundlix · Open-source product',
@@ -259,7 +259,7 @@ export const copy = {
   },
   zh: {
     language: 'zh-CN',
-    labels: ['首页', 'Fundlix Agent', '试用与文档', '路线图', '技术文章', 'Fundlix Eval', 'Fundlix Suite', 'Fundlix Data'],
+    labels: ['首页', 'Fundlix Agent', '试用与文档', '路线图', '技术文章', 'Fundlix Eval', 'Fundlix Suite', 'Fundlix Data', '开发者文档'],
     skip: '跳到正文',
     nav: '产品导航',
     docs: 'Fundlix · 开源产品',
@@ -509,8 +509,12 @@ export const copy = {
     readingLink: '去技术站读原文 ↗'
   }
 };
-export const slugs = ['', 'product/', 'try/', 'roadmap/', 'reading/', 'eval/', 'suite/', 'data/'];
-export const navOrder = [0, 1, 7, 5, 6, 2, 4, 3];
+copy.en.pageTitles.push('Versioned API and architecture documentation | Fundlix');
+copy.zh.pageTitles.push('版本化 API 与架构文档 | Fundlix');
+copy.en.headings.push(['Developer documentation', 'Find the published package APIs, exact architecture references and clearly labeled source previews for every Fundlix project.', 'Versioned developer reference']);
+copy.zh.headings.push(['开发者文档', '查阅各 Fundlix 项目的已发行 API、确切架构文档与明确标识的源码预览。', '版本化开发者参考']);
+export const slugs = ['', 'product/', 'try/', 'roadmap/', 'reading/', 'eval/', 'suite/', 'data/', 'developers/'];
+export const navOrder = [0, 1, 8, 7, 5, 6, 2, 4, 3];
 export const chapters = [
   'open-etf-agent-verify-and-reopen-research',
   'agent-independent-evolution-panorama',

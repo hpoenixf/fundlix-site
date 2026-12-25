@@ -1,0 +1,347 @@
+{
+  "agent": {
+    "title": "Fundlix Agent",
+    "repository": "hpoenixf/fundlix",
+    "kind": "release",
+    "docs": [
+      [
+        "Architecture / six-layer module map",
+        "架构 / 六层模块图",
+        "docs/module-status.json"
+      ],
+      [
+        "Runtime composition",
+        "运行时组合",
+        "docs/composition.md"
+      ],
+      [
+        "Source-level application APIs",
+        "源码级应用 API",
+        "docs/research-project.md"
+      ],
+      [
+        "Local GUI and boundaries",
+        "本地界面与边界",
+        "docs/local-gui.md"
+      ]
+    ],
+    "summary": [
+      "Self-hosted research and household workspace. Application APIs are source-level, not a published SDK or hosted REST contract.",
+      "自托管研究与家庭财富工作台。应用 API 属于源码级接口，不是已发布 SDK 或托管 REST 契约。"
+    ],
+    "repositoryId": 1434437757,
+    "excerpts": [
+      {
+        "path": "docs/research-project.md",
+        "kind": "markdown-codes",
+        "heading": "Importable application APIs",
+        "label": [
+          "Source application operations",
+          "源码应用操作"
+        ]
+      }
+    ]
+  },
+  "cli": {
+    "title": "Fundlix CLI",
+    "repository": "hpoenixf/fundlix",
+    "kind": "npm",
+    "tagPrefix": "npm-cli-v",
+    "docs": [
+      [
+        "CLI package build and entry",
+        "CLI 打包与入口",
+        "packages/cli/build.mjs"
+      ],
+      [
+        "CLI commands",
+        "CLI 命令",
+        "packages/cli/fundlix.mjs"
+      ],
+      [
+        "Candidate source version",
+        "候选源码版本",
+        "packages/cli/version.mjs"
+      ]
+    ],
+    "summary": [
+      "Independent terminal client; its npm release does not imply a server release or a public SDK.",
+      "独立命令行客户端；npm 版本不等于服务端版本，也不代表公开 SDK。"
+    ],
+    "repositoryId": 1434437757,
+    "excerpts": [
+      {
+        "path": "packages/cli/fundlix.mjs",
+        "kind": "cli-help",
+        "label": [
+          "Commands from CLI help",
+          "CLI 帮助中的命令"
+        ]
+      }
+    ]
+  },
+  "data": {
+    "title": "Fundlix Data",
+    "repository": "hpoenixf/fundlix-data",
+    "kind": "npm",
+    "tagPrefix": "v",
+    "docs": [
+      [
+        "SDK API",
+        "SDK API",
+        "API.md"
+      ],
+      [
+        "MCP tool contract",
+        "MCP 工具契约",
+        "MCP.md"
+      ],
+      [
+        "Providers and boundaries",
+        "数据提供方及边界",
+        "PROVIDERS.md"
+      ],
+      [
+        "Connection architecture",
+        "接入架构",
+        "CONNECT.md"
+      ],
+      [
+        "Release source manifest",
+        "发行源码清单",
+        "package.json"
+      ]
+    ],
+    "summary": [
+      "Typed data interfaces, CLI and MCP for source/date/unit-aware queries; provider authorization remains separate.",
+      "带来源、日期与单位的数据接口、CLI 和 MCP；数据源授权独立管理。"
+    ],
+    "repositoryId": 1502908557,
+    "excerpts": [
+      {
+        "path": "API.md",
+        "kind": "markdown-codes",
+        "heading": "Source and query contract",
+        "label": [
+          "Selected SDK contract entries",
+          "SDK 契约条目选摘"
+        ]
+      },
+      {
+        "path": "MCP.md",
+        "kind": "markdown-table",
+        "heading": "Tools",
+        "label": [
+          "MCP tool names",
+          "MCP 工具名称"
+        ]
+      }
+    ]
+  },
+  "eval": {
+    "title": "Fundlix Eval",
+    "repository": "hpoenixf/fundlix-eval",
+    "kind": "npm",
+    "tagPrefix": "v",
+    "docs": [
+      [
+        "Public SDK declarations",
+        "公开 SDK 声明",
+        "index.d.ts"
+      ],
+      [
+        "Core declarations",
+        "核心声明",
+        "core.d.ts"
+      ],
+      [
+        "CLI reference",
+        "CLI 文档",
+        "docs/cli.md"
+      ],
+      [
+        "Source and architecture",
+        "源码与架构",
+        "README.md"
+      ],
+      [
+        "Release source manifest",
+        "发行源码清单",
+        "package.json"
+      ]
+    ],
+    "summary": [
+      "Evaluation and scoring with release-bound entry points. Development-only entry points are not stable APIs.",
+      "按已发行入口使用评测与评分；开发分支新增入口不代表稳定 API。"
+    ],
+    "repositoryId": 1501940093,
+    "excerpts": [
+      {
+        "path": "core.d.ts",
+        "kind": "typescript-functions",
+        "label": [
+          "Core function declarations",
+          "核心函数声明"
+        ]
+      }
+    ]
+  },
+  "suite": {
+    "title": "Fundlix Suite",
+    "repository": "hpoenixf/fundlix-suite",
+    "kind": "npm",
+    "tagPrefix": "npm-v",
+    "docs": [
+      [
+        "Module catalog",
+        "模块目录",
+        "catalog.json"
+      ],
+      [
+        "Package guide",
+        "包使用指南",
+        "packaging/npm/README.md"
+      ],
+      [
+        "Installation and structure",
+        "安装与结构",
+        "docs/installation.md"
+      ],
+      [
+        "Release source manifest",
+        "发行源码清单",
+        "package.json"
+      ]
+    ],
+    "summary": [
+      "Engineering evidence and module catalog through a CLI; not a runtime SDK or MCP server.",
+      "通过 CLI 使用研发证据和模块目录；不是运行时 SDK 或 MCP 服务。"
+    ],
+    "repositoryId": 1436819866,
+    "excerpts": [
+      {
+        "path": "catalog.json",
+        "kind": "module-ids",
+        "label": [
+          "Selected module IDs from release catalog",
+          "发行模块目录选摘"
+        ]
+      }
+    ]
+  },
+  "pass": {
+    "title": "Fundlix Pass",
+    "repository": "hpoenixf/fundlix-pass",
+    "kind": "preview",
+    "docs": [
+      [
+        "Public source and interfaces",
+        "公开源码与接口",
+        "README.md"
+      ],
+      [
+        "Record and sync contract",
+        "记录与同步契约",
+        "docs/records-and-sync.md"
+      ],
+      [
+        "Conversation import",
+        "会话导入",
+        "docs/conversation-import.md"
+      ],
+      [
+        "Read-only stdio MCP",
+        "只读 stdio MCP",
+        "docs/mcp-stdio.md"
+      ],
+      [
+        "Security boundaries",
+        "安全边界",
+        "docs/security.md"
+      ],
+      [
+        "Source package declaration",
+        "源码包声明",
+        "package.json"
+      ]
+    ],
+    "summary": [
+      "Synthetic-only source preview. No released npm package, real-data qualification or credential vault.",
+      "仅合成数据的源码预览；尚未发布 npm，未完成真实数据安全资格，也不是凭证保险库。"
+    ],
+    "repositoryId": 1511303979,
+    "excerpts": [
+      {
+        "path": "docs/records-and-sync.md",
+        "kind": "markdown-codes",
+        "heading": "Minimal library use",
+        "label": [
+          "Synthetic source library operations",
+          "合成数据源码库操作"
+        ]
+      },
+      {
+        "path": "docs/mcp-stdio.md",
+        "kind": "markdown-codes",
+        "heading": "Protocol surface",
+        "label": [
+          "Read-only MCP contract entries",
+          "只读 MCP 契约条目"
+        ]
+      }
+    ]
+  },
+  "devops": {
+    "title": "Fundlix DevOps",
+    "repository": "hpoenixf/fundlix-devops",
+    "kind": "preview",
+    "docs": [
+      [
+        "Public deployment contract and architecture",
+        "公开部署契约与架构",
+        "README.md"
+      ],
+      [
+        "Target deployment protocol",
+        "目标部署协议",
+        "protocol/PROTOCOL.md"
+      ],
+      [
+        "Artifact verification",
+        "制品校验",
+        "artifacts/README.md"
+      ],
+      [
+        "Managed host contract",
+        "受管主机契约",
+        "host/README.md"
+      ],
+      [
+        "Protocol implementation",
+        "部署协议实现",
+        "protocol/deploy_protocol.py"
+      ],
+      [
+        "Artifact source API",
+        "制品源码 API",
+        "artifacts/artifact.mjs"
+      ]
+    ],
+    "summary": [
+      "Source-level deployment and receipt contracts; private target configuration and credentials remain outside the public site.",
+      "源码级部署和回执契约；私有部署目标配置与凭据不进入公开站点。"
+    ],
+    "repositoryId": 1508717599,
+    "excerpts": [
+      {
+        "path": "protocol/PROTOCOL.md",
+        "kind": "markdown-bold-list",
+        "heading": "Three interfaces",
+        "label": [
+          "Deployment protocol interfaces",
+          "部署协议接口"
+        ]
+      }
+    ]
+  }
+}

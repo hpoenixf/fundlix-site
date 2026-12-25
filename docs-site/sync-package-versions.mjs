@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict';
 import { verifyExample } from './verify-package-example.mjs';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repos = { data: 'fundlix-data', eval: 'fundlix-eval', suite: 'fundlix-suite' };
 const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
-const snapshot = new URL('./package-versions.json', import.meta.url);
 
 function parts(version) {
   assert.equal(typeof version, 'string');
@@ -55,17 +53,16 @@ export async function verifiedUpdate(current, request = fetch, runExample = veri
   return versions(before);
 }
 
+// Compatibility entry: no separate package pin writer. The unified developer
+// contract updater owns the public package versions and all generated output.
 export async function sync(mode) {
   assert.ok(mode === '--check' || mode === '--write', 'Usage: node docs-site/sync-package-versions.mjs --check | --write');
-  const current = JSON.parse(readFileSync(snapshot, 'utf8'));
-  const next = mode === '--write' ? await verifiedUpdate(current) : await discover(current);
-  const changed = Object.keys(next).filter((k) => next[k] !== current[k]);
-  if (!changed.length) { console.log('All three package pins match npm latest.'); return; }
-  const summary = changed.map((k) => k + ': ' + current[k] + ' -> ' + next[k]).join(', ');
-  if (mode === '--check') throw Error('Published package drift: ' + summary);
-  writeFileSync(snapshot, JSON.stringify(next, null, 2) + '\n');
-  execFileSync(process.execPath, [fileURLToPath(new URL('./build.mjs', import.meta.url))], { stdio: 'inherit' });
-  console.log(summary);
+  execFileSync('python3', [fileURLToPath(new URL('./sync-developer-contracts.py',import.meta.url)), ...(mode === '--write' ? ['--write'] : [])], { stdio:'inherit' });
+  if (mode === '--write') {
+    execFileSync(process.execPath,['--test',fileURLToPath(new URL('developer-center.test.mjs',import.meta.url))],{stdio:'inherit'});
+    for (const name of ['build.mjs','check.mjs','refresh-public-lock.mjs'])
+      execFileSync(process.execPath,[fileURLToPath(new URL(name,import.meta.url))],{stdio:'inherit'});
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await sync(process.argv[2]);
