@@ -1,0 +1,48 @@
+Fundlix · Your money. Clearer decisions.
+
+How long can your cash last if you stop saving? Try your own numbers, compare funds and explore retirement plans with checkable results.
+
+What you should be able to check
+- Open a report from a completed run.
+- Follow a citation to the source that supports the claim.
+- Open the same report again without sending another request.
+
+Try investing, retirement and household protection examples right in the browser. No key, account or personal data needed.
+The bundled example uses synthetic data. It does not place trades, access a hosted account or send mail. The result is for research and education, not investment advice.
+Household cash calculator · inputs stay in the browser https://hpoenixf.com/fundlix/try/#household-trial
+What if I pause saving for a year? https://hpoenixf.com/fundlix/try/#retirement
+My fund went up. Why did it lag the index? https://hpoenixf.com/fundlix/try/#fund-vs-benchmark
+How do you compare the CSI 300 and STAR 50 fairly? https://hpoenixf.com/fundlix/try/#csi300-vs-star50
+Do my Nasdaq-100 and global equity funds overlap? https://hpoenixf.com/fundlix/try/#fund-holdings-overlap
+How much could two more working years close my retirement gap? https://hpoenixf.com/fundlix/try/#retirement-two-years
+Could my household manage six months if I couldn’t work? https://hpoenixf.com/fundlix/try/#income-gap-insurance
+Where is a CSI 300 ETF’s management fee listed? https://hpoenixf.com/fundlix/try/#csi300-etf-fees
+
+The Fundlix ecosystem
+Fundlix includes Data by default. Data, Eval and Suite can each be used independently.
+Fundlix Data · @fundlix/data returns the date, unit and source. Try its offline ETF example: the unit NAV and closing price are different fields.
+Fundlix · Use the workspace to follow a citation, or try @fundlix/cli in a terminal. The CLI demo needs no key; live model research uses your own credentials.
+Fundlix Eval · Give @fundlix/eval a saved answer and a rubric. Its sample shows which checks passed, failed or were not scored; it does not call a model.
+Fundlix Suite · @fundlix/suite checks development evidence: for example, did the worker and the web app both update? It does not grade investment research.
+@fundlix/data · 1.7.0 on npm
+npm install --save-exact @fundlix/data@1.7.0
+npm install --save-exact @fundlix/eval@0.8.0
+npx @fundlix/suite@0.5.1 demo
+
+Fundlix Suite for developers
+- work · Who edits this file first?
+- release · Which build was deployed?
+- incident · Which jobs still need attention?
+- recovery · Is it safe to send the report again?
+https://github.com/hpoenixf/fundlix-suite
+Fundlix DevOps: https://hpoenixf.com/fundlix/#devops
+
+Home: https://hpoenixf.com/fundlix/
+Fundlix Agent: https://hpoenixf.com/fundlix/product/
+Fundlix Data: https://hpoenixf.com/fundlix/data/
+Fundlix Eval: https://hpoenixf.com/fundlix/eval/
+Fundlix Suite: https://hpoenixf.com/fundlix/suite/
+Try & docs: https://hpoenixf.com/fundlix/try/
+Articles: https://hpoenixf.com/fundlix/reading/
+Roadmap: https://hpoenixf.com/fundlix/roadmap/
+GitHub: https://github.com/hpoenixf/fundlix

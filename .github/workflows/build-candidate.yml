@@ -1,0 +1,97 @@
+name: Build independent Fundlix Pages candidate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      FUNDLIX_PUBLICATION_PROFILE: brand
+      PUPPETEER_SKIP_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: sources
+        name: Validate immutable public source lock
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,appendFileSync} from 'node:fs'
+          import {validateLock} from './mount.mjs'
+          const lock=validateLock(JSON.parse(readFileSync('source-lock.json')))
+          appendFileSync(process.env.GITHUB_OUTPUT,'agent='+lock.agentEvidence.commit+'\narticle='+lock.article.commit+'\n')
+          NODE
+      - uses: actions/checkout@v4
+        with:
+          repository: hpoenixf/fundlix
+          ref: ${{ steps.sources.outputs.agent }}
+          path: agent-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/finance/
+            /src/core/
+            /src/etf-compare-cli.mjs
+            /fixtures/wealth-life/
+            /fixtures/financial-report/
+            /fixtures/etf-compare/
+            /docs-site/ivv-disclosure.mjs
+            /docs/assets/brand/
+            /docs/contributor-checklist.md
+            /README.md
+            /README.zh-CN.md
+            /CONTRIBUTING.md
+      - uses: actions/checkout@v4
+        with:
+          repository: hpoenixf/fundlix-article
+          ref: ${{ steps.sources.outputs.article }}
+          path: article-source
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check exact source trees before executing build scripts
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict'
+          import {execFileSync} from 'node:child_process'
+          import {readFileSync} from 'node:fs'
+          import {validateLock} from './mount.mjs'
+          const lock=validateLock(JSON.parse(readFileSync('source-lock.json')))
+          for(const [name,source] of [['agent',lock.agentEvidence],['article',lock.article]]){
+            const git=(...args)=>execFileSync('git',['-C',name+'-source',...args],{encoding:'utf8'}).trim()
+            assert.equal(git('rev-parse','HEAD'),source.commit)
+            assert.equal(git('rev-parse','HEAD^{tree}'),source.tree)
+            assert.equal(git('status','--porcelain','--untracked-files=no'),'')
+          }
+          NODE
+      - name: Verify product-owned source and exact public outputs
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test docs-site/ivv-disclosure.test.mjs docs-site/report-example.test.mjs docs-site/check-published-index.test.mjs test/*.test.mjs
+          node docs-site/check.mjs
+      - name: Install measured CJK diagram fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fontconfig
+          fc-match -f '%{family}\n' 'Noto Sans CJK SC:lang=zh-cn'
+      - name: Build the exact brand article source
+        working-directory: article-source
+        run: |
+          # The source repository has no committed npm lockfile.
+          npm install --no-package-lock --no-audit --no-fund
+          npm run docs:build
+          mkdir -p .vitepress/dist/visuals
+          cp -R visuals/. .vitepress/dist/visuals/
+      - name: Assemble and verify one static artifact
+        run: node mount.mjs source-lock.json . article-source article-source/.vitepress/dist out "${GITHUB_SHA}"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages
+          path: out/
+          retention-days: 7

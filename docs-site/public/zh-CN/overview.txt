@@ -1,0 +1,48 @@
+Fundlix · 你的家庭财富，算得明白
+
+暂停储蓄几个月，备用金还够吗？用自己的数字试算，也能核对基金重叠与退休方案。每个结果都有可核对的依据。
+
+拿到报告，至少能做这三件事
+- 打开一次已完成的研究报告。
+- 沿一条引用点回支持这句结论的原文。
+- 再打开同一份报告，不发起第二次请求。
+
+投资、退休和家庭保障，在浏览器里直接试。不用密钥、登录或上传个人资料。
+自带例子用合成数据，不下单、不读线上账户、不发邮件。结果用于研究和学习，不是投资建议。
+家庭现金试算 · 输入不上传 https://hpoenixf.com/fundlix/zh-CN/try/#household-trial
+如果我有一年不存钱呢？ https://hpoenixf.com/fundlix/zh-CN/try/#retirement
+基金涨了，为什么还跑输指数？ https://hpoenixf.com/fundlix/zh-CN/try/#fund-vs-benchmark
+沪深300和科创50，怎么比才公平？ https://hpoenixf.com/fundlix/zh-CN/try/#csi300-vs-star50
+纳指100和全球股票基金，买重了吗？ https://hpoenixf.com/fundlix/zh-CN/try/#fund-holdings-overlap
+如果我晚退休两年，养老缺口能少多少？ https://hpoenixf.com/fundlix/zh-CN/try/#retirement-two-years
+如果我半年不能工作，家庭现金流扛得住吗？ https://hpoenixf.com/fundlix/zh-CN/try/#income-gap-insurance
+一只沪深300 ETF 的管理费在哪看？ https://hpoenixf.com/fundlix/zh-CN/try/#csi300-etf-fees
+
+Fundlix 产品矩阵
+Fundlix 默认集成 Data。数据、评测和研发工具都可以独立使用。
+Fundlix Data · 用 @fundlix/data 查数值、日期、单位和出处。离线 ETF 样例会把单位净值与场内收盘价分开列。
+Fundlix · 在工作台沿报告引用核对原文，也可在终端使用 @fundlix/cli。CLI 演示不用 Key，真实模型研究用自己的凭据。
+Fundlix Eval · 把保存的回答和评分规则交给 @fundlix/eval。样例会区分通过、失败和未评分，不会重新调用模型。
+Fundlix Suite · 用 @fundlix/suite 核对开发记录，例如网页和后台任务是否都已升级。它不负责给投研回答打分。
+@fundlix/data · 1.7.0 已在 npm 发布
+npm install --save-exact @fundlix/data@1.7.0
+npm install --save-exact @fundlix/eval@0.8.0
+npx @fundlix/suite@0.5.1 demo
+
+给开发者的 Fundlix Suite 研发套件
+- work · 谁先改这份代码？
+- release · 实际运行的是哪一版？
+- incident · 哪些工单还没解决？
+- recovery · 报告能再发一次吗？
+https://github.com/hpoenixf/fundlix-suite
+Fundlix DevOps: https://hpoenixf.com/fundlix/zh-CN/#devops
+
+首页: https://hpoenixf.com/fundlix/zh-CN/
+Fundlix Agent: https://hpoenixf.com/fundlix/zh-CN/product/
+Fundlix Data: https://hpoenixf.com/fundlix/zh-CN/data/
+Fundlix Eval: https://hpoenixf.com/fundlix/zh-CN/eval/
+Fundlix Suite: https://hpoenixf.com/fundlix/zh-CN/suite/
+试用与文档: https://hpoenixf.com/fundlix/zh-CN/try/
+技术文章: https://hpoenixf.com/fundlix/zh-CN/reading/
+路线图: https://hpoenixf.com/fundlix/zh-CN/roadmap/
+GitHub: https://github.com/hpoenixf/fundlix

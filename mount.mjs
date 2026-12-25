@@ -1,0 +1,198 @@
+// Independent, offline mount for the approved public source checkouts only.
+// No DNS, Pages configuration, credentials, secret access, or deployment.
+import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
+import {execFileSync} from 'node:child_process'
+import {cp,mkdir,readdir,readFile,writeFile,lstat} from 'node:fs/promises'
+import {resolve,dirname} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {fileURLToPath} from 'node:url'
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
+const pin=/^[0-9a-f]{40}$/
+const hex=/^[0-9a-f]{64}$/
+const oldProduct='https://hpoenixf.com/fundlix/'
+const oldArticle='https://hpoenixf.com/fundlix-article/'
+const newProduct='https://fundlix.net/'
+const newArticle=newProduct+'article/'
+function git(root,...args){return execFileSync('git',['-C',root,...args])}
+function assertSource(root,expected){
+ assert.match(expected.commit,pin)
+ assert.match(expected.tree,pin)
+ assert.equal(git(root,'rev-parse','HEAD').toString().trim(),expected.commit)
+ assert.equal(git(root,'rev-parse','HEAD^{tree}').toString().trim(),expected.tree)
+ assert.equal(git(root,'status','--porcelain','--untracked-files=no').toString().trim(),'')
+}
+function safePath(name){
+ assert.match(name,/^[a-zA-Z0-9_-][a-zA-Z0-9_./-]*$/)
+ assert.ok(!name.split('/').some(x=>x==='..'||x==='.'||!x),'Unsafe publication path')
+ return name
+}
+async function list(root,p=''){
+ const all=[]
+ for(const entry of await readdir(resolve(root,p),{withFileTypes:true})){
+  const name=p+entry.name
+  if(entry.isDirectory())all.push(...await list(root,name+'/'))
+  else{assert.ok(entry.isFile(),'Nonregular source: '+name);all.push(name)}
+ }
+ return all
+}
+async function put(root,path,bytes){
+ safePath(path)
+ const file=resolve(root,path)
+ await mkdir(dirname(file),{recursive:true})
+ await writeFile(file,bytes,{flag:'wx'})
+}
+export function projectProductLinks(text,canonicalUrl){
+ return text.replaceAll(oldProduct,newProduct).replace(/https:\/\/hpoenixf\.com\/fundlix-article\/[^\s<>"')]+/g,raw=>{
+  const url=new URL(raw)
+  let path=url.pathname.slice('/fundlix-article/'.length)
+  if(path==='open-etf-agent')path=''
+  if(path==='en/open-etf-agent')path='en/'
+  const canonical=path&&path!=='en/'?canonicalUrl(path+'.md'):newArticle+path
+  assert.ok(canonical.startsWith(newArticle),'Article projection requires explicit brand profile')
+  return canonical+url.search+url.hash
+ })
+}
+function redirectHome(){
+ return '<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://fundlix.net/"><title>Fundlix — Home</title><script>location.replace("/"+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0;url=/"></noscript></head><body><a href="/">Fundlix</a></body></html>'
+}
+export function validateLock(lock){
+ assert.equal(lock.schemaVersion,1);assert.equal(lock.profile,'brand')
+ assert.equal(lock.product.repository,'hpoenixf/fundlix-site')
+ assert.equal(lock.agentEvidence.repository,'hpoenixf/fundlix')
+ assert.equal(lock.article.repository,'hpoenixf/fundlix-article')
+ for(const source of [lock.agentEvidence,lock.article]){
+   assert.match(source.commit,pin);assert.match(source.tree,pin)
+ }
+ assert.equal(lock.passPreview,'disabled','Pass is not a source of this publication')
+ assert.ok(Object.keys(lock.product.files).length>0,'Empty product allowlist')
+ for(const [path,digest] of Object.entries(lock.product.files)){
+   safePath(path);assert.match(digest,hex)
+ }
+ return lock
+}
+function rootEntries(lock){
+ validateLock(lock)
+ return [
+  ['home/index.html',redirectHome()],
+  ['robots.txt','User-agent: *\nAllow: /\nSitemap: https://fundlix.net/sitemap.xml\n'],
+  ['sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>https://fundlix.net/product-sitemap.xml</loc></sitemap><sitemap><loc>https://fundlix.net/article/sitemap.xml</loc></sitemap></sitemapindex>\n']
+ ]
+}
+const publicPath=path=>path.endsWith('/index.html')?path.slice(0,-'index.html'.length):path==='index.html'?'':path
+export async function mount({lock,productRoot,articleRoot,articleOutput,output,publisherCommit}){
+ assert.equal(process.env.FUNDLIX_PUBLICATION_PROFILE,'brand','Explicit brand profile is required')
+ validateLock(lock)
+ assert.match(publisherCommit,pin)
+ const roots=rootEntries(lock) // fail closed before any output is written
+ const product={commit:publisherCommit,tree:git(productRoot,'rev-parse','HEAD^{tree}').toString().trim()}
+ assertSource(productRoot,product);assertSource(articleRoot,lock.article)
+ assertSource(resolve(productRoot,'agent-source'),lock.agentEvidence)
+ await mkdir(output,{recursive:false})
+ const { canonicalUrl }=await import(pathToFileURL(resolve(articleRoot,'seo-routes.mjs')))
+ const { preparePublicationLock,stampPublication }=await import(pathToFileURL(resolve(articleRoot,'scripts/publication-receipt.mjs')))
+ const { buildRedirects }=await import(pathToFileURL(resolve(articleRoot,'scripts/build-legacy-redirects.mjs')))
+ const articleLock=await preparePublicationLock()
+ assert.equal(articleLock.profile,'brand');assert.equal(articleLock.commit,lock.article.commit);assert.equal(articleLock.tree,lock.article.tree)
+ // Product only reads the explicit, locked public static directory. No repo
+ // private config, environment files, database, or runtime source is opened.
+ const publicDir=resolve(productRoot,'docs-site/public')
+ assert.deepEqual((await list(publicDir)).sort(),Object.keys(lock.product.files).sort(),'Product public allowlist mismatch')
+ const productFiles=[]
+ for(const [path,expected] of Object.entries(lock.product.files)){
+  safePath(path);assert.match(expected,hex)
+  assert.ok((await lstat(resolve(publicDir,path))).isFile())
+  const bytes=await readFile(resolve(publicDir,path))
+  assert.equal(sha(bytes),expected)
+  assert.ok(bytes.equals(git(productRoot,'show',product.commit+':docs-site/public/'+path)))
+  const target=path==='sitemap.xml'?'product-sitemap.xml':path
+  const projected=/\.(html|xml|txt)$/.test(path)?Buffer.from(projectProductLinks(bytes.toString('utf8'),canonicalUrl)):bytes
+  await put(output,target,projected)
+  productFiles.push({path:target,sourcePath:path,sourceSha256:expected,sha256:sha(projected)})
+ }
+ const builtArticle=resolve(output,'article')
+ await list(articleOutput) // reject symlinks/devices before mounting generated output
+ await cp(articleOutput,builtArticle,{recursive:true,errorOnExist:true,force:false})
+ const articleReceipt=await stampPublication(articleLock,builtArticle,publisherCommit)
+ // Old root-relative links in historical portable HTML keep their original
+ // bytes. An HTML-only alias on the new host routes them to the new article
+ // mount; old public hpoenixf.com services are not changed here.
+ const aliases=await buildRedirects(builtArticle,resolve(output,'fundlix-article'),{targetBase:newArticle})
+ const rootFiles=[]
+ for(const [path,body] of roots){await put(output,path,body);rootFiles.push({path,sha256:sha(Buffer.from(body))})}
+ await writeFile(resolve(output,'.nojekyll'),'',{flag:'wx'})
+ const receipt={schemaVersion:1,profile:'brand',publisherCommit,product:{...product,files:productFiles},agentEvidence:lock.agentEvidence,article:{sourceCommit:articleReceipt.sourceCommit,sourceTree:articleReceipt.sourceTree,receiptSha256:sha(await readFile(resolve(builtArticle,'reader-release.json'))),editions:articleReceipt.files.length},aliases,rootFiles,passPreview:lock.passPreview??'disabled'}
+ await put(output,'publication-receipt.json',JSON.stringify(receipt,null,2)+'\n')
+ return receipt
+}
+// The same verifier handles local candidate readback; a future post-deployment job calls it only after the new Pages host is
+// explicitly authorized. It recomputes the approved product projection and
+// delegates article byte readback to the same article-owned gate.
+export async function verifySite({lock,productRoot,articleRoot,publisherCommit,fetcher=fetch}){
+ assert.equal(process.env.FUNDLIX_PUBLICATION_PROFILE,'brand')
+ validateLock(lock)
+ const product={commit:publisherCommit,tree:git(productRoot,'rev-parse','HEAD^{tree}').toString().trim()}
+ assertSource(productRoot,product);assertSource(articleRoot,lock.article)
+ assertSource(resolve(productRoot,'agent-source'),lock.agentEvidence)
+ const {canonicalUrl}=await import(pathToFileURL(resolve(articleRoot,'seo-routes.mjs')))
+ const {preparePublicationLock,verifyPublication}=await import(pathToFileURL(resolve(articleRoot,'scripts/publication-receipt.mjs')))
+ const {redirectPage}=await import(pathToFileURL(resolve(articleRoot,'scripts/build-legacy-redirects.mjs')))
+ const get=async href=>{
+   const result=await fetcher(href,{redirect:'error',signal:AbortSignal.timeout(30000),headers:{'cache-control':'no-cache'}})
+   assert.equal(result.status,200,'Readback failed: '+href)
+   return Buffer.from(await result.arrayBuffer())
+ }
+ const receipt=JSON.parse((await get(newProduct+'publication-receipt.json')).toString('utf8'))
+ assert.equal(receipt.schemaVersion,1);assert.equal(receipt.profile,'brand')
+ assert.equal(receipt.publisherCommit,publisherCommit)
+ assert.equal(receipt.product.commit,product.commit);assert.equal(receipt.product.tree,product.tree)
+ assert.deepEqual(receipt.agentEvidence,lock.agentEvidence)
+ assert.equal(receipt.article.sourceCommit,lock.article.commit);assert.equal(receipt.article.sourceTree,lock.article.tree)
+ assert.equal(receipt.passPreview,lock.passPreview??'disabled')
+ const publicDir=resolve(productRoot,'docs-site/public')
+ assert.deepEqual((await list(publicDir)).sort(),Object.keys(lock.product.files).sort())
+ assert.equal(receipt.product.files.length,Object.keys(lock.product.files).length)
+ for(const [path,expected] of Object.entries(lock.product.files)){
+   const target=path==='sitemap.xml'?'product-sitemap.xml':path
+   const bytes=await readFile(resolve(publicDir,safePath(path)))
+   assert.equal(sha(bytes),expected);assert.ok(bytes.equals(git(productRoot,'show',product.commit+':docs-site/public/'+path)))
+   const projected=/\.(html|xml|txt)$/.test(path)?Buffer.from(projectProductLinks(bytes.toString('utf8'),canonicalUrl)):bytes
+   const entry=receipt.product.files.find(x=>x.path===target)
+   assert.equal(entry?.sourcePath,path);assert.equal(entry?.sourceSha256,expected)
+   assert.equal(entry?.sha256,sha(projected))
+   assert.equal(sha(await get(newProduct+publicPath(target))),entry.sha256,'Stale product body: '+target)
+ }
+ const roots=rootEntries(lock);assert.equal(receipt.rootFiles.length,roots.length)
+ for(const [path,body] of roots){
+   const entry=receipt.rootFiles.find(x=>x.path===path)
+   assert.equal(entry?.sha256,sha(Buffer.from(body)))
+   assert.equal(sha(await get(newProduct+publicPath(path))),entry.sha256,'Stale root route: '+path)
+ }
+ const articleReceipt=await get(newArticle+'reader-release.json')
+ assert.equal(receipt.article.receiptSha256,sha(articleReceipt))
+ const articleLock=await preparePublicationLock()
+ const verified=await verifyPublication(articleLock,{publisherCommit,fetcher})
+ assert.equal(receipt.article.editions,verified.files.length)
+ assert.ok(receipt.aliases>0)
+ for(const p of ['index.html','en/index.html','catalog.html','visuals/owner-architecture/index.html']){
+   const oldUrl=p.startsWith('visuals/')?p:publicPath(p).replace(/\.html$/,'')
+   assert.equal(sha(await get(newProduct+'fundlix-article/'+oldUrl)),sha(Buffer.from(redirectPage(p,{targetBase:newArticle}))))
+ }
+ return receipt
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ const [lockPath,productRoot,articleRoot,articleOutput,output,publisherCommit]=process.argv.slice(2)
+ if(!publisherCommit)throw Error('Usage: mount.mjs lock.json product-source article-source article-output output publisher-commit')
+ const receipt=await mount({lock:JSON.parse(await readFile(lockPath,'utf8')),productRoot:resolve(productRoot),articleRoot:resolve(articleRoot),articleOutput:resolve(articleOutput),output:resolve(output),publisherCommit})
+ const localFetch=async href=>{
+   const url=new URL(href)
+   assert.equal(url.origin,new URL(newProduct).origin)
+   const path=url.pathname.slice(1)
+   const name=path.endsWith('/')||!path?path+'index.html':/\.[a-z]+$/.test(path)?path:path+'.html'
+   return new Response(await readFile(resolve(output,safePath(name))))
+ }
+ const lock=JSON.parse(await readFile(lockPath,'utf8'))
+ assert.deepEqual(await verifySite({lock,productRoot:resolve(productRoot),articleRoot:resolve(articleRoot),publisherCommit,fetcher:localFetch}),receipt)
+ console.log('Verified combined static candidate, no deploy: '+receipt.product.files.length+' product files; '+receipt.article.editions+' article editions; '+receipt.aliases+' HTML aliases.')
+
+}
