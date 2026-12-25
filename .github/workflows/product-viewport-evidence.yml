@@ -3,6 +3,12 @@ name: Optional product-site viewport evidence
 # A candidate-only measurement, not a release/deployment job or required check.
 on:
   workflow_dispatch:
+    inputs:
+      scope:
+        description: Optional evidence scope
+        type: choice
+        options: [all, menu]
+        default: all
 
 permissions:
   contents: read
@@ -24,7 +30,7 @@ jobs:
           fi
           fc-match -f '%{family}\n' ':lang=zh-cn'
       - name: Render checked-out static pages with the runner's Chrome and ChromeDriver
-        run: python3 docs-site/viewport-evidence.py "$RUNNER_TEMP/fundlix-viewports"
+        run: python3 docs-site/viewport-evidence.py "$RUNNER_TEMP/fundlix-viewports" --scope "${{ inputs.scope }}"
       - name: Save candidate screenshots and measured results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

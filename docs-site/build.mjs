@@ -354,12 +354,13 @@ const dataRepository = repository + '-data';
 // These snapshots substantiate the displayed catalog, casebook and recorded pilot results.
 // An npm publication updates install examples, never the evidence behind a historical claim.
 const dataRevision = 'v1.3.0';
+const dataCurrentRevision = validateContracts().products.data.commit;
 const evalRevision = 'v0.5.0';
 const installPackage = (name) => 'npm install --save-exact @fundlix/' + name + '@' + packages[name];
 function dataPage(lang, inner) {
   const m = matrix[lang];
   const zh = lang === 'zh';
-  const guide = dataRepository + '/blob/' + dataRevision + (zh ? '/CONNECT.zh-CN.md' : '/CONNECT.md');
+  const guide = dataRepository + '/blob/' + dataCurrentRevision + (zh ? '/CONNECT.zh-CN.md' : '/CONNECT.md');
   const day = '2026-12-16';
   const period = '?startPeriod=' + day + '&endPeriod=' + day + '&format=';
   const sources = [
@@ -381,7 +382,7 @@ function dataPage(lang, inner) {
       '<h1>' + titleBreak(text(copy[lang].headings[7][0])) + '</h1>' + para(copy[lang].headings[7][1]) +
       '<div class="actions">' + link('#coverage', zh ? '查看数据覆盖 →' : 'Check coverage →', 'button primary') +
       link('#install', zh ? '快速接入' : 'Quickstart', 'button') + '</div></div>' + table + '</div></div>',
-    directory(lang, guide, dataRepository, dataRevision) +
+    directory(lang, guide, dataRepository, dataCurrentRevision, dataRevision) +
     section(m.install, '<div class="split"><div>' + tag(m.package) +
       para(m.installHint) + code(install.join('\n')) + para(m.offline) + '</div>' +
       '<div><h3>' + text(zh ? '命令行、TypeScript 与 MCP' : 'CLI, TypeScript and MCP') + '</h3>' +
@@ -560,7 +561,7 @@ function pageContent(lang, i) {
           card(isZh ? '现在就能用' : 'Available now', isZh ? '在浏览器试算现金、核对基金与养老样例。无需安装、账号或模型 Key。' : 'Calculate your cash buffer and inspect fund and retirement examples. No install, account or model key.', link(inner(2) + '#' + householdRoute, isZh ? '试算自己的数字 →' : 'Calculate your own numbers →')),
           card(isZh ? '自行部署后使用' : 'Available with local setup', isZh ? '离线 CLI 可直接跑示例；Docker 工作台需启动本机服务；真实研究需有权使用的数据、模型和配置。提醒或邮件需实际配置，不默认保证持续服务。' : 'Run an offline CLI example, or start the Docker workspace locally. Live research needs authorized data and model settings. Reminders and mail need setup; continuous service is not automatic.', link(inner(2) + '#try', isZh ? '查看本机运行方式 →' : 'See local setup →')),
           card(isZh ? '后续规划' : 'Roadmap · not yet delivered', isZh ? '愿景是 24 小时 AI 私人家办。自动联动家庭目标、核对变动原因、下次回看同一份计划的完整闭环，仍属规划。' : 'Our vision is a 24/7 AI family office. A complete workflow that links household goals, explains changes and revisits the same plan next time is still on the roadmap.', link(inner(3), isZh ? '查看路线图 →' : 'See the roadmap →'))
-        ], true) + '</section>' + passCard(lang) + section(isZh?'研发体系':'Engineering ecosystem',para(isZh?'Fundlix 还包含独立的数据、评测、研发与部署产品。投资研究和财富规划无需安装这些工具。':'Fundlix also includes independent data, evaluation, engineering and deployment products. Investment research and household planning do not require them.')+'<span id="ecosystem"></span><span id="eval-details"></span><span id="suite"></span><span id="devops"></span><span id="builder-path"></span><span id="builder-path-heading"></span><p class="actions">'+link(inner(9),isZh?'了解技术产品 →':'Explore technology products →','button primary')+link(inner(8),isZh?'开发者文档':'Developer docs')+'</p>','developer-tools') + community +
+        ], true) + '</section>' + passCard(lang) + section(isZh?'研发体系':'Engineering ecosystem',para(isZh?'Fundlix 还包含独立的数据、评测、研发与部署产品。投资研究和财富规划无需安装这些工具。':'Fundlix also includes independent data, evaluation, engineering and deployment products. Investment research and household planning do not require them.')+'<span id="ecosystem"></span><span id="eval-details"></span><span id="suite"></span><span id="devops"></span><span id="builder-path"></span><span id="builder-path-heading"></span><p class="actions">'+link(inner(9),isZh?'进入研发中心 →':'Explore the engineering center →','button')+'</p>','developer-tools') + community +
         '<div class="fine" id="limits">' + text(c.limits) + ' ' + link(overviewName, overviewLabel(lang)) +
         ' · ' + link(parentPrefix(lang, 0) + indexName, isZh ? '双语试用与文档索引' : 'Bilingual guide to examples and docs') + '</div>'
     ];
@@ -600,7 +601,7 @@ function pageContent(lang, i) {
       section(isZh?'独立研发体系':'Independent engineering ecosystem',
         para(isZh?'数据、评测、研发工作流和部署由独立产品承担。':'Independent products support data, evaluation, engineering workflows and deployment.')+
         '<span id="ecosystem"></span><span id="developer-suite"></span><p class="actions">'+
-        link(inner(9),isZh?'技术产品介绍 →':'Technology products →','button primary')+link(inner(8),isZh?'开发者文档':'Developer docs')+'</p>','engineering-overview')+
+        link(inner(9),isZh?'了解研发中心 →':'Explore the engineering center →','button')+' · '+link(inner(3),isZh?'查看产品路线':'Product roadmap')+'</p>','engineering-overview')+
       passCard(lang)
     ];
   }
@@ -662,6 +663,10 @@ function pageContent(lang, i) {
         retirementExample(lang, local(lang, i, isZh ? 'en' : 'zh', i)) +
         section(
           c.trialTitle,
+          para(isZh ? '浏览器体验无需安装。如果想让自己的电脑保存研究资料与报告，可以再了解本地运行方式。'
+            : 'The browser trials require no installation. To save research materials and reports on your own computer, explore the local setup.') +
+          '<p>' + link(inner(8)+'agent/', isZh?'查看 Agent 安装与开发文档 →':'Agent installation and developer docs →') + '</p>' +
+          '<details class="setup-disclosure"><summary>' + text(isZh?'展开本机安装方式（可选）':'Show optional local setup') + '</summary>' +
           cols([
             card(t[0], t[1], code(npmDemo) + cliDetails, tag(isZh ? '命令行' : 'Terminal')),
             card(
@@ -670,7 +675,7 @@ function pageContent(lang, i) {
               code('docker compose up --build --wait') + workspaceDetails,
               tag(isZh ? '浏览器' : 'Browser')
             )
-          ]),
+          ]) + '</details>',
           'try'
         ) +
         section(
@@ -685,7 +690,9 @@ function pageContent(lang, i) {
         ) +
         section(
           c.operateTitle,
-          list(c.operating) +
+          '<p>' + link(inner(8)+'agent/', isZh?'在开发者文档中查看安装、升级与排查 →':'Read installation, upgrade and troubleshooting docs →') + '</p>' +
+          '<details class="setup-disclosure"><summary>' + text(isZh?'展开运行与排查说明':'Show local operation notes') + '</summary>' +
+            list(c.operating) +
             '<details><summary>' + text(t[6]) + '</summary>' +
             code(sourceCli) + '<p>' + link(setup, t[7]) + '</p></details>' +
             '<p>' +
@@ -695,7 +702,7 @@ function pageContent(lang, i) {
               link(upgradeGuide, isZh ? '升级指南' : 'Upgrade guide'),
               link(issues, isZh ? '报告问题' : 'File an issue')
             ].join(' · ') +
-            '</p>',
+            '</p></details>',
           'operate'
         ) +
         section(c.limitsTitle, para(c.limits), 'limits') +
@@ -706,39 +713,35 @@ function pageContent(lang, i) {
   }
 
   if (i === 3) {
-    const roadmapLinks = [
-      repository + '/milestone/4',
-      liveGuide,
-      repository + '/issues/274',
-      repository + '/issues/305'
+    const stages = [
+      [isZh ? '现在可用' : 'Available now', inner(2) + '#' + householdRoute, isZh ? '试算我的备用金 →' : 'Calculate my cash buffer →', ''],
+      [isZh ? '自行部署后使用' : 'Available with local setup', inner(1), isZh ? '了解财富与人生工作台 →' : 'Explore the wealth workspace →', ''],
+      [isZh ? '合成数据试点' : 'Synthetic-only pilot', passUrl(lang), isZh ? '了解数据与记忆 →' : 'Explore data and memory →', 'pilot'],
+      [isZh ? '后续规划' : 'Planned', repository + '/issues/274', isZh ? '查看财富与人生提案 →' : 'Read the wealth and life proposal →', 'planned']
     ];
+    const notes = '<details class="setup-disclosure" id="data-roadmap"><summary>' +
+      text(matrix[lang].status) + '</summary>' + para(matrix[lang].progress) +
+      '<p>' + link(inner(7) + '#release', matrix[lang].roadmap + ' →') + ' · ' +
+      link(inner(8) + 'data/', isZh?'Data 开发者文档':'Data developer docs') + '</p></details>' +
+      '<details class="setup-disclosure" id="engineering-roadmap"><summary>' +
+      text(c.suite.roadmap) + '</summary>' + para(c.suite.next) +
+      '<p>' + link(inner(6) + '#suite-roadmap', c.suite.board + ' →') + '</p></details>' +
+      '<p>' + link(inner(9), isZh?'进入研发中心':'Engineering center') + ' · ' +
+      link(repository + '/milestone/4', isZh?'工作台研发计划':'Workspace milestone') + ' · ' +
+      link(liveGuide, isZh?'真实研究配置':'Live research setup') + ' · ' +
+      link(repository + '/issues/305', isZh?'记忆迁移提案':'Memory portability proposal') + '</p>';
     return [
       intro(c, i),
-      section(matrix[lang].status, para(matrix[lang].progress) +
-        link(inner(7) + '#release', matrix[lang].roadmap + ' →'), 'data-roadmap') +
-      section(c.suite.roadmap, para(c.suite.next) +
-        link(inner(6) + '#suite-roadmap', c.suite.board + ' →'), 'engineering-roadmap') +
+      section(c.roadmapTitle, cols(c.roadmap.map(([title, detail], j) => {
+        const [stage, href, label, kind] = stages[j];
+        return card(title, detail, '<p>' + link(href, label) + '</p>', tag(stage, kind));
+      })), 'delivery-stages') +
       section(
-        c.roadmapTitle,
-        cols(
-          c.roadmap.map(([title, detail], j) => {
-            const stage = Math.min(j, 2);
-            return card(
-              title,
-              detail,
-              '<p>' +
-                link(roadmapLinks[j], isZh ? '看范围与进度 →' : 'See scope and status →') +
-                '</p>',
-              tag(c.stage[stage], ['', 'pilot', 'planned'][stage])
-            );
-          })
-        )
+        isZh ? '现在就能复算的案例' : 'A scenario you can check today',
+        highlighted(c.stage[0], story[0], story[1]) +
+        '<p>' + link(inner(2) + '#retirement', isZh ? '对比储蓄方案 →' : 'Compare savings plans →') + '</p>'
       ) +
-        section(
-          isZh ? '现在就能复算的案例' : 'A scenario you can check today',
-          highlighted(c.stage[0], story[0], story[1]) +
-          '<p>' + link(inner(2) + '#retirement', isZh ? '对比储蓄方案 →' : 'Compare savings plans →') + '</p>'
-        )
+      section(isZh?'进一步了解研发进展（可选）':'Engineering details (optional)', notes, 'engineering-notes')
     ];
   }
 
@@ -946,17 +949,22 @@ function render(lang, i) {
   const zh = lang === 'zh';
   const tab = j => '<a href="' + esc(local(lang, i, lang, j)) + '"' + (j===8?' id="developers"':'')+
     (i === j ? ' aria-current="page"' : '') + '>' + text(c.labels[j]) + '</a>';
-  const group = (id, label, tabs, extra = '') =>
-    '<button type="button" popovertarget="' + id + '"' +
-    (tabs.includes(i) ? ' class="active"' : '') + '>' + label + '</button>' +
-    '<div popover id="' + id + '">' + tabs.map(tab).join('') + extra + '</div>';
+  const userTab = (href, label, page, cls = '', id = '') =>
+    '<a href="' + esc(href) + '"' + (cls ? ' class="' + cls + '"' : '') +
+    (id ? ' id="' + id + '"' : '') + (i === page ? ' aria-current="page"' : '') + '>' + text(label) + '</a>';
   const technical=[5,6,7].includes(i);
-  const menu = technical
-    ? [9,7,5,6].map(tab).join('')+link(local(lang,i,lang,9)+'#devops','Fundlix DevOps')+tab(0)+tab(8)
-    : group('products', zh ? '用户产品' : 'User products', [0, 1], link(passUrl(lang), 'Fundlix Pass')) + [9,8,2,4,3].map(tab).join('');
-  const [hero, body] = pageContent(lang, i);
   const techKey={5:'eval',6:'suite',7:'data'}[i];
-  const main=techKey?' <p class="actions">'+link(local(lang,i,lang,9),zh?'技术产品目录':'Technology products')+link(local(lang,i,lang,8)+techKey+'/',zh?'版本化开发文档 →':'Versioned developer docs →','button')+'</p>'+body:body;
+  const menu = technical
+    ? [tab(9), tab(i), userTab(local(lang,i,lang,0),zh?'用户产品':'User products',0),
+        userTab(local(lang,i,lang,8)+techKey+'/',zh?'开发文档':'Developer docs',8,'button primary','developers')].join('')
+    : [
+        userTab(local(lang,i,lang,1), zh ? '财富与人生' : 'Wealth & life', 1, '', 'products'),
+        userTab(passUrl(lang), zh ? '数据与记忆' : 'Data & memory', -1),
+        userTab(i === 2 ? '#' + householdRoute : local(lang,i,lang,2) + '#' + householdRoute,
+          zh ? '立即体验' : 'Try now', 2, 'button primary'),
+        userTab(local(lang,i,lang,9), zh ? '研发中心' : 'Engineering center', 9, '', 'developers')
+      ].join('');
+  const [hero, body] = pageContent(lang, i);
   return [
     '<!doctype html>',
     '<html lang="' + esc(c.language) + '"><head>',
@@ -969,12 +977,12 @@ function render(lang, i) {
     '</head><body><a class="skip" href="#content">' + text(c.skip) + '</a>',
     '<header class="top"><div class="shell head"><a class="brand" href="' +
       esc(local(lang, i, lang, 0)) +
-      '"><img src="' +
+      '"' + (i === 0 ? ' aria-current="page"' : '') + '><img src="' +
       p +
       'assets/fundlix-logo.svg" alt="Fundlix" width="405" height="120"></a>',
     '<label class="menu-toggle"><input type="checkbox" aria-controls="main-nav">' +
       (zh ? '菜单' : 'Menu') + '</label>',
-    '<nav class="nav" id="main-nav" aria-label="' + esc(c.nav) + '">' + menu + '</nav>',
+    '<nav class="nav" id="main-nav" data-menu="' + (technical ? 'technical' : 'user') + '" aria-label="' + esc(c.nav) + '">' + menu + '</nav>',
     '<div class="utilities"><a href="' +
       esc(local(lang, i, other, i)) +
       '" lang="' +
@@ -984,15 +992,13 @@ function render(lang, i) {
       '">' +
       text(c.switch) +
       '</a>' +
-      link(repository, c.github) +
-      link(technical ? local(lang,i,lang,8)+techKey+'/' : i === 2 ? '#' + householdRoute : local(lang, i, lang, 2) + '#' + householdRoute, technical ? (zh?'开发文档 →':'Developer docs →') : zh ? '开始体验 →' : 'Try Fundlix →', 'button primary') +
       '</div></div></header>',
-    '<main id="content">' + hero + '<div class="shell sections">' + main + '</div></main>',
+    '<main id="content">' + hero + '<div class="shell sections">' + body + '</div></main>',
     '<footer class="foot"><div class="shell"><span>' +
       text(c.footer) +
       '</span><span>' +
-      link(tech(lang), c.techSite) +
-      ' · ' +
+      tab(3) + ' · ' + tab(4) + ' · ' +
+      link(tech(lang), c.techSite) + ' · ' +
       link(repository, c.github) +
       ([1, 5].includes(i) ? ' · ' + link('https://github.com/hpoenixf', zh ? '维护者' : 'Maintainer') +
         ' · ' + link(guide('LICENSE'), zh ? '代码许可：MIT' : 'Code license: MIT') +

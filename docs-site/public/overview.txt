@@ -26,12 +26,12 @@ Developer docs: https://hpoenixf.com/fundlix/developers/
 
 Home: https://hpoenixf.com/fundlix/
 Fundlix Agent: https://hpoenixf.com/fundlix/product/
-Technology products: https://hpoenixf.com/fundlix/engineering/
+Engineering center: https://hpoenixf.com/fundlix/engineering/
 Developer documentation: https://hpoenixf.com/fundlix/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/data/
 Fundlix Eval: https://hpoenixf.com/fundlix/eval/
 Fundlix Suite: https://hpoenixf.com/fundlix/suite/
-Try & docs: https://hpoenixf.com/fundlix/try/
+Try Fundlix: https://hpoenixf.com/fundlix/try/
 Articles: https://hpoenixf.com/fundlix/reading/
 Roadmap: https://hpoenixf.com/fundlix/roadmap/
 GitHub: https://github.com/hpoenixf/fundlix

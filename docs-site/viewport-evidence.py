@@ -21,6 +21,7 @@ BASE = os.environ.get('FUNDLIX_VIEWPORT_BASE', '/')
 if BASE not in ('/', '/fundlix/'):
     raise ValueError('Only brand root and legacy product mount are supported')
 PAGES = [f'{BASE}{lang}{route}' for lang in ('', 'zh-CN/') for route in ('', 'product/', 'suite/', 'try/', 'engineering/', 'developers/', 'developers/agent/', 'developers/data/', 'developers/pass/')]
+MENU_PAGES = [f'{BASE}{lang}{route}' for lang in ('', 'zh-CN/') for route in ('', 'roadmap/', 'data/', 'engineering/')]
 KEYS = {'Tab': '\ue004', 'Enter': '\ue007', 'Escape': '\ue00c'}
 METRICS = """
 const visible = e => e.checkVisibility({checkVisibilityCSS:true}) && e.getClientRects().length;
@@ -75,7 +76,9 @@ def public_fixture():
             self.wfile.write(body)
     return (http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler), files)
 
-def run(out):
+def run(out, scope="all"):
+    pages = MENU_PAGES if scope == "menu" else PAGES
+    sizes = ((320, 800), (360, 800), (390, 844), (430, 900), (1280, 800), (1363, 936)) if scope == "menu" else ((360, 800), (390, 844), (1280, 800))
     browser = os.environ.get('CHROME_BIN') or shutil.which('google-chrome') or shutil.which('chromium')
     driver = os.environ.get('CHROMEDRIVER') or shutil.which('chromedriver')
     if not (browser and driver):
@@ -88,7 +91,7 @@ def run(out):
         s.bind(('127.0.0.1', 0))
         port = s.getsockname()[1]
     base = f'http://127.0.0.1:{port}'
-    receipt = {'code': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(), 'scope': 'checked-out static files only; emulated CSS widths in desktop Chrome; not production, physical devices or user adoption', 'sources': {key: hashlib.sha256(p.read_bytes()).hexdigest() for key, p in sorted(files.items())}, 'pages': [], 'errors': []}
+    receipt = {'code': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(), 'scope': 'checked-out static files only; emulated CSS widths in desktop Chrome; not production, physical devices or user adoption', 'selection': scope, 'sources': {key: hashlib.sha256(p.read_bytes()).hexdigest() for key, p in sorted(files.items())}, 'pages': [], 'errors': []}
     session = None
     with tempfile.TemporaryDirectory() as profile, subprocess.Popen([driver, f'--port={port}'], stdout=subprocess.DEVNULL) as proc:
         try:
@@ -129,9 +132,9 @@ def run(out):
             cdp('CSS.enable', {})
             cdp('Network.enable', {})
             cdp('Network.setBlockedURLs', {'urls': ['*://localhost:19876/*', '*://127.0.0.1:19876/*', 'https://*']})
-            for width, height in ((360, 800), (390, 844), (1280, 800)):
+            for width, height in sizes:
                 cdp('Emulation.setDeviceMetricsOverride', {'width': width, 'height': height, 'deviceScaleFactor': 1, 'mobile': False})
-                for path in PAGES:
+                for path in pages:
                     row = {'path': path, 'requestedWidth': width, 'requestedHeight': height}
                     receipt['pages'].append(row)
                     try:
@@ -167,6 +170,64 @@ nonblank:masks.every(mask=>/[1-9]/.test(mask))};
                             raise ValueError('requested CSS viewport not rendered')
                         if not row['h1'] or row['rootWidth'] > row['width'] + 1 or row['bodyWidth'] > row['width'] + 1 or row['overflowingControls'] or row['loopbackLinks'] or row['offOriginResources']:
                             raise ValueError('layout/link/resource check failed; see metrics')
+                        if scope == 'menu' and path.endswith('/engineering/'):
+                            result=js("""const width=document.documentElement.clientWidth;
+const visible=e=>e.checkVisibility({checkVisibilityCSS:true})&&e.getClientRects().length;
+const links=[...document.querySelectorAll('.surface-links a,.eng-actions a,.eng-product-links a')].filter(visible).map(e=>{const r=e.getBoundingClientRect();return {label:e.innerText,x:r.left,right:r.right,h:r.height};});
+return {hero:!!document.querySelector('.eng-hero'),children:document.querySelectorAll('.eng-chain li').length,products:document.querySelectorAll('.eng-product').length,linksFit:links.every(r=>r.x>=-1&&r.right<=width+1),heroFit:[...document.querySelectorAll('.eng-pitch,.eng-evidence')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=width+1;})};""")
+                            if not result['hero'] or result['children']!=4 or result['products']!=4 or not result['linksFit'] or not result['heroFit']:
+                                raise ValueError('engineering hero, products or visible navigation do not fit')
+                            row['engineering']=result
+                            element=post('/element',{'using':'css selector','value':'.eng-secondary'})
+                            post('/element/'+element['element-6066-11e4-a52e-4f735466cecf']+'/click',{})
+                            expected=BASE+('zh-CN/' if '/zh-CN/' in path else '')+'developers/'
+                            if js('return location.pathname')!=expected: raise ValueError('engineering-to-developer CTA failed')
+                            row['status']='pass'
+                            continue
+                        if scope == 'menu':
+                            def click(selector):
+                                element = post('/element', {'using': 'css selector', 'value': selector})
+                                eid = element['element-6066-11e4-a52e-4f735466cecf']
+                                post('/element/' + eid + '/click', {})
+                            def measure_menu():
+                                return js("""const nav=document.querySelector('#main-nav'),toggle=document.querySelector('.menu-toggle');
+const rect=e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height,right:r.right};};
+return {shown:getComputedStyle(nav).display!=='none',toggle:rect(toggle),links:[...nav.querySelectorAll(':scope > a')].map(a=>({...rect(a),label:a.innerText,href:a.getAttribute('href')})),client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth};""")
+                            initial=measure_menu()
+                            mobile=width<=940
+                            if len(initial['links'])!=4 or initial['shown']==mobile:
+                                raise ValueError('incorrect initial menu visibility or consumer/technical link count')
+                            if mobile:
+                                if initial['toggle']['h']<44: raise ValueError('small menu target')
+                                click('.menu-toggle')
+                                opened=measure_menu()
+                                links=opened['links']
+                                if not opened['shown'] or any(r['h']<44 or r['x']<0 or r['right']>opened['client']+1 for r in links) or max(r['w'] for r in links)-min(r['w'] for r in links)>1 or abs(links[0]['y']-links[1]['y'])>1 or abs(links[2]['y']-links[3]['y'])>1 or links[2]['y']<=links[0]['y'] or opened['scroll']>opened['client']+1:
+                                    raise ValueError('expanded menu is not a fitting two by two grid of equal usable targets')
+                                menu_file=f'{file[:-4]}-menu.png'
+                                (out/menu_file).write_bytes(base64.b64decode(json_api(session+'/screenshot')))
+                                row['menuScreenshot']=menu_file
+                                click('.menu-toggle')
+                                if measure_menu()['shown']: raise ValueError('menu did not close')
+                                click('.menu-toggle')
+                            else:
+                                opened=initial
+                                if any(r['right']>opened['client']+1 or r['x']<0 for r in opened['links']) or opened['scroll']>opened['client']+1:
+                                    raise ValueError('desktop header overflows')
+                            row['menu']=opened
+                            expected=BASE+('zh-CN/' if '/zh-CN/' in path else '')
+                            if path.endswith('/data/'):
+                                click('#main-nav a.button.primary')
+                                if js('return location.pathname')!=expected+'developers/data/': raise ValueError('technical docs CTA failed')
+                            else:
+                                click('#main-nav a[href$="engineering/"]')
+                                if js('return location.pathname')!=expected+'engineering/': raise ValueError('engineering navigation failed')
+                                post('/url', {'url':origin+path})
+                                if mobile: click('.menu-toggle')
+                                click('#main-nav a.button.primary')
+                                if js('return location.pathname+location.hash')!=expected+'try/#household-trial': raise ValueError('trial navigation failed')
+                            row['status']='pass'
+                            continue
                         if path.endswith('/product/') and row['adjacentRepeatedHeadings']:
                             raise ValueError('adjacent repeated Product headings; see measured text')
                         if path in (BASE, BASE + 'zh-CN/'):
@@ -280,11 +341,13 @@ return {scenario,empty,zero,shortage,reset,initial,storage,count,
             origin_server.shutdown()
             origin_server.server_close()
             (out / 'receipt.json').write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-    print(f"{sum((r.get('status') == 'pass' for r in receipt['pages']))}/{len(PAGES) * 3} candidate routes/viewports passed")
+    print(f"{sum((r.get('status') == 'pass' for r in receipt['pages']))}/{len(pages) * len(sizes)} candidate routes/viewports passed")
     for error in receipt['errors']:
         print(error)
-    return 0 if len(receipt['pages']) == len(PAGES) * 3 and (not receipt['errors']) else 1
+    return 0 if len(receipt['pages']) == len(pages) * len(sizes) and (not receipt['errors']) else 1
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
-    raise SystemExit(run(parser.parse_args().output))
+    parser.add_argument('--scope', choices=('all','menu'), default='all')
+    args=parser.parse_args()
+    raise SystemExit(run(args.output,args.scope))

@@ -86,6 +86,13 @@ test('three independent surfaces, reciprocal entrances, engineering has no API t
   for(const lang of ['en','zh']){
     const eng=renderEngineeringCenter(lang);
     assert.match(eng,/class="engineering"/);
+    assert.match(eng,/class="eng-hero"/);
+    assert.equal((eng.match(/class="eng-step-icon"/g)??[]).length,4);
+    assert.equal((eng.match(/class="product-card eng-product"/g)??[]).length,4);
+    assert.match(eng,lang==='zh'?/非已打通的实时流水线/:/not an integrated live pipeline/);
+    assert.match(eng,lang==='zh'?/源码预览/:/Source preview/);
+    for(const key of ['data','eval','suite'])assert.ok(eng.includes('npm '+contracts.products[key].version));
+    const ids=[...eng.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,new Set(ids).size);
     for(const key of ['data','eval','suite','devops']){
       assert.ok(eng.includes('id="'+key+'"'));assert.ok(eng.includes('../developers/'+key+'/'));
     }
