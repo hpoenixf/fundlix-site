@@ -20,7 +20,7 @@ Fundlix · 你的家庭财富，算得明白
 
 Fundlix 产品矩阵
 Fundlix 默认集成 Data。数据、评测和研发工具都可以独立使用。
-Fundlix Pass · 独立的个人资料护照；MIT 公开源码，仅合成数据实验，未发布 npm，也未完成真实个人数据安全资格。 https://fundlix.net/pass/
+Fundlix Pass · 让记忆、家庭账本和保单记录跟着你，而不是跟着某个 AI。仅合成数据实验，未发布 npm。 https://fundlix.net/pass/
 Fundlix Data · 用 @fundlix/data 查数值、日期、单位和出处。离线 ETF 样例会把单位净值与场内收盘价分开列。
 Fundlix · 在工作台沿报告引用核对原文，也可在终端使用 @fundlix/cli。CLI 演示不用 Key，真实模型研究用自己的凭据。
 Fundlix Eval · 把保存的回答和评分规则交给 @fundlix/eval。样例会区分通过、失败和未评分，不会重新调用模型。

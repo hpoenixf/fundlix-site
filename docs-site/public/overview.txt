@@ -20,7 +20,7 @@ Where is a CSI 300 ETF’s management fee listed? https://hpoenixf.com/fundlix/t
 
 The Fundlix ecosystem
 Fundlix includes Data by default. Data, Eval and Suite can each be used independently.
-Fundlix Pass · Independent personal data passport; MIT public source, synthetic-only experiment, no npm release or real personal-data security qualification. https://fundlix.net/pass/en/
+Fundlix Pass · Keep memories, household records and policies with you, not your AI. A synthetic-only experiment; no npm release. https://fundlix.net/pass/en/
 Fundlix Data · @fundlix/data returns the date, unit and source. Try its offline ETF example: the unit NAV and closing price are different fields.
 Fundlix · Use the workspace to follow a citation, or try @fundlix/cli in a terminal. The CLI demo needs no key; live model research uses your own credentials.
 Fundlix Eval · Give @fundlix/eval a saved answer and a rubric. Its sample shows which checks passed, failed or were not scored; it does not call a model.
