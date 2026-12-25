@@ -20,7 +20,7 @@ MAX_TAR = 1024**3
 # Deploy-only workflow/readme changes do not invalidate a qualified artifact.
 # Every input to the product/article candidate build must still be current.
 BUILD_PATHS = (
-    "source-lock.json", "docs-site/", "mount.mjs", "package.json",
+    "source-lock.json", "docs-site/", "pass-site/", "mount.mjs", "package.json",
     "package-lock.json", WORKFLOW, "test/",
 )
 
@@ -79,7 +79,7 @@ def qualify(target):
     tree = subprocess.check_output(["git", "rev-parse", f"{commit}^{{tree}}"], text=True).strip()
     lock = json.loads(subprocess.check_output(["git", "show", f"{commit}:source-lock.json"]))
     require(hexstr(tree, 40), "Unverified source tree")
-    require(lock["profile"] == "brand" and lock["passPreview"] == "disabled",
+    require(lock["profile"] == "brand" and lock["passPreview"] in ("disabled", "synthetic-public"),
             "Not an approved brand-only source lock")
     data = {"sourceRunId": int(run_id), "sourceCommit": commit, "sourceTree": tree,
             "artifactId": int(artifact_id), "artifactSha256": sha, "sourceLock": lock}
@@ -127,7 +127,7 @@ def checked_path(name):
 def verify_tar(tar_path, candidate):
     lock = candidate["sourceLock"]
     require(lock["schemaVersion"] == 1 and lock["profile"] == "brand" and
-            lock["passPreview"] == "disabled", "Wrong source lock")
+            lock["passPreview"] in ("disabled", "synthetic-public"), "Wrong source lock")
     require(lock["product"]["repository"] == REPO and
             lock["article"]["repository"] == "hpoenixf/fundlix-article" and
             lock["agentEvidence"]["repository"] == "hpoenixf/fundlix", "Unknown source owner")
@@ -141,7 +141,7 @@ def verify_tar(tar_path, candidate):
             if member.isdir():
                 dirs.add(name)
                 continue
-            require(name and not name.startswith("pass/"), "Pass or invalid file included")
+            require(name, "Invalid file included")
             total += member.size
             require(total <= MAX_TAR, "Unpacked artifact exceeds size limit")
             files[name] = member
@@ -157,7 +157,7 @@ def verify_tar(tar_path, candidate):
         receipt = read_json("publication-receipt.json")
         commit, tree = candidate["sourceCommit"], candidate["sourceTree"]
         require(receipt["schemaVersion"] == 1 and receipt["profile"] == "brand" and
-                receipt["publisherCommit"] == commit and receipt["passPreview"] == "disabled",
+                receipt["publisherCommit"] == commit and receipt["passPreview"] == lock["passPreview"],
                 "Publisher receipt identity mismatch")
         require(receipt["product"]["commit"] == commit and receipt["product"]["tree"] == tree and
                 receipt["agentEvidence"] == lock["agentEvidence"], "Product/Agent receipt mismatch")
@@ -173,6 +173,29 @@ def verify_tar(tar_path, candidate):
                     "Product source fingerprint mismatch")
             check_hash(target, entry["sha256"])
             product_paths.add(target)
+        pass_paths = set()
+        if lock["passPreview"] == "synthetic-public":
+            approved_pass = {"assets/architecture-en.svg", "assets/architecture-zh.svg",
+                             "assets/icons.svg", "assets/pass-mark.svg", "assets/pass.css",
+                             "en/index.html", "index.html", "sitemap.xml"}
+            require(lock["pass"]["repository"] == "hpoenixf/fundlix-pass" and
+                    set(lock["pass"]["files"]) == approved_pass, "Unexpected Pass public lock")
+            require(receipt["pass"]["repository"] == lock["pass"]["repository"],
+                    "Wrong Pass receipt owner")
+            observed_pass = receipt["pass"]["files"]
+            require(len(observed_pass) == len(approved_pass) and
+                    {entry["sourcePath"] for entry in observed_pass} == approved_pass,
+                    "Incomplete Pass allowlist")
+            for entry in observed_pass:
+                source = entry["sourcePath"]
+                target = "pass/" + source
+                expected = lock["pass"]["files"][source]
+                require(entry["path"] == target and entry["sourceSha256"] == expected and
+                        entry["sha256"] == expected, "Pass fingerprint mismatch")
+                check_hash(target, expected)
+                pass_paths.add(target)
+        else:
+            require("pass" not in lock and "pass" not in receipt, "Unexpected disabled Pass")
         roots = {"home/index.html", "robots.txt", "sitemap.xml"}
         require(len(receipt["rootFiles"]) == len(roots) and
                 {entry["path"] for entry in receipt["rootFiles"]} == roots, "Unexpected root paths")
@@ -218,14 +241,18 @@ def verify_tar(tar_path, candidate):
                 body = stream.read().decode("utf-8")
             require("https://fundlix.net/article/" in body and "noindex,follow" in body and
                     "location.search+location.hash" in body, "Wrong legacy alias target")
-        allowed = product_paths | roots | {".nojekyll", "publication-receipt.json"}
+        allowed = product_paths | pass_paths | roots | {".nojekyll", "publication-receipt.json"}
         require(files[".nojekyll"].size == 0, "Unexpected Pages marker")
         require(all(name in allowed or name.startswith(("article/", "fundlix-article/"))
                     for name in files), "Unexpected root file")
-        require(all(not name.startswith("pass/") and name != "pass" for name in dirs),
-                "Pass is not included")
+        if not pass_paths:
+            require(all(not name.startswith("pass/") and name != "pass" for name in dirs),
+                    "Disabled Pass is not included")
+        else:
+            require({name for name in files if name.startswith("pass/")} == pass_paths,
+                    "Unexpected extra Pass files")
         print(f"Verified {len(observed)} product files, {article['editions']} article editions, "
-              f"{len(aliases)} legacy aliases; no extraction of site files")
+              f"{len(aliases)} legacy aliases, {len(pass_paths)} Pass files; no extraction of site files")
 
 
 def verify(candidate_path, downloaded, output):

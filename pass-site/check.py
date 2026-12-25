@@ -1,0 +1,108 @@
+"""Verify the intentionally public, synthetic-only Pass presentation."""
+from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import urlsplit, unquote
+import hashlib
+import json
+import re
+from xml.etree import ElementTree as ET
+
+ROOT = Path(__file__).resolve().parent
+PUBLIC = ROOT / "public"
+BASE = "https://fundlix.net/pass/"
+REPO = "https://github.com/hpoenixf/fundlix-pass"
+PATHS = {"index.html", "en/index.html", "assets/architecture-en.svg",
+         "assets/architecture-zh.svg", "assets/icons.svg", "assets/pass-mark.svg",
+         "assets/pass.css", "sitemap.xml"}
+
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tags, self.ids, self.texts = [], set(), []
+
+    def handle_starttag(self, tag, attributes):
+        attrs = dict(attributes)
+        assert tag not in {"script", "form", "input", "textarea", "iframe", "object", "embed"}
+        assert not any(key.lower().startswith("on") for key in attrs)
+        if "id" in attrs:
+            assert attrs["id"] not in self.ids
+            self.ids.add(attrs["id"])
+        self.tags.append((tag, attrs))
+
+    handle_startendtag = handle_starttag
+
+    def handle_data(self, text):
+        self.texts.append(text)
+
+
+def check():
+    assert {str(p.relative_to(PUBLIC)) for p in PUBLIC.rglob("*") if p.is_file()} == PATHS
+    lock = json.loads((ROOT.parent / "source-lock.json").read_text())
+    assert lock["passPreview"] == "synthetic-public"
+    assert lock["pass"]["repository"] == "hpoenixf/fundlix-pass"
+    assert set(lock["pass"]["files"]) == PATHS
+    for name in PATHS:
+        p = PUBLIC / name
+        assert p.is_file() and not p.is_symlink()
+        assert hashlib.sha256(p.read_bytes()).hexdigest() == lock["pass"]["files"][name]
+    locales = {"zh-CN": BASE, "en": BASE + "en/", "x-default": BASE}
+    for relative, lang in (("index.html", "zh-CN"), ("en/index.html", "en")):
+        p = PUBLIC / relative
+        parsed = Page()
+        parsed.feed(p.read_text())
+        assert [(t, a["lang"]) for t, a in parsed.tags if t == "html"] == [("html", lang)]
+        canonicals = [a["href"] for t, a in parsed.tags if t == "link" and a.get("rel") == "canonical"]
+        assert canonicals == [locales[lang]]
+        alternates = {a["hreflang"]: a["href"] for t, a in parsed.tags if t == "link" and a.get("rel") == "alternate"}
+        assert alternates == locales
+        robots = [a["content"] for t, a in parsed.tags if t == "meta" and a.get("name") == "robots"]
+        assert robots == ["index,follow"]
+        assert {"main", "scenarios", "architecture", "try", "status"}.issubset(parsed.ids)
+        links = [a["href"] for t, a in parsed.tags if t == "a" and "href" in a]
+        assert REPO in links and REPO + "/blob/main/docs/security.md" in links
+        assert ("https://fundlix.net/zh-CN/" if lang == "zh-CN" else "https://fundlix.net/") in links
+        visible = " ".join(parsed.texts)
+        for phrase in (["MIT", "仅合成数据", "未发布 npm", "只读 stdio MCP", "Node.js 24.24.0", "真实密钥管理"] if lang == "zh-CN"
+                       else ["MIT", "Synthetic-only", "no npm release", "read-only stdio MCP", "Node.js 24.24.0", "real key management"]):
+            assert phrase.casefold() in visible.casefold(), (relative, phrase)
+        assert not re.search(r"仓库仍为私有|仓库私有|repository (?:is|remains) private|AGY/Gemini|Ant Fund|蚂蚁基金", visible, re.I)
+        for tag, attrs in parsed.tags:
+            for key in ("src", "href"):
+                if key not in attrs:
+                    continue
+                value = attrs[key]
+                part = urlsplit(value)
+                if part.netloc or part.scheme:
+                    assert key == "href" and value in {*locales.values(), REPO, REPO + "/blob/main/docs/security.md",
+                                                        "https://fundlix.net/", "https://fundlix.net/zh-CN/"}, (relative, value)
+                elif not part.path:
+                    if part.fragment:
+                        assert part.fragment in parsed.ids
+                else:
+                    target = (p.parent / unquote(part.path)).resolve()
+                    assert target.is_relative_to(PUBLIC.resolve())
+                    if target.is_dir():
+                        target /= "index.html"
+                    assert target.is_file(), (relative, value)
+    for name in PATHS:
+        if name.endswith(".svg"):
+            xml = ET.parse(PUBLIC / name).getroot()
+            for node in xml.iter():
+                assert node.tag.split("}")[-1] not in {"script", "foreignObject"}
+                for key, value in node.items():
+                    assert not key.lower().startswith("on")
+                    if key.split("}")[-1] == "href":
+                        assert value.startswith("#")
+    css = (PUBLIC / "assets/pass.css").read_text()
+    assert not re.search(r"@import\b|url\(\s*['\"]?(?:https?:|//)", css, re.I)
+    ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
+    sitemap = ET.parse(PUBLIC / "sitemap.xml").getroot()
+    assert [node.find("s:loc", ns).text for node in sitemap.findall("s:url", ns)] == [BASE, BASE+"en/"]
+    for node in sitemap.findall("s:url", ns):
+        assert {link.attrib["hreflang"]: link.attrib["href"] for link in node.findall("x:link", ns)} == locales
+    print("Pass: 8 exact public files, 2 canonical language routes, reciprocal discovery, local assets and synthetic-only scope verified")
+
+
+if __name__ == "__main__":
+    check()
