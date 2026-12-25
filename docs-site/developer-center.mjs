@@ -104,7 +104,7 @@ const state=(row,lang)=>row.kind==='preview'?(lang==='zh'?'源码预览':'Source
 const heading=(id,title,body)=>'<section class="doc-section" id="'+esc(id)+'"><h2>'+esc(title)+'</h2>'+body+'</section>';
 const card=(title,body)=>'<article class="doc-card"><h3>'+esc(title)+'</h3>'+body+'</article>';
 
-function channelContent(lang,key,row,cfg){
+function channelContent(lang,key,row,cfg,multi){
   const zh=lang==='zh',t=(en,cn)=>zh?cn:en,blob='https://github.com/'+cfg.repository+'/blob/'+row.commit+'/',repo='https://github.com/'+cfg.repository;
   const pkg=row.package;
   const prefix='developer-'+key;
@@ -130,7 +130,10 @@ function channelContent(lang,key,row,cfg){
     (row.layers?'<ol class="layer-grid">'+row.layers.map((layer,n)=>'<li><span>0'+(n+1)+'</span>'+esc(zh?layer.zh:layer.en)+'</li>').join('')+'</ol>':'')+
     '<div class="source-list">'+cfg.docs.map(([en,cn,path])=>'<a href="'+esc(blob+path)+'"><span>'+esc(zh?cn:en)+'</span><small>'+esc(path)+'</small></a>').join('')+'</div>'+
     '<p class="evidence">'+t('Source commit','源码提交')+' '+a(repo+'/tree/'+row.commit,row.commit.slice(0,12))+(row.tag?' · '+a(repo+'/tree/'+row.releaseCommit,row.tag):'')+'</p>');
-  return '<article class="doc-channel" id="'+prefix+'"><div class="channel-heading"><h2>'+esc(cfg.title)+'</h2><span class="pill">'+esc(state(row,lang))+'</span></div>'+p(cfg.summary[Number(zh)])+guide+api+architecture+'</article>';
+  const channelTitle=key==='agent'?t('Agent server','Agent 服务端'):cfg.title;
+  const channelHeading=multi?'<div class="channel-heading"><h2>'+esc(channelTitle)+'</h2><span class="pill">'+esc(state(row,lang))+'</span></div>':'';
+  const detail=multi&&key==='cli'?p(cfg.summary[Number(zh)]):'';
+  return '<article class="doc-channel" id="'+prefix+'" aria-label="'+esc(cfg.title)+'">'+channelHeading+detail+guide+api+architecture+'</article>';
 }
 
 function getProductLink(lang,key){
@@ -161,10 +164,11 @@ export function renderDeveloperCenter(lang,product='',data=contracts){
   } else {
     const keys=channelKeys(product),repo='https://github.com/'+catalog[product].repository,productLink=getProductLink(lang,product);
     const back=productLink.startsWith('https://')?productLink:rel(productLink);
-    const nav='<aside class="on-page"><strong>'+t('On this page','本文目录')+'</strong><nav aria-label="'+t('Section navigation','章节导航')+'">'+keys.map(k=>'<span class="on-label">'+esc(catalog[k].title)+'</span>'+
+    const multi=keys.length>1;
+    const nav='<aside class="on-page"><strong>'+t('On this page','本文目录')+'</strong><nav aria-label="'+t('Section navigation','章节导航')+'">'+keys.map(k=>(multi?'<span class="on-label">'+esc(catalog[k].title)+'</span>':'')+
       a('#developer-'+k+'-start',t('Quick start','快速开始'))+a('#developer-'+k+'-api',t('API / CLI / MCP','API / CLI / MCP'))+a('#developer-'+k+'-architecture',t('Architecture','架构与源码'))).join('')+'</nav></aside>';
     content='<div class="intro product-intro"><a class="breadcrumb" href="'+esc(rel(developerPath(lang)))+'">'+t('Developer docs','开发者文档')+'</a><h1>'+esc(catalog[product].title)+'</h1>'+p(description)+
-      '<div class="intro-links">'+a(back,t('Product overview ↗','产品介绍 ↗'))+a(repo,'GitHub ↗')+'</div></div><div class="doc-layout">'+nav+'<div class="doc-content">'+keys.map(key=>channelContent(lang,key,data.products[key],catalog[key])).join('')+'</div></div>';
+      '<div class="intro-links">'+(!multi?'<span class="pill">'+esc(state(data.products[product],lang))+'</span>':'')+a(back,t('Product overview ↗','产品介绍 ↗'))+a(repo,'GitHub ↗')+'</div></div><div class="doc-layout">'+nav+'<div class="doc-content">'+keys.map(key=>channelContent(lang,key,data.products[key],catalog[key],multi)).join('')+'</div></div>';
   }
   return '<!doctype html><html lang="'+locale(lang)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+esc(canonical)+'">'+
     ['en','zh','x-default'].map(l=>'<link rel="alternate" hreflang="'+(l==='x-default'?'x-default':locale(l))+'" href="'+esc(origin+developerPath(l==='x-default'?'en':l,product))+'">').join('')+

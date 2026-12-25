@@ -47,6 +47,17 @@ test('every direct product route has one active tab, same product locale, guides
     assert.equal((tabs.match(/aria-current="page"/g)??[]).length,1);
     assert.match(tabs,/<a href="\.\/" aria-current="page">/);
     const keys=product==='agent'?['agent','cli']:[product];
+    // A single-channel page identifies the product and release once before the guide.
+    const main=html.split('<main')[1].split('</main>')[0];
+    const summary=esc(catalog[product].summary[Number(lang==='zh')]);
+    assert.equal(main.split(summary).length-1,1);
+    assert.ok(!main.includes('<h2>'+esc(catalog[product].title)+'</h2>'));
+    if(keys.length===1){
+      assert.ok(main.indexOf('class="pill"') < main.indexOf('class="doc-layout"'));
+    }else{
+      assert.ok(main.includes('<h2>'+esc(catalog.cli.title)+'</h2>'));
+    }
+
     assert.equal((html.match(/class="doc-channel"/g)??[]).length,keys.length);
     for(const key of keys){
       const row=contracts.products[key],cfg=catalog[key];
