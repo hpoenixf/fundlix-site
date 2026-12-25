@@ -10,7 +10,9 @@
         "docs/module-status.json": "e31cc770bd472c41fa7585f7ae35d40faac7c575",
         "docs/composition.md": "d013f3fd80372b29c3bf2242847b6333e38cd966",
         "docs/research-project.md": "0336d49a30eb0b132b58b26311b3d6a8c1338f08",
-        "docs/local-gui.md": "8492226668bcf9c480bc6c0ac7f9070899db2865"
+        "docs/local-gui.md": "8492226668bcf9c480bc6c0ac7f9070899db2865",
+        "src/research-project/project.mts": "d390207b31863a7be886146f7caeaf660f3fa850",
+        "src/research-project/sources.mts": "accc4b294b4aaaf710754933a3867d77886ce102"
       },
       "version": "2.2.2",
       "tag": "v2.2.2",
@@ -56,6 +58,22 @@
             "workResearchTask({projectDir,runId,apiKey,hostSignal})"
           ]
         }
+      ],
+      "guides": [
+        {
+          "path": "docs/research-project.md",
+          "commands": [
+            "npm ci --ignore-scripts --no-audit --no-fund",
+            "npm run build",
+            "npm run research -- --help"
+          ]
+        },
+        {
+          "path": "docs/research-project.md",
+          "commands": [
+            "npm run research -- project init --project research-example/project --config research-example/config.json"
+          ]
+        }
       ]
     },
     "cli": {
@@ -66,7 +84,8 @@
       "documents": {
         "packages/cli/build.mjs": "53a07f475b5dc41e4be5925f5b5f89c8547dfc1b",
         "packages/cli/fundlix.mjs": "b624ba22172b23d02bae22dd36549add7ce20592",
-        "packages/cli/version.mjs": "53eaa0ccf5ddff06e61e1dd918f456695cfbd4e5"
+        "packages/cli/version.mjs": "53eaa0ccf5ddff06e61e1dd918f456695cfbd4e5",
+        "packages/cli/README.md": "80c93073d881a861e51535fbbfcd94cd77399932"
       },
       "version": "2.2.1",
       "tag": "npm-cli-v2.2.1",
@@ -93,6 +112,28 @@
             "fundlix read RUN_ID"
           ]
         }
+      ],
+      "guides": [
+        {
+          "path": "packages/cli/README.md",
+          "commands": [
+            "npm exec --yes --ignore-scripts --package=\"@fundlix/cli@2.2.1\" -- fundlix demo"
+          ]
+        },
+        {
+          "path": "packages/cli/README.md",
+          "commands": [
+            "npm install -g --ignore-scripts \"@fundlix/cli@2.2.1\"",
+            "fundlix --version",
+            "fundlix doctor"
+          ]
+        },
+        {
+          "path": "packages/cli/README.md",
+          "commands": [
+            "fundlix init --project ./study"
+          ]
+        }
       ]
     },
     "data": {
@@ -105,7 +146,9 @@
         "MCP.md": "ecfa6c35068acbc8138f69f70c8e517b3e38e420",
         "PROVIDERS.md": "fb62321be9fa8977d22dfd4ecc43ae4df26563b4",
         "CONNECT.md": "87297f224fe10b2bcb6061342fce382e4bbdb998",
-        "package.json": "559b1e6119bc66c24905d12f4615ee873305526a"
+        "package.json": "559b1e6119bc66c24905d12f4615ee873305526a",
+        "README.md": "90a99362ac7d92c85f0cc4bea5cba35cad0a7834",
+        "src/mcp-server.mts": "0b326c39d17d16757766ed89133387ceada0631f"
       },
       "version": "1.7.0",
       "tag": "v1.7.0",
@@ -126,7 +169,31 @@
         ],
         "evidence": "verified-tarball",
         "sha256": "ea91290b896cf83496e785b11f7d364e57d9fd89f48a205a781f869233efd91b",
-        "manifestSha256": "edaffcce159f881ebcc7a27500f0f7ffc55693106de3c132ad28bb916aa1195e"
+        "manifestSha256": "edaffcce159f881ebcc7a27500f0f7ffc55693106de3c132ad28bb916aa1195e",
+        "apiDeclarations": [
+          {
+            "path": "dist/index.d.mts",
+            "sha256": "dd568a68a7e3983b096b65569b832b52b2dd32b52d33a6b9fd9789a179be6ef2",
+            "names": [
+              "FundDataError",
+              "fundIdentity",
+              "fundObservation",
+              "fundQuery",
+              "selectFundHistory",
+              "selectFundObservation",
+              "readHiThinkUnitNav",
+              "readHiThinkNavMonth",
+              "createSecEdgarReader",
+              "SecEdgarError",
+              "readBankOfCanadaUsdCad",
+              "readHiThinkHoldings",
+              "checkEuroReferenceRate",
+              "readFund",
+              "compareFundObservations",
+              "readFredDgs10"
+            ]
+          }
+        ]
       },
       "repositoryId": 1502908557,
       "excerpts": [
@@ -144,11 +211,28 @@
           ]
         },
         {
-          "path": "MCP.md",
+          "path": "src/mcp-server.mts",
           "items": [
-            "list_data",
-            "describe_data",
-            "query_data"
+            "list_data(limit?, cursor?)",
+            "describe_data(id)",
+            "query_data(dataset, query, observations?, from?, limit?, cursor?)"
+          ]
+        }
+      ],
+      "guides": [
+        {
+          "path": "CONNECT.md",
+          "commands": [
+            "npm init -y",
+            "npm install --save-exact --ignore-scripts @fundlix/data@1.7.0",
+            "./node_modules/.bin/fundlix-data"
+          ]
+        },
+        {
+          "path": "README.md",
+          "commands": [
+            "npm install --save-exact --ignore-scripts @fundlix/data@1.7.0",
+            "npx fundlix-data --example > sample.json"
           ]
         }
       ]
@@ -163,7 +247,8 @@
         "core.d.ts": "ba717b887965c3e9d84b929150d9ada1426bbfa5",
         "docs/cli.md": "d7d0210c78d3c62365904e61a7584ba0f76d8290",
         "README.md": "6bbff8f867ab90b61bedf0587b6320601817e930",
-        "package.json": "dbbb46ac2bb3f763254869a1e35e3ed9ddd4a931"
+        "package.json": "dbbb46ac2bb3f763254869a1e35e3ed9ddd4a931",
+        "bin/fundlix-eval.mjs": "13d20e2e73a62728221c48aacbbecd75c4d01db6"
       },
       "version": "0.8.0",
       "tag": "v0.8.0",
@@ -194,6 +279,37 @@
             "export function toMarkdown(report: Evaluation): string;",
             "export function questions(casesDocument: unknown): Question[];"
           ]
+        },
+        {
+          "path": "bin/fundlix-eval.mjs",
+          "items": [
+            "offline",
+            "--example",
+            "questions",
+            "agents",
+            "candidate",
+            "observe",
+            "pilot",
+            "memory"
+          ]
+        }
+      ],
+      "guides": [
+        {
+          "path": "README.md",
+          "commands": [
+            "npx --yes --ignore-scripts @fundlix/eval@0.8.0"
+          ]
+        },
+        {
+          "path": "README.md",
+          "commands": [
+            "npm install --save-exact --ignore-scripts @fundlix/eval@0.8.0",
+            "cli=./node_modules/.bin/fundlix-eval",
+            "\"$cli\" --example cases > cases.json",
+            "\"$cli\" --example answers > answers.json",
+            "\"$cli\" evaluate cases.json answers.json reports"
+          ]
         }
       ]
     },
@@ -206,7 +322,8 @@
         "catalog.json": "f9252af95a1e70f547a61f5e9af578f8d0924886",
         "packaging/npm/README.md": "2ec2aa02297cbc0ffb7111b867f5f02c1013aff0",
         "docs/installation.md": "a3c76fcfe8bab5d76c9a62b74b8dcd6d74ee9f76",
-        "package.json": "afc50fb33408ae8874180eb49c9209d34ca49d0f"
+        "package.json": "afc50fb33408ae8874180eb49c9209d34ca49d0f",
+        "bin/agent-engineering-suite.mjs": "679fae02ea66e5f033631abc89238ad50060ff0c"
       },
       "version": "0.5.1",
       "tag": "npm-v0.5.1",
@@ -236,6 +353,31 @@
             "maturity",
             "roadmap"
           ]
+        },
+        {
+          "path": "bin/agent-engineering-suite.mjs",
+          "items": [
+            "agent-engineering-suite init [starter | custom <id>... | full] [--apply]",
+            "agent-engineering-suite doctor [--require <ids>] [--json]",
+            "agent-engineering-suite ops --help",
+            "agent-engineering-suite history --help"
+          ]
+        }
+      ],
+      "guides": [
+        {
+          "path": "packaging/npm/README.md",
+          "commands": [
+            "npx @fundlix/suite@0.5.1 demo",
+            "npx @fundlix/suite@0.5.1 init --help",
+            "npx @fundlix/suite@0.5.1 init"
+          ]
+        },
+        {
+          "path": "packaging/npm/README.md",
+          "commands": [
+            "npm install -D --save-exact @fundlix/suite@0.5.1"
+          ]
         }
       ]
     },
@@ -250,7 +392,9 @@
         "docs/conversation-import.md": "23fb06396c62c0eb73ca77b62ee0b49a92e31b2b",
         "docs/mcp-stdio.md": "c09002e5067e41787469afc41f4f01e097dd1f90",
         "docs/security.md": "0972470e307a8392be78ec47fc35863b6b4e994c",
-        "package.json": "fd2b8a698d8eae763eb7575968fabd73e2d50528"
+        "package.json": "fd2b8a698d8eae763eb7575968fabd73e2d50528",
+        "src/service/pass.mjs": "d4f092a20251a2d23b977c7986eb4fd5737db2c3",
+        "src/mcp/stdio.mjs": "ab00fb9caf8848a7c49cdbf121998f5005bda57e"
       },
       "previewInterfaces": {
         "exports": [
@@ -266,20 +410,29 @@
       "repositoryId": 1511303979,
       "excerpts": [
         {
-          "path": "docs/records-and-sync.md",
+          "path": "src/service/pass.mjs",
           "items": [
-            "initPass(options, {members})",
-            "openPass(options)",
-            "exportRecords",
-            "previewImport",
-            "commitImport"
+            "export function initPass(options, input)",
+            "export function openPass(options)"
           ]
         },
         {
-          "path": "docs/mcp-stdio.md",
+          "path": "src/mcp/stdio.mjs",
           "items": [
-            "read_context",
-            "structuredContent"
+            "read_context()"
+          ]
+        }
+      ],
+      "guides": [
+        {
+          "path": "README.md",
+          "commands": [
+            "npm test",
+            "node src/cli.mjs --help",
+            "node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo init \\\n  < examples/fixture-members.json",
+            "node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo create \\\n  < examples/fixture-memory.json",
+            "node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo list \\\n  < examples/fixture-list.json",
+            "node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo verify"
           ]
         }
       ]
@@ -305,6 +458,22 @@
             "Target manifest: deploy-target@1",
             "Exact request: {target, manifestDigest, operation, origin:{issuer,repositoryId,eventId}, artifact:{repositoryId,revision,digest:{algorithm:'sha256',value}}, generation, issuedAt, expiresAt}",
             "Read-only observation: {receiptId, requestId, manifestDigest, artifact, phase, outcome, checks}"
+          ]
+        },
+        {
+          "path": "artifacts/artifact.mjs",
+          "items": [
+            "export function githubRelease(release, checksums, {tag, asset, manifest = 'SHA256SUMS'})",
+            "export function npmVersion(metadata,{name,version})",
+            "export async function verifyArtifact(bytes, expected)"
+          ]
+        }
+      ],
+      "guides": [
+        {
+          "path": "README.md",
+          "commands": [
+            "python3 -I -B demo/smoke.py --config demo/examples/synthetic.json"
           ]
         }
       ]

@@ -31,8 +31,8 @@
 </head><body><a class="skip" href="#content">跳到正文</a>
 <header class="top"><div class="shell head"><a class="brand" href="../../zh-CN/"><img src="../../assets/fundlix-logo.svg" alt="Fundlix" width="405" height="120"></a>
 <label class="menu-toggle"><input type="checkbox" aria-controls="main-nav">菜单</label>
-<nav class="nav" id="main-nav" aria-label="产品导航"><button type="button" popovertarget="products">产品</button><div popover id="products"><a href="../../zh-CN/">首页</a><a href="../../zh-CN/product/">Fundlix Agent</a><a href="https://fundlix.net/pass/">Fundlix Pass</a></div><button type="button" popovertarget="developers" class="active">开发者</button><div popover id="developers"><a href="../../zh-CN/developers/">开发者文档</a><a href="../../zh-CN/data/">Fundlix Data</a><a href="../../zh-CN/eval/" aria-current="page">Fundlix Eval</a><a href="../../zh-CN/suite/">Fundlix Suite</a><a href="../../zh-CN/#devops">Fundlix DevOps</a></div><a href="../../zh-CN/try/">试用与文档</a><a href="../../zh-CN/reading/">技术文章</a><a href="../../zh-CN/roadmap/">路线图</a></nav>
-<div class="utilities"><a href="../../eval/" lang="en" hreflang="en">English</a><a href="https://github.com/hpoenixf/fundlix">GitHub</a><a href="../../zh-CN/try/#household-trial" class="button primary">开始体验 →</a></div></div></header>
+<nav class="nav" id="main-nav" aria-label="产品导航"><a href="../../zh-CN/engineering/">技术产品</a><a href="../../zh-CN/data/">Fundlix Data</a><a href="../../zh-CN/eval/" aria-current="page">Fundlix Eval</a><a href="../../zh-CN/suite/">Fundlix Suite</a><a href="../../zh-CN/engineering/#devops">Fundlix DevOps</a><a href="../../zh-CN/">首页</a><a href="../../zh-CN/developers/" id="developers">开发者文档</a></nav>
+<div class="utilities"><a href="../../eval/" lang="en" hreflang="en">English</a><a href="https://github.com/hpoenixf/fundlix">GitHub</a><a href="../../zh-CN/developers/eval/" class="button primary">开发文档 →</a></div></div></header>
 <main id="content"><div class="intro"><div class="shell suite-intro">
     <div><div class="eyebrow">Fundlix Eval</div><h1>升级后，<wbr>回答更好了吗？</h1><p>用同一组金融问题比较不同 Agent 和模型。保留原答、评分依据和失败记录，换一套规则也能复评。</p>
     <div class="actions"><a class="button primary" href="#casebook">探索公开题库 →</a>
@@ -43,7 +43,7 @@
     <tbody><tr><th scope="row">严格通过</th><td>8/30</td><td>10/30</td></tr><tr><th scope="row">取回原答</th><td>30/30</td><td>25/30</td></tr><tr><th scope="row">中位用时</th><td>2.329 s</td><td>4.819 s</td></tr></tbody></table>
     <p>双 Agent 多通过 2 题，耗时中位数约为原来的 2.1 倍，还有 5 题未取回原答。样本有限，本次保留单 Agent 默认配置。</p>
     <a href="https://github.com/hpoenixf/fundlix-eval/tree/v0.5.0/pilot/results">看逐题结果与方法 ↗</a></aside>
-    </div></div><div class="shell sections"><section class="section" id="casebook"><h2>Fundlix 2.0 公开回归题库</h2>
+    </div></div><div class="shell sections"> <p class="actions"><a href="../../zh-CN/engineering/">技术产品目录</a><a href="../../zh-CN/developers/eval/" class="button">版本化开发文档 →</a></p><section class="section" id="casebook"><h2>Fundlix 2.0 公开回归题库</h2>
     <p>这套合成题库独立于上面的 30 题实验。也可以带上自己的问题和评分规则。</p>
     <div class="cards three"><article class="card"><strong class="figure">64</strong><h3>自动判分题</h3><p>覆盖家庭现金流、退休、财务自由、人生选择、净值、数据来源、运行与权限。</p></article><article class="card"><strong class="figure">8</strong><h3>开放复核题</h3><p>保留原答和依据，检查解释能否让读者复算。可导入外部模型评审，与人工意见分别记录。</p></article><article class="card"><strong class="figure">3 + 3 + 4</strong><h3>版本回归抽题</h3><p>3 道基础题、3 道随机题、4 道版本相关题。冻结同一组题，再比较不同 Agent 和模型。</p></article></div>
     <p class="actions"><a href="https://github.com/hpoenixf/fundlix-eval/blob/v0.5.0/docs/roadmap-2.0.md">查看题库与反例 ↗</a>

@@ -1,62 +1,99 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import contracts from './developer-contracts.json' with { type: 'json' };
 import catalog from './developer-catalog.json' with { type: 'json' };
-import { validateContracts, renderDeveloperCenter } from './developer-center.mjs';
+import {validateContracts,renderDeveloperCenter,developerProducts,developerRoutes,developerPath} from './developer-center.mjs';
+import {renderEngineeringCenter} from './engineering-center.mjs';
 
-test('stable package, server, and source-preview identities are separated', () => {
+const base='https://hpoenixf.com/fundlix/';
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+test('release channels retain exact stable / source-preview identities',()=>{
   const data=validateContracts();
   assert.equal(data.products.agent.kind,'release');
   assert.equal(data.products.cli.kind,'npm');
   assert.ok(data.products.cli.candidateArtifactSha256);
   assert.equal(data.products.pass.package,undefined);
   assert.equal(data.products.devops.version,undefined);
-  if (data.products.eval.version === '0.8.0') assert.deepEqual(data.products.eval.package.exports,['.','./core']);
+  if(data.products.eval.version==='0.8.0')assert.deepEqual(data.products.eval.package.exports,['.','./core']);
+  assert.deepEqual(developerProducts,['agent','data','eval','suite','pass','devops']);
+  assert.equal(developerRoutes.length,6);
 });
-test('contract validator rejects bad identities and package metadata', () => {
-  const alter=(fn)=>{const x=structuredClone(contracts);fn(x.products);assert.throws(()=>validateContracts(x));};
-  alter(p=>p.eval.commit='main');
-  alter(p=>p.eval.package.integrity='unknown');
-  alter(p=>p.eval.package.tarball='https://other.invalid/eval.tgz');
-  alter(p=>p.pass.package={name:'@fundlix/pass'});
-  alter(p=>delete p.data.documents['API.md']);
-  alter(p=>p.data.version='unknown');
+test('contract validation rejects unsupported package, guide, code and immutable identities',()=>{
+  const alter=fn=>{const x=structuredClone(contracts);fn(x.products);assert.throws(()=>validateContracts(x));};
+  alter(p=>p.eval.commit='main');alter(p=>p.eval.package.integrity='unknown');alter(p=>p.eval.package.tarball='https://other.invalid/eval.tgz');
+  alter(p=>p.pass.package={name:'@fundlix/pass'});alter(p=>delete p.data.documents['API.md']);alter(p=>p.data.version='unknown');
+  alter(p=>p.eval.guides[0].path='other.md');alter(p=>p.data.package.apiDeclarations[0].path='private.d.ts');
 });
-test('both language pages expose all exact immutable docs; preview is never advertised as npm', () => {
-  for (const lang of ['en','zh']) {
+test('six static tabs; compact index never concatenates APIs; old anchors retained',()=>{
+  for(const lang of ['en','zh']){
     const html=renderDeveloperCenter(lang);
-    for(const [key,cfg] of Object.entries(catalog)) {
-      assert.ok(html.includes('id="developer-'+key+'"'));
-      const row=contracts.products[key];
-      for(const [,,path] of cfg.docs) assert.ok(html.includes('https://github.com/'+cfg.repository+'/blob/'+row.commit+'/'+path));
-    }
-    const evalSection=html.split('id="developer-eval"')[1].split('</section>')[0];
-    if(contracts.products.eval.version==='0.8.0')assert.doesNotMatch(evalSection,/\.\/ordinary/);
-    const passSection=html.split('id="developer-pass"')[1].split('</section>')[0];
-    assert.doesNotMatch(passSection,/npmjs\.com|registry\.npmjs\.org/);
-    assert.match(passSection,/\.\/conversation-import/);
+    for(const key of developerProducts)assert.ok(html.includes('id="developer-'+key+'"'));
+    assert.ok(html.includes('id="developer-cli"'));
+    assert.doesNotMatch(html,/<pre>|class="doc-channel"|@fundlix\//);
+    const tabs=html.split('class="product-tabs"')[1].split('</nav>')[0];
+    assert.equal((tabs.match(/<a /g)??[]).length,6);
+    for(const key of developerProducts)assert.ok(tabs.includes('href="'+key+'/"'));
   }
 });
-
-test('source excerpts are bounded, escaped and evidence labels match each channel', () => {
-  const data=structuredClone(contracts);
-  for(const lang of ['en','zh']) {
-    const html=renderDeveloperCenter(lang,data);
-    for(const [key,row] of Object.entries(data.products)) {
-      const section=html.split('id="developer-'+key+'"')[1].split('</section>')[0];
-      if(row.package) {
-        const label=row.package.evidence==='verified-tarball'
-          ? (lang==='en'?'Verified archive bytes and API declarations':'压缩包字节及 API 声明已核验')
-          : (lang==='en'?'Official published registry declarations; archive integrity recorded':'官方已发行 registry 声明；已记录压缩包 SRI');
-        assert.ok(section.includes(label),key);
+test('every direct product route has one active tab, same product locale, guides, immutable API references',()=>{
+  for(const lang of ['en','zh'])for(const product of developerProducts){
+    const html=renderDeveloperCenter(lang,product);
+    const peer=developerPath(lang==='en'?'zh':'en',product);
+    assert.ok(html.includes('href="'+base+developerPath(lang,product)+'"'));
+    assert.ok(html.includes('href="'+base+peer+'"'));
+    const tabs=html.split('class="product-tabs"')[1].split('</nav>')[0];
+    assert.equal((tabs.match(/<a /g)??[]).length,6);
+    assert.equal((tabs.match(/aria-current="page"/g)??[]).length,1);
+    assert.match(tabs,/<a href="\.\/" aria-current="page">/);
+    const keys=product==='agent'?['agent','cli']:[product];
+    assert.equal((html.match(/class="doc-channel"/g)??[]).length,keys.length);
+    for(const key of keys){
+      const row=contracts.products[key],cfg=catalog[key];
+      assert.ok(html.includes('id="developer-'+key+'-start"'));
+      assert.ok(html.includes('id="developer-'+key+'-api"'));
+      assert.ok(html.includes('id="developer-'+key+'-architecture"'));
+      for(const [,,path] of cfg.docs)assert.ok(html.includes('https://github.com/'+cfg.repository+'/blob/'+row.commit+'/'+path));
+      for(const guide of row.guides)for(const cmd of guide.commands)assert.ok(html.includes(esc(cmd)));
+      if(row.package){
+        const label=row.package.evidence==='verified-tarball'?(lang==='en'?'Verified archive bytes and API declarations':'压缩包字节及 API 声明已核验'):(lang==='en'?'Official published registry declarations; archive integrity recorded':'官方已发行 registry 声明；已记录压缩包 SRI');
+        assert.ok(html.includes(label));
       }
-      assert.ok(row.excerpts.length>0,key);
     }
+    for(const other of Object.keys(catalog).filter(k=>!keys.includes(k)))assert.doesNotMatch(html,new RegExp('id="developer-'+other+'(?:-start|-api|-architecture)?"'));
+    assert.ok(html.includes('GitHub ↗'));
   }
-  data.products.agent.excerpts[0].items=['<script>alert(1)</script>'];
-  const html=renderDeveloperCenter('en',data);
-  assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
-  assert.doesNotMatch(html,/<script>alert/);
-  data.products.agent.excerpts[0].items=['x'.repeat(221)];
-  assert.throws(()=>renderDeveloperCenter('en',data));
+});
+test('actual APIs and package pins appear only in their own product; source previews never pretend npm',()=>{
+  const evalHtml=renderDeveloperCenter('en','eval');
+  if(contracts.products.eval.version==='0.8.0')assert.doesNotMatch(evalHtml,/\.\/ordinary|@fundlix\/eval@0\.7\.5/);
+  assert.match(evalHtml,/export function evaluate/);
+  const data=renderDeveloperCenter('en','data');
+  assert.match(data,/list_data\(limit\?, cursor\?\)/);
+  assert.match(data,/Selected named exports generated from verified archive declaration/);
+  const pass=renderDeveloperCenter('en','pass');
+  assert.doesNotMatch(pass,/npmjs\.com|registry\.npmjs\.org|npm install @fundlix\/pass/);
+  assert.match(pass,/read_context\(\)/);assert.match(pass,/--synthetic --vault/);
+  const ops=renderDeveloperCenter('en','devops');
+  assert.doesNotMatch(ops,/npmjs\.com|registry\.npmjs\.org/);assert.match(ops,/export async function verifyArtifact/);
+});
+test('source excerpts and guides safely escaped and bounded',()=>{
+  const data=structuredClone(contracts);data.products.agent.excerpts[0].items=['<script>alert(1)</script>'];
+  let html=renderDeveloperCenter('en','agent',data);assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));assert.doesNotMatch(html,/<script>alert/);
+  data.products.agent.excerpts[0].items=['x'.repeat(221)];assert.throws(()=>renderDeveloperCenter('en','agent',data));
+});
+test('three independent surfaces, reciprocal entrances, engineering has no API tutorials',()=>{
+  for(const lang of ['en','zh']){
+    const eng=renderEngineeringCenter(lang);
+    assert.match(eng,/class="engineering"/);
+    for(const key of ['data','eval','suite','devops']){
+      assert.ok(eng.includes('id="'+key+'"'));assert.ok(eng.includes('../developers/'+key+'/'));
+    }
+    assert.ok(eng.includes('href="../"'));assert.ok(eng.includes('href="../developers/"'));assert.doesNotMatch(eng,/<pre>|class="doc-channel"/);
+    const docs=renderDeveloperCenter(lang);
+    assert.match(docs,/surface-links/);assert.doesNotMatch(docs,/class="engineering-grid"/);
+  }
+  const css=readFileSync(new URL('public/developers/site.css',import.meta.url),'utf8');
+  assert.match(css,/\.product-tabs\{[^}]*overflow-x:auto/);assert.match(css,/minmax\(0,1fr\)/);
+  assert.match(css,/@media\(max-width:540px\)/);
 });

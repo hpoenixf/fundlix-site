@@ -26,6 +26,9 @@ export function validateContracts(data = contracts, configs = catalog, pins = ve
       assert.equal(new Set(group.items).size,group.items.length);
       for(const item of group.items) assert.ok(typeof item==='string' && item.length<=220 && !/[\u0000-\u001f\u007f]/.test(item));
     }
+    assert.deepEqual(row.guides.map(group=>group.path),cfg.guides.map(spec=>spec.path));
+    for(const group of row.guides){assert.ok(group.path in row.documents && group.commands.length>0);
+      for(const cmd of group.commands) assert.ok(typeof cmd==='string' && cmd.length<=500 && !/[\u0000-\u0008\u000b-\u001f\u007f]/.test(cmd));}
     if (cfg.kind === 'preview') {
       assert.equal(row.version, undefined);
       assert.equal(row.package, undefined);
@@ -62,6 +65,11 @@ export function validateContracts(data = contracts, configs = catalog, pins = ve
       assert.deepEqual(values, [...new Set(values)].sort());
       for (const value of values) assert.match(value, safeToken);
     }
+    for(const declaration of pkg.apiDeclarations??[]){
+      assert.ok(pkg.evidence==='verified-tarball' && pkg.declarations.includes(declaration.path));
+      assert.match(declaration.sha256,hex);
+      assert.ok(declaration.names.length<=16 && declaration.names.every(name=>/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name)));
+    }
     if (key in pins) assert.equal(row.version, pins[key], key + ': inconsistent product package pin');
     if (key === 'cli') assert.match(row.candidateArtifactSha256, hex);
   }
@@ -73,45 +81,96 @@ const a = (target, label) => '<a href="' + esc(target) + '">' + esc(label) + '</
 const p = value => '<p>' + esc(value) + '</p>';
 const codes = values => values.map(v => '<code>' + esc(v) + '</code>').join(' · ');
 
-export function renderDeveloperCenter(lang, data = contracts) {
+// The public documentation navigation is a static information architecture, not
+// a separate product or a JS tab widget. CLI is a distinct release channel
+// inside Agent, not a seventh product.
+export const developerProducts = Object.freeze(Object.keys(catalog).filter(key=>key!=='cli'));
+export const developerRoutes = Object.freeze(developerProducts.map(key=>'developers/'+key+'/'));
+export const developerPublicFiles = Object.freeze(['developers/contracts.json','developers/site.css',...developerRoutes.flatMap(route=>[route+'index.html','zh-CN/'+route+'index.html'])]);
+const channelKeys = product => product==='agent'?['agent','cli']:[product];
+const shortName = key=>catalog[key].title.replace('Fundlix ','');
+const origin='https://hpoenixf.com/fundlix/';
+export const developerPath=(lang,product='')=>(lang==='zh'?'zh-CN/':'')+'developers/'+(product?product+'/':'');
+const locale=lang=>lang==='zh'?'zh-CN':'en';
+const relative=(from,to)=> {
+  const [route,hash]=to.split('#');to=route;
+  const a=from.split('/').filter(Boolean),b=to.split('/').filter(Boolean);
+  while(a.length&&b.length&&a[0]===b[0]){a.shift();b.shift();}
+  const path='../'.repeat(a.length)+(b.join('/')+(to.endsWith('/')&&b.length?'/':''))||'./';
+  return path+(hash?'#'+hash:'');
+};
+const state=(row,lang)=>row.kind==='preview'?(lang==='zh'?'源码预览':'Source preview'):
+  (row.kind==='npm'?'npm':'Server')+' '+row.version;
+const heading=(id,title,body)=>'<section class="doc-section" id="'+esc(id)+'"><h2>'+esc(title)+'</h2>'+body+'</section>';
+const card=(title,body)=>'<article class="doc-card"><h3>'+esc(title)+'</h3>'+body+'</article>';
+
+function channelContent(lang,key,row,cfg){
+  const zh=lang==='zh',t=(en,cn)=>zh?cn:en,blob='https://github.com/'+cfg.repository+'/blob/'+row.commit+'/',repo='https://github.com/'+cfg.repository;
+  const pkg=row.package;
+  const prefix='developer-'+key;
+  const guide=heading(prefix+'-start',t('Quick start & initialization','快速开始与初始化'),
+    row.guides.map((g,n)=>card(cfg.guides[n].label[Number(zh)],
+      p(cfg.guides[n].note[Number(zh)])+'<pre><code>'+esc(g.commands.join('\n'))+'</code></pre>'+
+      '<p>'+a(blob+g.path,t('Full versioned tutorial ↗','完整版本教程 ↗'))+'</p>')).join(''));
+  const packageAPI=pkg?card(pkg.name,
+      '<p class="evidence">'+esc(pkg.evidence==='verified-tarball'
+        ?t('Verified archive bytes and API declarations','压缩包字节及 API 声明已核验')
+        :t('Official published registry declarations; archive integrity recorded','官方已发行 registry 声明；已记录压缩包 SRI'))+'</p>'+
+      '<dl class="kv"><dt>'+t('SDK exports','SDK 导出')+'</dt><dd>'+(codes(pkg.exports)||t('Not declared','未声明'))+'</dd><dt>'+t('CLI binaries','CLI 命令')+'</dt><dd>'+(codes(pkg.bins)||t('Not declared','未声明'))+'</dd>'+
+      (pkg.declarations.length?'<dt>'+t('Type declarations','类型声明')+'</dt><dd>'+codes(pkg.declarations)+'</dd>':'')+'</dl>'+
+      (pkg.apiDeclarations??[]).map(entry=>'<p class="evidence">'+t('Selected named exports generated from verified archive declaration','由已校验包声明生成的具名导出选摘')+' · <code>'+esc(entry.path)+'</code></p><div class="symbols">'+codes(entry.names)+'</div>').join('')+
+      '<p>'+a('https://www.npmjs.com/package/'+pkg.name+'/v/'+row.version,t('Exact npm version','确切 npm 版本'))+' · '+a(pkg.tarball,t('Download package','下载确切包'))+'</p>'+
+      '<details><summary>'+t('Package integrity','包完整性凭据')+'</summary><p><code>'+esc(pkg.integrity)+'</code></p></details>'):'';
+  const preview=row.previewInterfaces?card(t('Source interface declarations, not npm','源码接口声明，非 npm'),
+    '<dl class="kv"><dt>'+t('Source exports','源码导出')+'</dt><dd>'+codes(row.previewInterfaces.exports)+'</dd><dt>'+t('CLI entry points','CLI 入口')+'</dt><dd>'+codes(row.previewInterfaces.bins)+'</dd></dl>'):'';
+  const api=heading(prefix+'-api',t('API, CLI & MCP','API、CLI 与 MCP'),
+    packageAPI+preview+row.excerpts.map((group,n)=>card(cfg.excerpts[n].label[Number(zh)],
+      '<ul class="api-list">'+group.items.map(item=>'<li><code>'+esc(item)+'</code></li>').join('')+'</ul>'+ (cfg.excerpts[n].kind==='mcp-schema'?p(t('Top-level inputs only; ? means optional. See the source for nested and runtime-specific schemas.','仅展示顶层输入，? 表示可选；嵌套结构和运行时条件见源码。')):'') + '<p>'+a(blob+group.path,t('Exact source reference ↗','确切源码参考 ↗'))+'</p>')).join(''));
+  const architecture=heading(prefix+'-architecture',t('Architecture & exact source','架构与确切源码'),
+    (row.layers?'<ol class="layer-grid">'+row.layers.map((layer,n)=>'<li><span>0'+(n+1)+'</span>'+esc(zh?layer.zh:layer.en)+'</li>').join('')+'</ol>':'')+
+    '<div class="source-list">'+cfg.docs.map(([en,cn,path])=>'<a href="'+esc(blob+path)+'"><span>'+esc(zh?cn:en)+'</span><small>'+esc(path)+'</small></a>').join('')+'</div>'+
+    '<p class="evidence">'+t('Source commit','源码提交')+' '+a(repo+'/tree/'+row.commit,row.commit.slice(0,12))+(row.tag?' · '+a(repo+'/tree/'+row.releaseCommit,row.tag):'')+'</p>');
+  return '<article class="doc-channel" id="'+prefix+'"><div class="channel-heading"><h2>'+esc(cfg.title)+'</h2><span class="pill">'+esc(state(row,lang))+'</span></div>'+p(cfg.summary[Number(zh)])+guide+api+architecture+'</article>';
+}
+
+function getProductLink(lang,key){
+  if(key==='pass')return 'https://fundlix.net/pass/'+(lang==='zh'?'':'en/');
+  if(key==='agent')return (lang==='zh'?'zh-CN/':'')+'product/';
+  if(key==='data'||key==='eval'||key==='suite')return (lang==='zh'?'zh-CN/':'')+key+'/';
+  if(key==='devops')return (lang==='zh'?'zh-CN/':'')+'engineering/#devops';
+}
+export function renderDeveloperCenter(lang,product='',data=contracts){
   validateContracts(data);
-  const zh = lang === 'zh';
-  const localized = (en, cn) => zh ? cn : en;
-  return '<nav aria-label="' + localized('Jump to a product','跳转产品') + '" class="actions">' +
-    Object.entries(catalog).map(([key,cfg]) => a('#developer-' + key,cfg.title)).join(' · ') + '</nav>' +
-    '<p class="highlight">' + localized(
-      'Published npm declarations come from official registry metadata or verified archive bytes, as labeled below, not a development branch. Source previews are separate. Each selected source excerpt links to its exact documented commit.',
-      'npm 已发行入口依据官方 registry 声明或已校验压缩包字节（下方分别标识），而不是开发分支。源码预览独立标识；每组源码摘录都指向确切提交。') + '</p>' +
-    Object.entries(catalog).map(([key,cfg]) => {
-      const row = data.products[key];
-      const url = 'https://github.com/' + cfg.repository;
-      const blob = url + '/blob/' + row.commit + '/';
-      const state = row.kind === 'preview' ? localized('Source preview','源码预览') :
-        row.kind === 'npm' ? localized('Published npm','npm 已发行') + ' · ' + row.version :
-          localized('Server release','服务端发行') + ' · ' + row.version;
-      const pkg = row.package;
-      return '<section class="section" id="developer-' + key + '"><h2>' + esc(cfg.title) + '</h2>' +
-        '<p><span class="tag">' + esc(state) + '</span> ' + a(url + '/tree/' + row.commit, row.commit.slice(0,12)) +
-        (row.tag ? ' · ' + a(url + '/tree/' + row.releaseCommit, row.tag) : '') + '</p>' +
-        p(cfg.summary[Number(zh)]) +
-        (row.layers ? '<ol class="cards three">' + row.layers.map(layer => '<li class="card">' + esc(zh ? layer.zh : layer.en) + '</li>').join('') + '</ol>' : '') +
-        (row.previewInterfaces ? '<p>' + localized('Source exports (not npm): ','源码导出（非 npm）：') + codes(row.previewInterfaces.exports) +
-          '<br>' + localized('Source CLI entry points: ','源码 CLI 入口：') + codes(row.previewInterfaces.bins) + '</p>' : '') +
-        (pkg ? '<div class="card"><h3>' + esc(pkg.name) + '</h3>' +
-          p(pkg.evidence==='verified-tarball'
-            ? localized('Verified archive bytes and API declarations','压缩包字节及 API 声明已核验')
-            : localized('Official published registry declarations; archive integrity recorded','官方已发行 registry 声明；已记录压缩包 SRI')) +
-          '<p>' + localized('SDK exports: ','SDK 导出：') + (codes(pkg.exports) || localized('not declared','未声明')) +
-          '<br>' + localized('CLI binaries: ','CLI 命令：') + (codes(pkg.bins) || localized('not declared','未声明')) +
-          (pkg.declarations.length ? '<br>' + localized('Type declarations: ','类型声明：') + codes(pkg.declarations) : '') + '</p>' +
-          '<p>' + a('https://www.npmjs.com/package/' + pkg.name + '/v/' + row.version, localized('Exact npm version','确切 npm 版本')) +
-          ' · ' + a(pkg.tarball,localized('Download exact package','下载确切包')) + '</p>' +
-          '<details><summary>' + localized('Package integrity','包完整性凭据') + '</summary><p><code class="filing-digest">' + esc(pkg.integrity) + '</code></p></details></div>' : '') +
-        row.excerpts.map((group,n)=>'<article class="card"><h3>'+esc(cfg.excerpts[n].label[Number(zh)])+'</h3><ul>'+
-          group.items.map(item=>'<li><code>'+esc(item)+'</code></li>').join('')+'</ul><p>'+
-          a(blob+group.path,localized('Exact source excerpt and full reference','确切源码摘录及完整文档'))+'</p></article>').join('') +
-        '<h3>' + localized('API and architecture references','API 与架构文档') + '</h3><ul>' +
-        cfg.docs.map(([en,cn,path]) => '<li>' + a(blob + path,localized(en,cn)) + '</li>').join('') +
-        '</ul></section>';
-    }).join('');
+  assert.ok(!product||developerProducts.includes(product));
+  const zh=lang==='zh',t=(en,cn)=>zh?cn:en,from=developerPath(lang,product),peer=developerPath(zh?'en':'zh',product);
+  const rel=to=>relative(from,to),home=zh?'zh-CN/':'';
+  const canonical=origin+from;
+  const title=product?catalog[product].title+' · '+t('Developer docs','开发者文档'):t('Developer documentation','开发者文档')+' · Fundlix';
+  const description=product?catalog[product].summary[Number(zh)]:t('Independent, versioned technical reference for the six Fundlix products.','六个 Fundlix 产品的独立版本化技术参考。');
+  const tab=(key)=>'<a href="'+esc(rel(developerPath(lang,key)))+'"'+(product===key?' aria-current="page"':'')+'>'+esc(shortName(key))+'</a>';
+  const tabs='<nav class="product-tabs" aria-label="'+t('Product documentation','产品文档')+'">'+developerProducts.map(tab).join('')+'</nav>';
+  const note=t('Published contracts are release-bound. Source previews are labeled; examples are documentation, not a live service.','发行契约绑定确切版本；源码预览单独标识。示例是文档，不是线上服务。');
+  let content;
+  if(!product){
+    content='<div class="intro"><div class="eyebrow">'+t('Developer center','开发者中心')+'</div><h1>'+t('Build with Fundlix','开发者文档')+'</h1>'+p(description)+'</div>'+
+      '<div class="product-grid">'+developerProducts.map(key=>{
+        const cfg=catalog[key],row=data.products[key];
+        return '<a class="product-card" id="developer-'+key+'" href="'+esc(rel(developerPath(lang,key)))+'">'+(key==='agent'?'<span id="developer-cli"></span>':'')+
+          '<span class="pill">'+esc(state(row,lang))+(key==='agent'?' · CLI '+esc(data.products.cli.version):'')+'</span><h2>'+esc(cfg.title)+'</h2>'+p(cfg.summary[Number(zh)])+'<span class="go">'+t('Open documentation →','查看开发文档 →')+'</span></a>';
+      }).join('')+'</div><p class="evidence">'+esc(note)+'</p>';
+  } else {
+    const keys=channelKeys(product),repo='https://github.com/'+catalog[product].repository,productLink=getProductLink(lang,product);
+    const back=productLink.startsWith('https://')?productLink:rel(productLink);
+    const nav='<aside class="on-page"><strong>'+t('On this page','本文目录')+'</strong><nav aria-label="'+t('Section navigation','章节导航')+'">'+keys.map(k=>'<span class="on-label">'+esc(catalog[k].title)+'</span>'+
+      a('#developer-'+k+'-start',t('Quick start','快速开始'))+a('#developer-'+k+'-api',t('API / CLI / MCP','API / CLI / MCP'))+a('#developer-'+k+'-architecture',t('Architecture','架构与源码'))).join('')+'</nav></aside>';
+    content='<div class="intro product-intro"><a class="breadcrumb" href="'+esc(rel(developerPath(lang)))+'">'+t('Developer docs','开发者文档')+'</a><h1>'+esc(catalog[product].title)+'</h1>'+p(description)+
+      '<div class="intro-links">'+a(back,t('Product overview ↗','产品介绍 ↗'))+a(repo,'GitHub ↗')+'</div></div><div class="doc-layout">'+nav+'<div class="doc-content">'+keys.map(key=>channelContent(lang,key,data.products[key],catalog[key])).join('')+'</div></div>';
+  }
+  return '<!doctype html><html lang="'+locale(lang)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+esc(canonical)+'">'+
+    ['en','zh','x-default'].map(l=>'<link rel="alternate" hreflang="'+(l==='x-default'?'x-default':locale(l))+'" href="'+esc(origin+developerPath(l==='x-default'?'en':l,product))+'">').join('')+
+    '<meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(description)+'"><meta property="og:url" content="'+esc(canonical)+'"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="'+esc(title)+'"><meta name="twitter:description" content="'+esc(description)+'">'+
+    '<link rel="icon" href="'+esc(rel('assets/xiaoling.png'))+'"><link rel="stylesheet" href="'+esc(rel('developers/site.css'))+'"><script type="module" src="'+esc(rel('analytics.js'))+'"></script></head><body><a class="skip" href="#content">'+t('Skip to content','跳到正文')+'</a>'+
+    '<header class="docs-header"><div class="docs-wrap"><a class="docs-brand" href="'+esc(rel(developerPath(lang)))+'"><img src="'+esc(rel('assets/fundlix-logo.svg'))+'" alt="Fundlix" width="405" height="120"><span>'+t('Developer docs','开发者文档')+'</span></a>'+
+    '<nav class="surface-links" aria-label="'+t('Fundlix surfaces','Fundlix 入口')+'">'+a(rel(home),t('User products','用户产品'))+a(rel(home+'engineering/'),t('Technology products','技术产品'))+'<a href="'+esc(rel(peer))+'" lang="'+locale(zh?'en':'zh')+'" hreflang="'+locale(zh?'en':'zh')+'">'+t('简体中文','English')+'</a></nav></div><div class="docs-wrap tabs-wrap">'+tabs+'</div></header>'+
+    '<main class="docs-wrap" id="content">'+content+'</main><footer class="docs-footer"><div class="docs-wrap">'+a(rel(developerPath(lang)),t('Documentation index','文档索引'))+' · '+a(rel('developers/contracts.json'),t('Machine-readable contracts','机器可读契约'))+' · '+a(rel(home+'engineering/'),t('Technology products','技术产品'))+'</div></footer></body></html>\n';
 }

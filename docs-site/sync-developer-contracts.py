@@ -144,6 +144,20 @@ def surface(manifest):
     return {"exports": sorted(names), "bins": sorted(bins), "declarations": sorted(types)}, paths
 
 
+def declaration_entries(body):
+    """Selected actual named value exports/signatures, not inferred internal APIs."""
+    text=body.decode("utf-8")
+    values=[]
+    for match in re.finditer(r"^export \{([^}]+)\} from ",text,re.M):
+        for part in match[1].split(","):
+            name=part.strip()
+            if name.startswith("type "):continue
+            name=name.split(" as ")[-1].strip()
+            if re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*",name):values.append(name)
+    values.extend(re.findall(r"^export (?:declare )?function ([A-Za-z_$][A-Za-z0-9_$]*)\(",text,re.M))
+    return list(dict.fromkeys(values))[:16]
+
+
 def verify_tar(payload, name, version, integrity, manifest):
     require("sha512-" + base64.b64encode(hashlib.sha512(payload).digest()).decode() == integrity,
             "npm tarball SRI mismatch")
@@ -170,7 +184,13 @@ def verify_tar(payload, name, version, integrity, manifest):
         public, _ = surface(manifest)
         require(actual == public, "Registry and archived API declarations differ")
         require(all("package/" + p in entries for p in paths), "Declared API entry missing in archive")
-    return {**actual, "evidence": "verified-tarball",
+        api_declarations=[]
+        for path in actual["declarations"]:
+            body=archive.extractfile(entries["package/"+path]).read()
+            names=declaration_entries(body)
+            if names:
+                api_declarations.append({"path":path,"sha256":hashlib.sha256(body).hexdigest(),"names":names})
+    return {**actual, "apiDeclarations":api_declarations, "evidence": "verified-tarball",
             "sha256": hashlib.sha256(payload).hexdigest(),
             "manifestSha256": hashlib.sha256(raw).hexdigest()}
 
@@ -216,6 +236,84 @@ def source_docs(cfg, commit, get):
     return hashes, contents
 
 
+def section_text(text,heading):
+    match=re.search(r"^(#{1,6}) "+re.escape(heading)+r"\s*$",text,re.M)
+    require(match,"Documented guide section moved: "+heading)
+    rest=text[match.end():]
+    following=re.search(r"^#{1,"+str(len(match[1]))+r"} ",rest,re.M)
+    return rest[:following.start()] if following else rest
+
+
+def source_guides(cfg,bodies,version):
+    groups=[]
+    for spec in cfg.get("guides",[]):
+        text=bodies[spec["path"]].decode("utf-8")
+        if "heading" in spec:text=section_text(text,spec["heading"])
+        lines=text.splitlines();commands=[]
+        for pattern in spec["patterns"]:
+            match=next((i for i,line in enumerate(lines) if re.fullmatch(pattern,line)),None)
+            if match is None:
+                line=next((part for part in re.findall(r"`([^`\n]+)`",text) if re.fullmatch(pattern,part)),None)
+                require(line is not None,"Documented guide command moved: "+spec["path"])
+            else:line=lines[match]
+            while line.endswith("\\"):
+                require(match is not None,"Inline command continuation unsupported")
+                match+=1
+                require(match<len(lines),"Missing documented command continuation")
+                line+="\n"+lines[match]
+            if cfg["kind"]=="npm":
+                pkg="@fundlix/"+cfg["repository"].split("-")[-1] if cfg["repository"]!="hpoenixf/fundlix" else "@fundlix/cli"
+                # Only replace this verified package's version selector, retaining the documented command form.
+                line=re.sub(re.escape(pkg)+r"(?:@(?:\$\{cli_version\}|latest|[0-9]+\.[0-9]+\.[0-9]+))?(?=[\s\"']|$)",pkg+"@"+version,line)
+            require(0<len(line)<=500 and not re.search(r"[\x00-\x08\x0b-\x1f\x7f]",line),"Unsupported guide command")
+            commands.append(line)
+        groups.append({"path":spec["path"],"commands":commands})
+    return groups
+
+
+def brace_members(text):
+    """Static object members; never execute source or approximate nested schemas."""
+    require(text.startswith("{"),"Expected source object")
+    stack=[];quote=None;escape=False;start=1;parts=[];end=None
+    for i,c in enumerate(text):
+        if quote:
+            if escape:escape=False
+            elif c=="\\":escape=True
+            elif c==quote:quote=None
+            continue
+        if c in ("'",'"',"`"):
+            quote=c;continue
+        if c in "{[(":stack.append(c)
+        elif c in "}])":
+            require(stack,"Malformed source object")
+            stack.pop()
+            if not stack:
+                parts.append(text[start:i]);end=i+1;break
+        elif c=="," and len(stack)==1:
+            parts.append(text[start:i]);start=i+1
+    require(end,"Unclosed source object")
+    members={}
+    for part in parts:
+        m=re.match(r"\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*:\s*(.*)",part,re.S)
+        if m:members[m[1]]=m[2].strip()
+    return members,end
+
+
+def mcp_schema_entries(text):
+    values=[]
+    for match in re.finditer(r"""^\s*name:\s*['"]([a-z][a-z0-9_]+)['"],""",text,re.M):
+        tail=text[match.end():]
+        scope=re.search(r"\binputSchema:\s*(\{)",tail)
+        next_name=re.search(r"^\s*name:",tail,re.M)
+        if not scope or (next_name and next_name.start()<scope.start()):continue
+        members,_=brace_members(tail[scope.start(1):])
+        properties=brace_members(members["properties"])[0] if "properties" in members else {}
+        required=set(re.findall(r"""['"]([A-Za-z0-9_]+)['"]""",members.get("required","")))
+        require(required.issubset(properties),"Unresolved MCP required fields")
+        values.append(match[1]+"("+", ".join(k+("" if k in required else "?") for k in properties)+")")
+    return values
+
+
 def excerpt_items(spec, body):
     """Deterministic bounded source declarations, not a generated paraphrase."""
     text = body.decode("utf-8")
@@ -240,6 +338,15 @@ def excerpt_items(spec, body):
     elif kind == "typescript-functions":
         values = [re.sub(r"\s+", " ", v).strip() for v in
                   re.findall(r"^export (?:declare )?function [^\n;]+;[ \t]*(?=\n|$)", text, re.M)]
+    elif kind == "javascript-functions":
+        values=[re.sub(r"\s+"," ",v).strip() for v in re.findall(r"^export (?:async )?function [A-Za-z_$][A-Za-z0-9_$]*\([^\n]+\)\s*(?=\{)",text,re.M)]
+    elif kind == "mcp-schema":
+        values=mcp_schema_entries(text)
+    elif kind == "eval-routes":
+        routes=text.split("const routes = new Map([",1)[1].split("]);",1)[0]
+        values=re.findall(r"\['([a-z-]+)',\s*'[a-z-]+'\]",routes)
+    elif kind == "suite-help":
+        values=re.findall(r"console\.log\('((?:agent-engineering-suite) [^\n'\\]+)",text)
     elif kind == "module-ids":
         values = [m["id"] for m in json.loads(text)["modules"]]
     elif kind == "cli-help":
@@ -264,16 +371,27 @@ def excerpt_items(spec, body):
 
 
 def source_excerpts(cfg, bodies):
-    return [{"path":spec["path"],"items":excerpt_items(spec,bodies[spec["path"]])}
-            for spec in cfg.get("excerpts",[])]
+    groups=[]
+    for spec in cfg.get("excerpts",[]):
+        values=excerpt_items(spec,bodies[spec["path"]])
+        if spec.get("codePaths"):
+            names=set()
+            for path in spec["codePaths"]:
+                source=bodies[path].decode("utf-8")
+                names.update(re.findall(r"^export (?:async )?function ([A-Za-z_$][A-Za-z0-9_$]*)",source,re.M))
+                for match in re.findall(r"^export \{([^}]+)\}",source,re.M):
+                    names.update(x.strip().split(" as ")[-1] for x in match.split(","))
+            require(all(value.split("(",1)[0] in names for value in values),"Documented application operation missing from exact source exports")
+        groups.append({"path":spec["path"],"items":values})
+    return groups
 
 
-def source_record(cfg, commit, get):
+def source_record(cfg, commit, get, version=None):
     repo = cfg["repository"]
     docs, bodies = source_docs(cfg, commit, get)
     return {"repository": repo, "repositoryId": cfg["repositoryId"], "kind": cfg["kind"], "commit": commit,
             "tree": commit_tree(repo, commit, get), "documents": docs,
-            "excerpts": source_excerpts(cfg,bodies)}, bodies
+            "excerpts": source_excerpts(cfg,bodies), "guides":source_guides(cfg,bodies,version)}, bodies
 
 
 def qualify_npm(key, cfg, before, get, run_example=None):
@@ -306,7 +424,7 @@ def qualify_npm(key, cfg, before, get, run_example=None):
                 isinstance(candidate["artifact"], int) and candidate["artifact"] > 0,
                 "CLI release does not name an exact qualified source")
         commit, candidate_sha = candidate["source"], candidate["sha256"]
-    row, bodies = source_record(cfg, commit, get)
+    row, bodies = source_record(cfg, commit, get,version)
     if key == "cli":
         literal = bodies["packages/cli/version.mjs"].decode().strip()
         require(literal == "export const version = '" + version + "';",
@@ -340,7 +458,7 @@ def qualify_release(cfg, before, get):
     if version == before["version"]:
         require(commit == before["releaseCommit"], "Previously published server tag moved")
         return before
-    row, bodies = source_record(cfg, commit, get)
+    row, bodies = source_record(cfg, commit, get,version)
     modules = json.loads(bodies["docs/module-status.json"])
     require(modules["reviewedVersion"] == version and isinstance(modules["layers"], list) and modules["layers"],
             "Architecture source does not match the server release")

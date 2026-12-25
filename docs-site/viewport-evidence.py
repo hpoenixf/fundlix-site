@@ -20,13 +20,13 @@ PUBLIC = Path(__file__).resolve().parent / 'public'
 BASE = os.environ.get('FUNDLIX_VIEWPORT_BASE', '/')
 if BASE not in ('/', '/fundlix/'):
     raise ValueError('Only brand root and legacy product mount are supported')
-PAGES = [f'{BASE}{lang}{route}' for lang in ('', 'zh-CN/') for route in ('', 'product/', 'suite/', 'try/')]
+PAGES = [f'{BASE}{lang}{route}' for lang in ('', 'zh-CN/') for route in ('', 'product/', 'suite/', 'try/', 'engineering/', 'developers/', 'developers/agent/', 'developers/data/', 'developers/pass/')]
 KEYS = {'Tab': '\ue004', 'Enter': '\ue007', 'Escape': '\ue00c'}
 METRICS = """
 const visible = e => e.checkVisibility({checkVisibilityCSS:true}) && e.getClientRects().length;
 const width = document.documentElement.clientWidth;
 const bounds = e => {const r=e.getBoundingClientRect();return {text:e.textContent.trim().slice(0,70),left:r.left,right:r.right}};
-const controls = Array.from(document.querySelectorAll('a.button, button, summary, nav a')).filter(visible);
+const controls = Array.from(document.querySelectorAll('a.button, button, summary, nav a')).filter(visible).filter(e=>!e.closest('.product-tabs'));
 const headings = Array.from(document.querySelectorAll('h1,h2,h3,h4')).filter(visible).map(e=>e.textContent.trim());
 const duplicateLinks=[];
 for (const group of document.querySelectorAll('nav, .actions')) {
@@ -170,36 +170,33 @@ nonblank:masks.every(mask=>/[1-9]/.test(mask))};
                         if path.endswith('/product/') and row['adjacentRepeatedHeadings']:
                             raise ValueError('adjacent repeated Product headings; see measured text')
                         if path in (BASE, BASE + 'zh-CN/'):
-                            # A summary is a keyboard control even when no page scripts run.
-                            targets = ('suite', 'devops', 'eval-details', 'builder-path')
-                            state = js("return [...document.querySelectorAll('details.tool-disclosure')].map(e=>e.open)")
-                            if state != [False] * 4:
-                                raise ValueError('optional engineering and evaluation detail opened by default')
-                            row['tabsToSuiteSummary'] = tab_to('details.tool-disclosure:has(#suite)>summary')
+                            row['legacyEngineeringAnchors']=js("return ['suite','devops','eval-details','builder-path'].every(id=>!!document.getElementById(id))")
+                            if not row['legacyEngineeringAnchors']:
+                                raise ValueError('missing legacy engineering entry anchors')
+                            row['tabsToEngineering']=tab_to('#developer-tools a[href$="engineering/"]')
                             key('Enter')
-                            if not js("return document.getElementById('suite').closest('details').open"):
-                                raise ValueError('Suite summary did not respond to keyboard')
+                            expected=BASE+('zh-CN/' if '/zh-CN/' in path else '')+'engineering/'
+                            if js('return location.pathname')!=expected:
+                                raise ValueError('user-to-technology navigation failed')
+                        if path.endswith('/developers/') or '/developers/' in path:
+                            result=js("""const nav=document.querySelector('.product-tabs');const r=nav.getBoundingClientRect();return {count:nav.querySelectorAll('a').length,fit:r.left>=-1&&r.right<=innerWidth+1,bodyFit:document.documentElement.scrollWidth<=document.documentElement.clientWidth+1,active:nav.querySelectorAll('[aria-current="page"]').length};""")
+                            if result['count']!=6 or not result['fit'] or not result['bodyFit'] or result['active']!=(0 if path.endswith('/developers/') else 1):
+                                raise ValueError('developer tabs did not fit or active route invalid')
+                            row['developerTabs']=result
+                            row['tabsToPass']=tab_to('.product-tabs a[href$="pass/"]' if not path.endswith('/pass/') else '.product-tabs a[aria-current="page"]')
+                            visible=js('const x=document.activeElement.getBoundingClientRect();const n=x.width;return n>0&&x.left>=-1&&x.right<=innerWidth+1')
+                            if not visible:
+                                raise ValueError('keyboard-focused developer tab did not scroll into view')
                             key('Enter')
-                            if js("return document.getElementById('suite').closest('details').open"):
-                                raise ValueError('Suite disclosure could not be closed again with keyboard')
-                            # Native fragment revealing must work across a fresh document without JavaScript.
-                            cdp('Emulation.setScriptExecutionDisabled', {'value': True})
-                            try:
-                                revealed = []
-                                for target in targets:
-                                    post('/url', {'url': origin + path + 'suite/'})
-                                    post('/url', {'url': origin + path + '#' + target})
-                                    root = cdp('DOM.getDocument', {'depth': 0})['root']['nodeId']
-                                    node = cdp('DOM.querySelector', {'nodeId': root, 'selector': 'details.tool-disclosure:has(#' + target + ')' })['nodeId']
-                                    if not node:
-                                        raise ValueError('missing disclosure target: ' + target)
-                                    attrs = cdp('DOM.getAttributes', {'nodeId': node})['attributes']
-                                    if 'open' not in attrs[::2]:
-                                        raise ValueError('native fragment did not reveal disclosure without JavaScript: ' + target)
-                                    revealed.append(target)
-                                row['nativeFragmentRevealWithoutJS'] = revealed
-                            finally:
-                                cdp('Emulation.setScriptExecutionDisabled', {'value': False})
+                            expected=BASE+('zh-CN/' if '/zh-CN/' in path else '')+'developers/pass/'
+                            if js('return location.pathname')!=expected:
+                                raise ValueError('developer tab keyboard navigation failed')
+                            post('/url',{'url':origin+path})
+                            row['tabsToLocale']=tab_to('.surface-links a[hreflang]')
+                            key('Enter')
+                            expected=path.replace(BASE+'zh-CN/',BASE,1) if '/zh-CN/' in path else path.replace(BASE,BASE+'zh-CN/',1)
+                            if js('return location.pathname')!=expected:
+                                raise ValueError('same-product language navigation failed')
                         if path.endswith('/try/'):
                             post('/url', {'url': origin + path + '#household-trial'})
                             if not js("return !document.getElementById('household-controls').hidden"):

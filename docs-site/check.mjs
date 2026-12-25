@@ -4,6 +4,7 @@ import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { copy, navOrder, packages, slugs } from './content.mjs';
+import { developerRoutes, developerPublicFiles } from './developer-center.mjs';
 import { householdRoute } from './household-trial.mjs';
 import { readingPilot } from './reading-pilot.mjs';
 import { checkedIvvDisclosure, ivvEvidenceId, ivvRoute } from './ivv-disclosure.mjs';
@@ -15,8 +16,8 @@ execFileSync(process.execPath, [build, '--check'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--test', ...['sync-package-versions.test.mjs', 'local-address.test.mjs', 'household-trial.test.mjs', 'analytics.test.mjs'].map(name => fileURLToPath(new URL(name, import.meta.url)))], { stdio: 'inherit' });
 const base = 'https://hpoenixf.com/fundlix/';
 const zh = 'zh-CN/';
-const files = ['developers/contracts.json', 'llms.txt', 'analytics.js', 'local-address.js', 'assets/fundlix-logo.svg', 'assets/xiaoling.png', 'docs.css', 'sitemap.xml', 'overview.txt', zh + 'overview.txt'];
-const pages = slugs.flatMap((slug) => [slug, zh + slug]);
+const files = [...developerPublicFiles.filter(path=>!path.endsWith('index.html')), 'llms.txt', 'analytics.js', 'local-address.js', 'assets/fundlix-logo.svg', 'assets/xiaoling.png', 'docs.css', 'sitemap.xml', 'overview.txt', zh + 'overview.txt'];
+const pages = [...slugs,...developerRoutes].flatMap((slug) => [slug, zh + slug]);
 const expectedFiles = [...files, ...pages.map((p) => p + 'index.html')].sort();
 function actualFiles(path = '') {
   return readdirSync(resolve(root, path), { withFileTypes: true }).flatMap((entry) => {
@@ -52,6 +53,24 @@ assert.doesNotMatch(index, /<(?:script|iframe|html)\b/i);
 const titleSet = new Set();
 const descriptionSet = new Set();
 for (const [page, html] of docs) {
+  const special=page.replace(/^zh-CN\//,'');
+  if(special.startsWith('developers/')||special==='engineering/'){
+    const chinese=page.startsWith(zh),label=base+page;
+    assert.ok(html.includes('<link rel="canonical" href="'+label+'">'),'special canonical '+page);
+    assert.ok(html.includes('hreflang="en" href="'+base+special+'"'));
+    assert.ok(html.includes('hreflang="zh-CN" href="'+base+zh+special+'"'));
+    assert.equal((html.match(/<h1>/g)??[]).length,1);
+    const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
+    for(const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)){
+      const target=new URL(match[1],label);
+      if(target.origin!==new URL(base).origin||!target.href.startsWith(base))continue;
+      const route=target.pathname.slice(new URL(base).pathname.length);
+      const file=(!route||route.endsWith('/'))?route+'index.html':route;
+      assert.ok(expectedFiles.includes(file),page+' broken local link '+match[1]);
+      if(target.hash){const hash=decodeURIComponent(target.hash.slice(1));const targetIds=route===page?ids:new Set([...(docs.get(route)??'').matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));assert.ok(targetIds.has(hash),page+' broken anchor '+match[1]);}
+    }
+    continue;
+  }
   const chinese = page.startsWith(zh);
   const route = chinese ? page.slice(zh.length) : page;
   const locale = chinese ? copy.zh.language : copy.en.language;
@@ -59,8 +78,8 @@ for (const [page, html] of docs) {
   const label = base + page;
   const headerTrial = html.match(/<header class="top">[\s\S]*?<a href="([^"]+)" class="button primary">/)?.[1];
   assert.ok(headerTrial, 'Header trial link: ' + label);
-  assert.equal(new URL(headerTrial, label).href, base + (chinese ? zh : '') + 'try/#' + householdRoute,
-    'Every header opens the localized personal calculator: ' + label);
+  assert.equal(new URL(headerTrial, label).href, base + (chinese ? zh : '') + (['data/','eval/','suite/'].includes(route)?'developers/'+route:'try/#'+householdRoute),
+    'Header opens the matching user or developer task: ' + label);
   if (route === 'product/') {
     const headings = [...html.matchAll(/<h[1-4]>([^<]+)<\/h[1-4]>/g)].map(([, value]) => value);
     const setupTitle = (chinese ? copy.zh : copy.en).optionalTitle;
@@ -147,11 +166,12 @@ for (const [page, html] of docs) {
     return destination;
   });
   const home = base + (chinese ? zh : '');
-  const expectedTabs = navOrder.flatMap(index => index === 6 ? [home + slugs[index], home + '#devops'] : [home + slugs[index]]);
-  const pass = 'https://fundlix.net/pass/' + (chinese ? '' : 'en/');
-  expectedTabs.splice(2, 0, pass);
+  const isTechnical=['data/','eval/','suite/'].includes(route);
+  const expectedTabs=isTechnical?[home+'engineering/',home+'data/',home+'eval/',home+'suite/',home+'engineering/#devops',home,home+'developers/']:[0,1,9,8,2,4,3].map(index=>home+slugs[index]);
+  if(!isTechnical)expectedTabs.splice(2,0,'https://fundlix.net/pass/'+(chinese?'':'en/'));
   assert.deepEqual(tabs, expectedTabs, label + ' product destinations and order');
   if (route === '' || route === 'product/') {
+    const pass='https://fundlix.net/pass/'+(chinese?'':'en/');
     const card = html.match(/id="product-pass">([\s\S]*?)<\/section>/)?.[1];
     assert.ok(card?.includes('href="' + pass + '"'), label + ' Pass product entry');
     assert.doesNotMatch(card, /第二个独立产品|Independent product 02|github\.com\/hpoenixf\/fundlix-pass/i);
@@ -165,33 +185,14 @@ for (const [page, html] of docs) {
   assert.ok(html.includes('property="og:image" content="' + base + 'assets/xiaoling.png"'), label);
   assert.ok(!html.includes('noindex'), label);
   if (route === '') {
-    const devops = html.match(/<section class="section" id="devops">([\s\S]*?)<\/section>/)?.[1];
-    assert.ok(devops?.includes('<h2>Fundlix DevOps</h2>'), label + ' DevOps section');
-    for (const anchor of ['optional-try-the-local-example', 'connect-an-authorized-host'])
-      assert.ok(devops.includes('href="https://github.com/hpoenixf/fundlix-devops#' + anchor + '"'), label + ' DevOps guide: ' + anchor);
-    assert.ok(devops.includes(chinese ? '不会部署到真实服务器' : 'does not deploy to a live server'), label + ' distinguishes the local demo');
-    const picker = html.split('<section class="open-tools" id="ecosystem">')[1]?.split('</section>')[0] ?? '';
-    for (const pkg of ['cli', 'data', 'eval'])
-      assert.equal(picker.split('<code>@fundlix/' + pkg + '</code>').length - 1, 1, label + ' package picker: ' + pkg);
-    // The fragment targets must be *inside* native default-closed details, not on the details element itself.
-    const folds = [...html.matchAll(/<details class="tool-disclosure"><summary>([^<]+)<\/summary>([\s\S]*?)<\/details>/g)];
-    assert.equal(folds.length, 4, label + ' four optional disclosures');
-    for (const id of ['suite', 'devops', 'builder-path', 'eval-details']) {
-      const own = folds.filter(([, , body]) => body.includes('id="' + id + '"'));
-      assert.equal(own.length, 1, label + ' native fragment reveal: ' + id);
-    }
-    assert.ok(!picker.includes('@fundlix/suite') && !picker.includes('sample-suite'), label + ' research-first picker');
-    assert.equal(html.split('<code>@fundlix/suite</code>').length - 1, 1, label + ' Suite available on demand');
-    const suite = folds.find(([, , body]) => body.includes('id="suite"'))[2];
-    assert.ok(suite.includes('sample-suite'), label + ' Suite preview retained');
-    const evalDetail = folds.find(([, , body]) => body.includes('id="eval-details"'))[2];
-    assert.ok(evalDetail.includes('sample-eval') && evalDetail.includes('8/30') && evalDetail.includes('10/30'), label + ' original evaluation comparison retained');
-    assert.ok(html.indexOf('id="investing-questions"') < html.indexOf('id="developer-tools"'), label + ' prioritize consumer tasks');
-    const overview = readFileSync(resolve(root, page, 'overview.txt'), 'utf8');
-    for (const [name, version] of Object.entries(packages)) {
-      const command = name === 'suite' ? 'npx @fundlix/suite@' + version + ' demo' : 'npm install --save-exact @fundlix/' + name + '@' + version;
-      assert.ok(overview.split('\n').includes(command), label + ' overview install: ' + name);
-    }
+    const brief = html.match(/<section class="section" id="developer-tools">([\s\S]*?)<\/section>/)?.[1];
+    assert.ok(brief, label+' concise engineering entry');
+    assert.ok(brief.includes('engineering/')&&brief.includes('developers/'));
+    for(const id of ['ecosystem','eval-details','suite','devops','builder-path'])assert.ok(brief.includes('id="'+id+'"'),label+' legacy home anchor');
+    assert.doesNotMatch(brief, /<pre>|<details|@fundlix\/suite|sample-suite/);
+    assert.ok(html.indexOf('id="investing-questions"') < html.indexOf('id="developer-tools"'), label+' prioritize consumer tasks');
+    const overview=readFileSync(resolve(root,page,'overview.txt'),'utf8');
+    assert.ok(overview.includes(label+'engineering/')&&overview.includes(label+'developers/'));
     const localized = chinese ? copy.zh : copy.en;
     assert.ok(html.includes('<a href="overview.txt">'), label + ' directs readers to plain text');
     assert.ok(html.includes('<link rel="alternate" type="text/plain" href="' + label + 'overview.txt">'), label);
@@ -245,36 +246,11 @@ for (const prefix of ['', zh]) {
   for (const fragment of ['npm install --save-exact @fundlix/data@' + packages.data, 'https://www.npmjs.com/package/@fundlix/data', 'https://github.com/hpoenixf/fundlix-data', 'npx fundlix-data --example', '--source rows.json --from', 'boc-usd-cad --on', 'check-eur-usd --on', 'id="custom-source"'])
     assert.ok(data.includes(fragment), prefix + ' data page: ' + fragment);
   assert.doesNotMatch(data, /尚未发布到 npm|public release pending|fundlix-data-0\.1\.0\.tgz/);
-  for (const route of ['', 'product/']) {
-    const block = docs.get(prefix + route).match(/id="ecosystem">([\s\S]*?)<\/section>/)?.[1];
-    assert.ok(block);
-    // A user's task must lead to the matching guide in the same language.
-    const projectLinks = [...block.matchAll(/<a class="project" href="([^"]+)">([\s\S]*?)<\/a>/g)];
-    const homeTools = [
-      ['Fundlix Data', 'data/'],
-      ['Fundlix Eval', 'eval/']
-    ];
-    assert.equal(projectLinks.length, route ? 4 : 2);
-    for (const [packageName, guide] of route ? [
-      ['@fundlix/cli', 'product/#capabilities'],
-      ['@fundlix/data', 'data/'],
-      ['@fundlix/eval', 'eval/'],
-      ['@fundlix/suite', 'suite/']
-    ] : homeTools) {
-      const cards = projectLinks.filter(([, , label]) => label.includes(packageName));
-      assert.equal(cards.length, 1, prefix + route + ' task card for ' + packageName);
-      assert.equal(new URL(cards[0][1], base + prefix + route).href, base + prefix + guide);
-    }
-    for (const slug of route ? ['data/', 'product/', 'eval/', 'suite/'] : ['data/', 'product/', 'eval/'])
-      assert.ok(hasLink(block, prefix + route, base + prefix + slug + (slug === 'product/' ? '#capabilities' : '')), prefix + route + ' project link ' + slug);
-    if (!route) {
-      const suitePanel = docs.get(prefix).match(/<div id="suite">([\s\S]*?)<\/details>/)?.[1];
-      assert.ok(suitePanel && hasLink(suitePanel, prefix, base + prefix + 'suite/'), prefix + ' collapsed Suite card retains matching language guide');
-    } else {
-      const folds = [...docs.get(prefix + route).matchAll(/<details class="tool-disclosure"><summary>[^<]+<\/summary>([\s\S]*?)<\/details>/g)];
-      assert.equal(folds.filter(([, body]) => body.includes('id="developer-suite"')).length, 1, prefix + ' product Suite section is optional');
-      assert.equal(folds.filter(([, body]) => body.includes('@fundlix/suite')).length, 1, prefix + ' product Suite matrix card is optional');
-    }
+  for(const route of ['', 'product/']){
+    const html=docs.get(prefix+route);
+    assert.ok(hasLink(html,prefix+route,base+prefix+'engineering/'),prefix+route+' technical product entrance');
+    assert.ok(hasLink(html,prefix+route,base+prefix+'developers/'),prefix+route+' independent developer docs entrance');
+    assert.ok(html.includes('id="ecosystem"'),prefix+route+' legacy ecosystem anchor');
   }
   assert.ok(data.indexOf('id="coverage"') < data.indexOf('id="install"'));
   assert.match(data, /id="coverage"[\s\S]+HiThink|id="coverage"[\s\S]+同花顺/);
@@ -336,7 +312,7 @@ for (const prefix of ['', zh]) {
   for (const name of ['architecture', 'grilling', 'spec-flow', 'history', 'code-review', 'roadmap', 'maturity', 'workflow', 'docs-maintenance'])
     assert.ok(hasLink(suiteHtml, suitePage, suiteRoot + '/blob/main/skills/aes-' + name + '/SKILL.md'), name);
   assert.ok(hasLink(suiteHtml, suitePage, suiteRoot + '/issues/3'));
-  assert.ok(hasLink(productHtml, productPage, base + suitePage + '#suite-commands'));
+  assert.ok(hasLink(docs.get(prefix+'engineering/'),prefix+'engineering/',base+prefix+'developers/suite/'));
   assert.ok(hasLink(docs.get(prefix + 'roadmap/'), prefix + 'roadmap/', base + suitePage + '#suite-roadmap'));
   for (const command of ['work', 'release', 'incident', 'recovery'])
     assert.ok(suiteHtml.includes('>' + command + '</span>'), suitePage + ' ' + command);
@@ -357,17 +333,9 @@ for (const prefix of ['', zh]) {
     hasLink(evalHtml, evalPage, base + suitePage),
     evalPage + ' links to the Suite example in its own language'
   );
-  assert.ok(
-    hasLink(productHtml, productPage, base + evalPage),
-    productPage + ' links back to the matching Eval'
-  );
+  assert.ok(hasLink(docs.get(prefix+'engineering/'),prefix+'engineering/',base+evalPage));
   assert.ok(productHtml.includes('id="developer-suite"'), productPage + ' Suite entry');
-  assert.ok(
-    hasLink(productHtml, productPage, base + suitePage) &&
-      hasLink(docs.get(prefix), prefix, base + suitePage) &&
-      hasLink(suiteHtml, suitePage, base + evalPage),
-    suitePage + ' discoverable from home and product; links to Eval in its own language'
-  );
+  assert.ok(hasLink(docs.get(prefix+'engineering/'),prefix+'engineering/',base+suitePage)&&hasLink(suiteHtml,suitePage,base+evalPage));
   assert.ok(
     suiteHtml.includes('git clone https://github.com/hpoenixf/fundlix-suite.git fundlix-suite\ncd fundlix-suite\nnode bin/agent-engineering-suite.mjs demo') &&
       suiteHtml.includes('href="https://github.com/hpoenixf/fundlix-suite"') &&
