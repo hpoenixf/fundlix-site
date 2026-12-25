@@ -14,6 +14,7 @@ const oldProduct='https://hpoenixf.com/fundlix/'
 const oldArticle='https://hpoenixf.com/fundlix-article/'
 const newProduct='https://fundlix.net/'
 const newArticle=newProduct+'article/'
+const passPaths=['assets/architecture-en.svg','assets/architecture-zh.svg','assets/icons.svg','assets/pass-mark.svg','assets/pass.css','en/index.html','index.html','sitemap.xml'].sort()
 function git(root,...args){return execFileSync('git',['-C',root,...args])}
 function assertSource(root,expected){
  assert.match(expected.commit,pin)
@@ -64,7 +65,12 @@ export function validateLock(lock){
  for(const source of [lock.agentEvidence,lock.article]){
    assert.match(source.commit,pin);assert.match(source.tree,pin)
  }
- assert.equal(lock.passPreview,'disabled','Pass is not a source of this publication')
+ assert.ok(['disabled','synthetic-public'].includes(lock.passPreview),'Unknown Pass publication mode')
+ if(lock.passPreview==='synthetic-public'){
+   assert.equal(lock.pass?.repository,'hpoenixf/fundlix-pass')
+   assert.deepEqual(Object.keys(lock.pass.files).sort(),passPaths,'Unexpected Pass public files')
+   for(const digest of Object.values(lock.pass.files))assert.match(digest,hex)
+ }else assert.equal(lock.pass,undefined,'Disabled Pass cannot include public files')
  assert.ok(Object.keys(lock.product.files).length>0,'Empty product allowlist')
  for(const [path,digest] of Object.entries(lock.product.files)){
    safePath(path);assert.match(digest,hex)
@@ -76,8 +82,21 @@ function rootEntries(lock){
  return [
   ['home/index.html',redirectHome()],
   ['robots.txt','User-agent: *\nAllow: /\nSitemap: https://fundlix.net/sitemap.xml\n'],
-  ['sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>https://fundlix.net/product-sitemap.xml</loc></sitemap><sitemap><loc>https://fundlix.net/article/sitemap.xml</loc></sitemap></sitemapindex>\n']
+  ['sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>https://fundlix.net/product-sitemap.xml</loc></sitemap><sitemap><loc>https://fundlix.net/article/sitemap.xml</loc></sitemap>'+(lock.passPreview==='synthetic-public'?'<sitemap><loc>https://fundlix.net/pass/sitemap.xml</loc></sitemap>':'')+'</sitemapindex>\n']
  ]
+}
+async function passSource(lock,root,commit){
+ if(lock.passPreview==='disabled')return []
+ const dir=resolve(root,'pass-site/public')
+ assert.deepEqual((await list(dir)).sort(),passPaths,'Pass public allowlist drift')
+ const entries=[]
+ for(const [path,expected] of Object.entries(lock.pass.files)){
+   const bytes=await readFile(resolve(dir,safePath(path)))
+   assert.equal(sha(bytes),expected,'Pass source hash mismatch: '+path)
+   assert.ok(bytes.equals(git(root,'show',commit+':pass-site/public/'+path)),'Uncommitted Pass source')
+   entries.push({path:'pass/'+path,sourcePath:path,sourceSha256:expected,sha256:expected,bytes})
+ }
+ return entries
 }
 const publicPath=path=>path.endsWith('/index.html')?path.slice(0,-'index.html'.length):path==='index.html'?'':path
 export async function mount({lock,productRoot,articleRoot,articleOutput,output,publisherCommit}){
@@ -110,6 +129,8 @@ export async function mount({lock,productRoot,articleRoot,articleOutput,output,p
   await put(output,target,projected)
   productFiles.push({path:target,sourcePath:path,sourceSha256:expected,sha256:sha(projected)})
  }
+ const passFiles=await passSource(lock,productRoot,product.commit)
+ for(const file of passFiles)await put(output,file.path,file.bytes)
  const builtArticle=resolve(output,'article')
  await list(articleOutput) // reject symlinks/devices before mounting generated output
  await cp(articleOutput,builtArticle,{recursive:true,errorOnExist:true,force:false})
@@ -121,7 +142,7 @@ export async function mount({lock,productRoot,articleRoot,articleOutput,output,p
  const rootFiles=[]
  for(const [path,body] of roots){await put(output,path,body);rootFiles.push({path,sha256:sha(Buffer.from(body))})}
  await writeFile(resolve(output,'.nojekyll'),'',{flag:'wx'})
- const receipt={schemaVersion:1,profile:'brand',publisherCommit,product:{...product,files:productFiles},agentEvidence:lock.agentEvidence,article:{sourceCommit:articleReceipt.sourceCommit,sourceTree:articleReceipt.sourceTree,receiptSha256:sha(await readFile(resolve(builtArticle,'reader-release.json'))),editions:articleReceipt.files.length},aliases,rootFiles,passPreview:lock.passPreview??'disabled'}
+ const receipt={schemaVersion:1,profile:'brand',publisherCommit,product:{...product,files:productFiles},agentEvidence:lock.agentEvidence,article:{sourceCommit:articleReceipt.sourceCommit,sourceTree:articleReceipt.sourceTree,receiptSha256:sha(await readFile(resolve(builtArticle,'reader-release.json'))),editions:articleReceipt.files.length},aliases,rootFiles,passPreview:lock.passPreview,...(passFiles.length?{pass:{repository:lock.pass.repository,files:passFiles.map(({bytes,...file})=>file)}}:{})}
  await put(output,'publication-receipt.json',JSON.stringify(receipt,null,2)+'\n')
  return receipt
 }
@@ -162,6 +183,11 @@ export async function verifySite({lock,productRoot,articleRoot,publisherCommit,f
    assert.equal(entry?.sha256,sha(projected))
    assert.equal(sha(await get(newProduct+publicPath(target))),entry.sha256,'Stale product body: '+target)
  }
+ const passFiles=await passSource(lock,productRoot,product.commit)
+ if(passFiles.length){
+   assert.deepEqual(receipt.pass,{repository:lock.pass.repository,files:passFiles.map(({bytes,...file})=>file)})
+   for(const file of passFiles)assert.equal(sha(await get(newProduct+publicPath(file.path))),file.sha256,'Stale Pass body: '+file.path)
+ }else assert.equal(receipt.pass,undefined)
  const roots=rootEntries(lock);assert.equal(receipt.rootFiles.length,roots.length)
  for(const [path,body] of roots){
    const entry=receipt.rootFiles.find(x=>x.path===path)
@@ -193,6 +219,6 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  }
  const lock=JSON.parse(await readFile(lockPath,'utf8'))
  assert.deepEqual(await verifySite({lock,productRoot:resolve(productRoot),articleRoot:resolve(articleRoot),publisherCommit,fetcher:localFetch}),receipt)
- console.log('Verified combined static candidate, no deploy: '+receipt.product.files.length+' product files; '+receipt.article.editions+' article editions; '+receipt.aliases+' HTML aliases.')
+ console.log('Verified combined static candidate, no deploy: '+receipt.product.files.length+' product files; '+receipt.article.editions+' article editions; '+receipt.aliases+' HTML aliases; '+(receipt.pass?.files.length??0)+' Pass public files.')
 
 }

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 570" role="img" aria-labelledby="archtitle archdesc">
+<title id="archtitle">Four-layer Fundlix Pass design</title><desc id="archdesc">Synthetic ordinary records use a shared service; privileged credentials are a separate, unimplemented security milestone.</desc>
+<defs><linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#174747"/><stop offset="1" stop-color="#126857"/></linearGradient><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#557c70"/></marker><pattern id="dot" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r="1.2" fill="#dfece4"/></pattern></defs>
+<rect width="610" height="570" rx="20" fill="#fff"/><rect x="9" y="9" width="592" height="552" rx="16" fill="url(#dot)"/>
+<g font-family="Arial,Noto Sans CJK SC,Microsoft YaHei,sans-serif">
+<rect x="28" y="22" width="554" height="106" rx="16" fill="url(#top)"/>
+<text x="49" y="55" font-size="26" font-weight="700" fill="#fff" text-anchor="start">L4  Interface layer</text><text x="49" y="87" font-size="20" font-weight="500" fill="#ddf3eb" text-anchor="start">SDK · CLI · read-only stdio MCP</text><text x="49" y="111" font-size="18" font-weight="500" fill="#b2ead5" text-anchor="start">Future GUI / OCR</text>
+<path d="M305 130v22" stroke="#557c70" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="28" y="158" width="554" height="102" rx="16" fill="#e3f3e9" stroke="#b7d6c7"/>
+<text x="49" y="190" font-size="26" font-weight="700" fill="#123a38" text-anchor="start">L3  Data services</text><text x="49" y="221" font-size="20" font-weight="500" fill="#345c53" text-anchor="start">Validate · Retrieve · Sync · Version</text><text x="49" y="244" font-size="19" font-weight="500" fill="#345c53" text-anchor="start">Conflicts · Receipts</text>
+<path d="M305 262v22" stroke="#557c70" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="28" y="290" width="554" height="139" rx="16" fill="#fff" stroke="#b6cdc5"/>
+<text x="49" y="322" font-size="26" font-weight="700" fill="#123a38" text-anchor="start">L2  Domain data</text>
+<rect x="44" y="337" width="259" height="77" rx="12" fill="#e7f5ec" stroke="#b7dac8"/>
+<rect x="318" y="337" width="248" height="77" rx="12" fill="#fff3e1" stroke="#dfc7a1"/>
+<path d="M310 340v70" stroke="#c79054" stroke-width="2" stroke-dasharray="4 5"/>
+<text x="58" y="363" font-size="23" font-weight="700" fill="#123a38" text-anchor="start">Ordinary data</text><text x="58" y="385" font-size="15" font-weight="500" fill="#396451" text-anchor="start">Synthetic memory</text><text x="58" y="404" font-size="15" font-weight="500" fill="#396451" text-anchor="start">Ledger · Policies</text><text x="331" y="363" font-size="22" font-weight="700" fill="#74491e" text-anchor="start">Credentials (future)</text><text x="331" y="385" font-size="15" font-weight="500" fill="#805629" text-anchor="start">Not implemented</text><text x="331" y="404" font-size="15" font-weight="500" fill="#805629" text-anchor="start">Security review pending</text>
+<path d="M305 431v22" stroke="#557c70" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="28" y="459" width="554" height="80" rx="16" fill="#183c3f"/>
+<text x="49" y="489" font-size="25" font-weight="700" fill="#fff" text-anchor="start">L1  Storage &amp; security</text><text x="49" y="517" font-size="18" font-weight="500" fill="#cfede2" text-anchor="start">Local generations · Receipts · Key interface</text>
+<text x="305" y="559" font-size="17" font-weight="700" fill="#42675a" text-anchor="middle">Synthetic-only · Not qualified for real data</text>
+</g></svg>

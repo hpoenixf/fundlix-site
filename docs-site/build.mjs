@@ -87,6 +87,14 @@ const tech = (lang, slug) =>
   articleSite + (lang === 'en' ? 'en/' : '') + (slug ? 'articles/' + slug : 'open-etf-agent');
 const localeCode = (lang) => copy[lang].language;
 const overviewName = 'overview.txt';
+const passRepository = 'https://github.com/hpoenixf/fundlix-pass';
+const passUrl = lang => 'https://fundlix.net/pass/' + (lang === 'zh' ? '' : 'en/');
+const passSummary = lang => lang === 'zh'
+  ? '独立的个人资料护照；MIT 公开源码，仅合成数据实验，未发布 npm，也未完成真实个人数据安全资格。'
+  : 'Independent personal data passport; MIT public source, synthetic-only experiment, no npm release or real personal-data security qualification.';
+const passCard = lang => section('Fundlix Pass · ' + (lang === 'zh' ? '第二个独立产品' : 'Independent product 02'),
+  para(passSummary(lang)) + '<p class="actions">' + link(passUrl(lang), lang === 'zh' ? '查看 Pass 官网 →' : 'Explore the Pass website →', 'button') +
+  link(passRepository, 'GitHub ↗') + '</p>', 'product-pass');
 const indexName = 'llms.txt';
 const overviewLabel = (lang) => (lang === 'zh' ? '阅读纯文本产品说明' : 'Read the plain-text product overview');
 
@@ -108,6 +116,7 @@ function overview(lang) {
     '',
     matrix[lang].title,
     matrix[lang].relation,
+    'Fundlix Pass · ' + passSummary(lang) + ' ' + passUrl(lang),
     ...projects.map(([, name], j) => name + ' · ' + matrix[lang].roles[j][1]),
     '@fundlix/data · ' + matrix[lang].package,
     installPackage('data'),
@@ -372,7 +381,7 @@ function productMatrix(lang, i) {
       '</span><span class="go">' + text(action) + ' <span aria-hidden="true">→</span></span></a>';
   });
   return section(m.title, para(m.relation) + '<div class="projects">' + cells.slice(0, 3).join('') + '</div>' +
-    disclosure(lang === 'zh' ? '研发套件 · Fundlix Suite' : 'Engineering tools · Fundlix Suite', cells[3]), 'ecosystem');
+    disclosure(lang === 'zh' ? '研发套件 · Fundlix Suite' : 'Engineering tools · Fundlix Suite', cells[3]), 'ecosystem') + passCard(lang);
 }
 
 function dataPage(lang, inner) {
@@ -589,7 +598,7 @@ function pageContent(lang, i) {
           card(isZh ? '现在就能用' : 'Available now', isZh ? '在浏览器试算现金、核对基金与养老样例。无需安装、账号或模型 Key。' : 'Calculate your cash buffer and inspect fund and retirement examples. No install, account or model key.', link(inner(2) + '#' + householdRoute, isZh ? '试算自己的数字 →' : 'Calculate your own numbers →')),
           card(isZh ? '自行部署后使用' : 'Available with local setup', isZh ? '离线 CLI 可直接跑示例；Docker 工作台需启动本机服务；真实研究需有权使用的数据、模型和配置。提醒或邮件需实际配置，不默认保证持续服务。' : 'Run an offline CLI example, or start the Docker workspace locally. Live research needs authorized data and model settings. Reminders and mail need setup; continuous service is not automatic.', link(inner(2) + '#try', isZh ? '查看本机运行方式 →' : 'See local setup →')),
           card(isZh ? '后续规划' : 'Roadmap · not yet delivered', isZh ? '愿景是 24 小时 AI 私人家办。自动联动家庭目标、核对变动原因、下次回看同一份计划的完整闭环，仍属规划。' : 'Our vision is a 24/7 AI family office. A complete workflow that links household goals, explains changes and revisits the same plan next time is still on the roadmap.', link(inner(3), isZh ? '查看路线图 →' : 'See the roadmap →'))
-        ], true) + '</section>' + ecosystem(lang, inner, link) + developers(lang, inner, link, devops) + community +
+        ], true) + '</section>' + ecosystem(lang, inner, link) + passCard(lang) + developers(lang, inner, link, devops) + community +
         '<div class="fine" id="limits">' + text(c.limits) + ' ' + link(overviewName, overviewLabel(lang)) +
         ' · ' + link(parentPrefix(lang, 0) + indexName, isZh ? '双语试用与文档索引' : 'Bilingual guide to examples and docs') + '</div>'
     ];
@@ -981,7 +990,7 @@ function render(lang, i) {
     '<button type="button" popovertarget="' + id + '"' +
     (tabs.includes(i) ? ' class="active"' : '') + '>' + label + '</button>' +
     '<div popover id="' + id + '">' + tabs.map(tab).join('') + extra + '</div>';
-  const menu = group('products', zh ? '产品' : 'Product', [0, 1]) +
+  const menu = group('products', zh ? '产品' : 'Product', [0, 1], link(passUrl(lang), 'Fundlix Pass')) +
     group('developers', zh ? '开发者' : 'Developers', [7, 5, 6], link(local(lang, i, lang, 0) + '#devops', 'Fundlix DevOps')) +
     [2, 4, 3].map(tab).join('');
   const [hero, main] = pageContent(lang, i);
@@ -1051,11 +1060,13 @@ function productIndex() {
         : (zh ? '免安装、免 Key 的模拟试算。' : 'Synthetic browser exercise; no installation or key.'))),
       '', zh ? '## 简体中文：产品与精选文章' : '## English: product pages and selected reading', '',
       ...navOrder.map(i => item(c.labels[i], url(lang, i), c.headings[i][1])),
+      item('Fundlix Pass', passUrl(lang), passSummary(lang)),
       item(zh ? '纯文本概览' : 'Plain-text overview', url(lang, 0) + overviewName),
       ...c.read.map(([title], i) => item(title, tech(lang, chapters[i]))));
   }
   lines.push('', '## Source and license / 源码与许可', '',
     item('Fundlix Agent', repository),
+    item('Fundlix Pass', passRepository, 'MIT, synthetic-only; not published to npm.'),
     item('Fundlix Data', dataRepository),
     item('Fundlix Eval', evalRepository),
     item('Fundlix Suite', suiteRepository),

@@ -23,8 +23,10 @@ application, financial algorithms, fixtures, account and runtime remain in
   `/home/` redirects to it, technical library at `/article/`, HTML-only
   aliases at `/fundlix-article/` for historical relative portable links.
   App origins and the existing personal blog remain independent.
-- Pass is explicitly disabled in this release lock. No private repository,
-  account, credentials or data are included.
+- Pass is published as a separate bilingual product presentation at `/pass/` and `/pass/en/`.
+  Only the eight exact public presentation files are included. Public MIT source,
+  synthetic-only experimental scope; no npm release or production data qualification.
+  No Pass runtime, private repository, account, credentials or data are included.
 
 The initial product source migration comes from Agent
 [`4ba62d904a61144b6b5ce0dab622a14cf06c5a3d`](https://github.com/hpoenixf/fundlix/tree/4ba62d904a61144b6b5ce0dab622a14cf06c5a3d/docs-site);
@@ -68,6 +70,7 @@ as shown in the workflow, run:
 npm ci --ignore-scripts --no-audit --no-fund
 node docs-site/build.mjs
 node docs-site/check.mjs
+python3 pass-site/check.py
 node --test docs-site/ivv-disclosure.test.mjs docs-site/report-example.test.mjs docs-site/check-published-index.test.mjs test/*.test.mjs
 ```
 

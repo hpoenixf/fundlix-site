@@ -40,10 +40,11 @@ for (const [lang, prefix] of [['en', ''], ['zh', zh]]) {
     assert.ok(docs.get(prefix + 'try/').includes('id="' + id + '"'));
   }
   assert.ok(indexTargets.includes(base + prefix + 'overview.txt'));
+  assert.ok(indexTargets.includes('https://fundlix.net/pass/' + (lang === 'en' ? 'en/' : '')));
   assert.ok(indexTargets.includes(base + prefix + 'try/#' + householdRoute));
   assert.match(docs.get(prefix), /href="(?:\.\.\/)?llms\.txt"/, 'homepage links to index');
 }
-for (const target of ['fundlix', 'fundlix-data', 'fundlix-eval', 'fundlix-suite', 'fundlix-devops', 'fundlix/blob/main/LICENSE'])
+for (const target of ['fundlix', 'fundlix-data', 'fundlix-eval', 'fundlix-suite', 'fundlix-devops', 'fundlix-pass', 'fundlix/blob/main/LICENSE'])
   assert.ok(indexTargets.includes('https://github.com/hpoenixf/' + target), 'index source: ' + target);
 assert.ok(indexTargets.some(u => u.startsWith('https://hpoenixf.com/fundlix-article/en/articles/')));
 assert.ok(indexTargets.some(u => u.startsWith('https://hpoenixf.com/fundlix-article/articles/')));
@@ -147,7 +148,14 @@ for (const [page, html] of docs) {
   });
   const home = base + (chinese ? zh : '');
   const expectedTabs = navOrder.flatMap(index => index === 6 ? [home + slugs[index], home + '#devops'] : [home + slugs[index]]);
+  const pass = 'https://fundlix.net/pass/' + (chinese ? '' : 'en/');
+  expectedTabs.splice(2, 0, pass);
   assert.deepEqual(tabs, expectedTabs, label + ' product destinations and order');
+  if (route === '' || route === 'product/') {
+    const card = html.match(/id="product-pass">([\s\S]*?)<\/section>/)?.[1];
+    assert.ok(card?.includes('href="' + pass + '"') && card.includes('https://github.com/hpoenixf/fundlix-pass'), label + ' Pass product entry');
+    assert.match(card, chinese ? /仅合成数据实验.*未发布 npm/ : /synthetic-only experiment.*no npm release/);
+  }
   assert.ok(html.includes('<link rel="canonical" href="' + label + '">'), label);
   assert.ok(html.includes('hreflang="en" href="' + base + route + '"'), label);
   assert.ok(html.includes('hreflang="zh-CN" href="' + base + zh + route + '"'), label);
