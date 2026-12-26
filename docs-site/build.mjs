@@ -840,7 +840,7 @@ function pageContent(lang, i) {
         section(
           isZh ? '想试本地安装？' : 'Prefer a local install?',
           para(s.distribution) +
-            '<p class="actions">' + link(suiteRepository + '/blob/main/docs/installation.md', s.install) +
+            '<p class="actions">' + link(parentPrefix(lang, 6) + developerPath(lang, 'suite') + '#developer-suite-start', s.install) +
             link(suiteRepository + '/blob/main/docs/npm-preview.md', s.preview) + '</p>',
           'local-package'
         ) +

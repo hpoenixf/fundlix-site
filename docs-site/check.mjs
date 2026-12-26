@@ -422,6 +422,14 @@ for (const prefix of ['', zh]) {
       suiteHtml.includes('href="https://github.com/hpoenixf/fundlix-suite/blob/main/docs/npm-preview.md"'),
     suitePage + ' runnable source demo, public repo and local package preview guide'
   );
+  const suiteInstall = suiteHtml.match(/id="local-package">([\s\S]*?)<\/section>/)?.[1];
+  const suiteSetupTarget = base + prefix + 'developers/suite/#developer-suite-start';
+  assert.ok(suiteInstall && hasLink(suiteInstall, suitePage, suiteSetupTarget), suitePage + ' normal installation reaches its same-locale pinned developer guide');
+  const suiteInstallLinks = [...suiteInstall.matchAll(/href="([^"]+)"/g)].map(([,href])=>new URL(href,base+suitePage).href);
+  assert.deepEqual(suiteInstallLinks,[suiteSetupTarget,'https://github.com/hpoenixf/fundlix-suite/blob/main/docs/npm-preview.md'],suitePage + ' normal versioned onboarding before the advanced offline source package');
+  const suiteGuide=docs.get(prefix+'developers/suite/');
+  assert.ok(suiteGuide?.includes('npx @fundlix/suite@'+packages.suite+' init'));
+  assert.ok(suiteGuide?.includes('npm install -D --save-exact @fundlix/suite@'+packages.suite));
   assert.match(suiteHtml, /npx @fundlix\/suite@\d+\.\d+\.\d+ demo/, suitePage + ' pinned public npm demo');
   assert.ok(!/\bnpx\s+(?:-y\s+)?agent-engineering-suite\b/.test(suiteHtml), suitePage);
 }

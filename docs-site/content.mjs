@@ -147,7 +147,7 @@ export const copy = {
       input: 'View the example files',
       claims: 'Check contribution claims',
       wait: 'Measure review wait time',
-      install: 'Install a Skill or plugin',
+      install: 'Install and initialize the pinned release',
       scores: 'Two Stage runs both scored 9/10. They used different commits. The release example separates them and shows where the artifact digest and production receipts are missing.',
       caseLink: 'Inspect both runs',
       detail:
@@ -155,7 +155,7 @@ export const copy = {
       requirements:
         'Run from the Suite source checkout with Node.js 26 (26.11.1 or newer). The example needs no keys or npm install. It checks evidence structure; it does not judge the quality of the change.',
       distribution:
-        'For a read-only example of an engineering check, run npx @fundlix/suite@' + packages.suite + ' demo. The first run downloads the public npm package; it needs no model key or Fundlix installation. To work offline, follow the local package guide.',
+        'Install the pinned CLI and choose the Skills your project needs. Review the plan before writing any files. No model key or Fundlix installation is needed. Building an offline source package is a separate, advanced path.',
       pass: 'An empty issues list means task 1.1 has a matching observation and local file. The flag structuralOnly is true. The content still needs a reviewer.',
       missing: 'What if the evidence disappears?',
       scratch: 'In a POSIX shell, copy only the change records into a fresh temporary directory. Leave check.txt in the original checkout.',
@@ -174,7 +174,7 @@ export const copy = {
       board: 'View the roadmap and tasks',
       starter: 'Find a first issue',
       github: 'Open Fundlix Suite on GitHub',
-      preview: 'Try the local package in an empty directory',
+      preview: 'Advanced: build an offline source package',
       explain: 'Read the engineering introduction',
       eval: 'Looking to score Agent answers? Go to Eval'
     },
@@ -398,7 +398,7 @@ export const copy = {
       input: '查看样例文件',
       claims: '核对开源任务认领',
       wait: '计算首次人工评审等待时间',
-      install: '安装独立 Skill 或插件',
+      install: '按固定发行版本安装与初始化',
       scores: '这个版本的两次预发评测都是 9/10，对应的却是两次不同的提交。Suite 能区分两份记录，并指出公开材料中缺少的制品摘要和生产运行记录。',
       caseLink: '对照两次预发记录',
       detail:
@@ -406,7 +406,7 @@ export const copy = {
       requirements:
         '在 Suite 源码目录用 Node.js 26（至少 26.11.1）直接跑。不用密钥，不用 npm install。它检查证据结构是否齐全，不替评审人判断改动质量。',
       distribution:
-        '只想看一次检查结果，可在终端运行 npx @fundlix/suite@' + packages.suite + ' demo。首次运行会从 npm 下载公开包，不需要模型 Key，也不必安装 Fundlix。需要离线安装时，再看本地包说明。',
+        '安装固定版本的 CLI，选择项目需要的 Skill，确认方案后再写入文件。无需模型 Key 或安装 Fundlix。离线源码包另有进阶说明。',
       pass: 'issues 为空，说明任务 1.1 能对应到观察记录和本地文件。structuralOnly 为 true，证据的内容仍需人来判断。',
       missing: '如果证据文件缺失，会发生什么？',
       scratch: '在 POSIX 终端中，只复制变更记录到新的临时目录。原仓库里的 check.txt 保持原样。',
@@ -425,7 +425,7 @@ export const copy = {
       board: '查看路线图与任务',
       starter: '找一项新人任务',
       github: '在 GitHub 查看 Fundlix Suite',
-      preview: '按说明在空目录试装本地包',
+      preview: '进阶：打包离线源码包',
       explain: '去技术站看完整介绍',
       eval: '想给 Agent 答案评分？去评测页'
     },
