@@ -293,9 +293,18 @@ for (const prefix of ['', zh]) {
   const hasLink = (html, page, exact) =>
     [...html.matchAll(/\bhref="([^"]+)"/g)].some(([, href]) => new URL(href, base + page).href === exact);
   const data = docs.get(prefix + 'data/');
-  for (const fragment of ['npm install --save-exact @fundlix/data@' + packages.data, 'https://www.npmjs.com/package/@fundlix/data', 'https://github.com/hpoenixf/fundlix-data', 'npx fundlix-data --example', '--source rows.json --from', 'boc-usd-cad --on', 'check-eur-usd --on', 'id="custom-source"'])
+  for (const fragment of ['id="install"', 'https://www.npmjs.com/package/@fundlix/data', 'https://github.com/hpoenixf/fundlix-data', 'npx fundlix-data --example', '--source rows.json --from', 'boc-usd-cad --on', 'check-eur-usd --on', 'id="custom-source"'])
     assert.ok(data.includes(fragment), prefix + ' data page: ' + fragment);
   assert.doesNotMatch(data, /尚未发布到 npm|public release pending|fundlix-data-0\.1\.0\.tgz/);
+  const setupTarget=base+prefix+'developers/data/#developer-data-start';
+  const dataIntro=data.match(/<main[^>]*>([\s\S]*?)<section/)?.[1];
+  const legacyInstall=data.match(/id="install">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(dataIntro && hasLink(dataIntro,prefix+'data/',setupTarget),prefix+' Data quickstart points to exact-locale docs');
+  assert.ok(legacyInstall && hasLink(legacyInstall,prefix+'data/',setupTarget),prefix+' old install anchor retains the versioned guide');
+  assert.doesNotMatch(data,/npm install --save-exact @fundlix\/data|npm init -y/);
+  const dataGuide=docs.get(prefix+'developers/data/');
+  assert.ok(dataGuide?.includes('npm install --save-exact --ignore-scripts @fundlix/data@'+packages.data));
+  assert.ok(dataGuide?.includes('./node_modules/.bin/fundlix-data'));
   for(const route of ['', 'product/']){
     const html=docs.get(prefix+route);
     assert.ok(hasLink(html,prefix+route,base+prefix+'engineering/'),prefix+route+' technical product entrance');
