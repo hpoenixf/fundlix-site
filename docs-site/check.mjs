@@ -319,6 +319,14 @@ for (const prefix of ['', zh]) {
   const productHtml = docs.get(productPage);
   const firstProductAction = productHtml.match(/<main[^>]*>[\s\S]*?class="actions"><a href="([^"]+)"/)?.[1];
   assert.equal(firstProductAction, '#fee-source', productPage + ' starts with an in-page fee source');
+  // The product introduction explains the workspace while retaining the real, dated example and evidence link.
+  const introduction = productHtml.match(/<main id="content">([\s\S]*?)<section/)?.[1];
+  const productCopy = (prefix ? copy.zh : copy.en).headings[1];
+  assert.ok(introduction && introduction.includes('<div class="eyebrow">' + productCopy[2] + '</div>'), productPage + ' product identity');
+  assert.ok(introduction.includes('<h1>' + productCopy[0] + '</h1>'), productPage + ' visible product promise');
+  assert.ok(introduction.includes(csi300Fees.date) && introduction.includes(csi300Fees.management), productPage + ' dated real fee in introduction');
+  assert.match(introduction, prefix ? /不是基金的全部成本/ : /not the fund’s total cost/);
+
   for (const id of ['fee-source', 'synthetic-report', 'report-receipt']) assert.ok(productHtml.includes('id="' + id + '"'));
   // A direct receipt link remains visible on reload. Do not hide it in details.
   const receiptBlock = productHtml.match(/<div id="report-receipt"><h3>[^<]+<\/h3><p>[^<]+<\/p><dl>[\s\S]+?<\/dl><p>[\s\S]+?<\/p><\/div>/)?.[0];

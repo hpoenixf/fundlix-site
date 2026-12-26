@@ -68,6 +68,9 @@ def check():
         assert links.count(REPO) == 1
         assert ("en/" if lang == "zh-CN" else "../") in links
         assert ("https://fundlix.net/zh-CN/" if lang == "zh-CN" else "https://fundlix.net/") in links
+        developer_docs = ("https://fundlix.net/zh-CN/developers/pass/" if lang == "zh-CN"
+                          else "https://fundlix.net/developers/pass/")
+        assert links.count(developer_docs) == 1
         visible = " ".join(parsed.texts)
         for phrase in (["MIT", "仅合成数据", "未发布 npm", "凭证功能尚未支持", "不要输入真实个人资料"] if lang == "zh-CN"
                        else ["MIT", "Synthetic-only", "no npm release", "Credentials are not supported", "do not enter real personal data"]):
@@ -81,7 +84,8 @@ def check():
                 part = urlsplit(value)
                 if part.netloc or part.scheme:
                     assert key == "href" and value in {*locales.values(), REPO,
-                                                        "https://fundlix.net/", "https://fundlix.net/zh-CN/"}, (relative, value)
+                                                        "https://fundlix.net/", "https://fundlix.net/zh-CN/",
+                                                        developer_docs}, (relative, value)
                 elif not part.path:
                     if part.fragment:
                         assert part.fragment in parsed.ids

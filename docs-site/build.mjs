@@ -441,11 +441,13 @@ function productReadback(lang, inner) {
   const t = (en, cn) => zh ? cn : en;
   const fee = csi300Fees;
   const r = reportReceipt();
+  const [headline, , identity] = copy[lang].headings[1];
   const hero = '<div class="intro"><div class="shell"><div class="eyebrow">' +
-    text(t('A report you can check', '看一眼就能核对的报告')) + '</div><h1>' +
-    text(t('What does this CSI 300 fund charge to manage your money?', '这只沪深300基金，每年收多少管理费？')) + '</h1>' +
-    para(t('The Huatai-PineBridge CSI 300 ETF filing dated ' + fee.date + ' lists an annual management fee of ' + fee.management + '. This is one fee, not the fund’s total cost.',
-      '华泰柏瑞沪深300ETF 在 ' + fee.date + ' 的披露中列出的年管理费率是 ' + fee.management + '。这只是一项费用，不是基金的全部成本。')) +
+    text(identity) + '</div><h1>' + text(headline) + '</h1>' +
+    '<p>' + text(t('Try fund, cash buffer and retirement examples. ', '先看基金、备用金和退休示例。')) +
+    '<strong>' + text(t('Actual filing: ', '真实披露：')) + '</strong>' +
+    text(t('The Huatai-PineBridge CSI 300 ETF’s ' + fee.date + ' disclosure lists a ' + fee.management + ' annual management fee, not the fund’s total cost.',
+      '华泰柏瑞沪深300ETF 在 ' + fee.date + ' 披露的年管理费率为 ' + fee.management + '，不是基金的全部成本。')) + '</p>' +
     '<div class="actions">' + link('#fee-source', t('Show me the source row', '核对原文哪一行'), 'button primary') +
     link(inner(2) + '#fund-vs-benchmark', t('Why did my fund lag its index?', '为什么我的基金跑输指数？'), 'button') +
     '</div></div></div>';
