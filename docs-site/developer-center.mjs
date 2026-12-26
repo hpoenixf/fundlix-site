@@ -109,9 +109,9 @@ function channelContent(lang,key,row,cfg,multi){
   const zh=lang==='zh',t=(en,cn)=>zh?cn:en,blob='https://github.com/'+cfg.repository+'/blob/'+row.commit+'/',repo='https://github.com/'+cfg.repository;
   const pkg=row.package;
   const prefix='developer-'+key;
-  // A source-only preview needs an exact, reproducible checkout before its local guide.
+  // Source-level release and preview channels need an exact checkout before local guides.
   // Repository and commit are validated above; no floating branch, install or service startup.
-  const checkout=row.kind==='preview'?card(t('Check out the exact source','检出确切源码'),
+  const checkout=(row.kind==='preview'||row.kind==='release')?card(t('Check out the exact source','检出确切源码'),
     p(t('Run in a new empty parent directory. This only downloads and checks out the pinned source.','在新建空目录中执行；仅下载并检出锁定的源码。'))+
     '<pre><code>'+esc(['git clone --no-checkout '+repo+'.git','cd '+cfg.repository.split('/')[1],
       'git checkout --detach '+row.commit].join(' && \\\n  '))+'</code></pre>'):'';
