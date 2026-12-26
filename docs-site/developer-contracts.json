@@ -383,31 +383,20 @@
     },
     "pass": {
       "repository": "hpoenixf/fundlix-pass",
-      "kind": "preview",
-      "commit": "34188ddcbe202929fa851ec1bfd1756c1bb96468",
-      "tree": "9a9f18f4501498a94db4cda5a0f228d9c7ef220b",
-      "documents": {
-        "README.md": "fb83e76a5ddfed4630c7fddded2a42c47849c93c",
-        "docs/records-and-sync.md": "8578cbc242b2017b3b8232f3f861f4669ed9c5c2",
-        "docs/conversation-import.md": "23fb06396c62c0eb73ca77b62ee0b49a92e31b2b",
-        "docs/mcp-stdio.md": "c09002e5067e41787469afc41f4f01e097dd1f90",
-        "docs/security.md": "0972470e307a8392be78ec47fc35863b6b4e994c",
-        "package.json": "fd2b8a698d8eae763eb7575968fabd73e2d50528",
-        "src/service/pass.mjs": "d4f092a20251a2d23b977c7986eb4fd5737db2c3",
-        "src/mcp/stdio.mjs": "ab00fb9caf8848a7c49cdbf121998f5005bda57e"
-      },
-      "previewInterfaces": {
-        "exports": [
-          ".",
-          "./conversation-import",
-          "./synthetic"
-        ],
-        "bins": [
-          "fundlix-pass",
-          "fundlix-pass-mcp"
-        ]
-      },
       "repositoryId": 1511303979,
+      "kind": "preview",
+      "commit": "6e69049a2a8de7d5bf3bd8b7cbc8f701d91490ad",
+      "tree": "5af00d887c3cbf4dd34b916d0dfac2eee0e0b227",
+      "documents": {
+        "README.md": "1b615d68a5ffffb23ec7d835d0fff79df7f97129",
+        "docs/records-and-sync.md": "aae8edbaa74830e899eac9636d962f9633a6c6f2",
+        "docs/conversation-import.md": "2f15835bcf6ea9fcb40767ceed792dfcf6004a8d",
+        "docs/mcp-stdio.md": "9e5ec4653c04e5f240c3c74e4551a35ddc8e0109",
+        "docs/security.md": "9cae516795733c185580230c499ffb227b5d36ce",
+        "package.json": "4983a2d9c70d1f9b904d8bc784ba0a8308f5ee5d",
+        "src/service/pass.mjs": "318a14a89037dc4c2166cbc726ab9f5bad27d865",
+        "src/mcp/stdio.mjs": "0d762c01bd63aac3bf34b9ed5831c492c09a361c"
+      },
       "excerpts": [
         {
           "path": "src/service/pass.mjs",
@@ -435,22 +424,35 @@
             "node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo verify"
           ]
         }
-      ]
+      ],
+      "previewInterfaces": {
+        "exports": [
+          ".",
+          "./conversation-import",
+          "./financial-document",
+          "./references",
+          "./synthetic"
+        ],
+        "bins": [
+          "fundlix-pass",
+          "fundlix-pass-mcp"
+        ]
+      }
     },
     "devops": {
       "repository": "hpoenixf/fundlix-devops",
+      "repositoryId": 1508717599,
       "kind": "preview",
-      "commit": "db4f45ad6623f12fd7b95d5495254e040e86726a",
-      "tree": "457af40b904e4838fdd5b7dfc409e3b4ec9d443c",
+      "commit": "f51a064faaa5329a628e47d0ee8977ba8f72cf5b",
+      "tree": "674e5c8082bf808734f9ff9ed85227bd5e8ad96a",
       "documents": {
-        "README.md": "db5c4d2c406bd600db22503800c10c3d3048b3df",
+        "README.md": "57e921684dae95d4dcff4587d2a10637737afe67",
         "protocol/PROTOCOL.md": "75ee5bf9eac204c7e46db55080dd5bbf545faea7",
         "artifacts/README.md": "94a8d118032e6034fa8548bc0b6f6d410c0ec699",
-        "host/README.md": "ab9093437908376c5b6952ff4c6358316321fe72",
+        "host/README.md": "b066fc9984204887695dc269eb342ca74e32a35b",
         "protocol/deploy_protocol.py": "bc253a04ed1f3a728404d560d4b88d7d5e40a98f",
         "artifacts/artifact.mjs": "39a9e91c7a2c011cabd0c0a3bc89139c64a80054"
       },
-      "repositoryId": 1508717599,
       "excerpts": [
         {
           "path": "protocol/PROTOCOL.md",
