@@ -404,6 +404,11 @@ for (const prefix of ['', zh]) {
   assert.ok(evalHtml.includes('href="https://github.com/hpoenixf/fundlix-eval"'), evalPage + ' public Eval');
   for (const id of ['offline-demo', 'real-runs', 'not-live', 'companions'])
     assert.ok(evalHtml.includes('id="' + id + '"'), evalPage + ' status boundary: ' + id);
+  const evalBoundary = evalHtml.split('id="not-live"')[1].split('</section>')[0];
+  for (const distinction of prefix
+    ? ['正式发行的规则评分器不调用模型', '公开源码可独立导入外部评判', '开发分支', '既有宿主授权', '真实运行资格须独立验收', '本站不提供托管模型判分']
+    : ['released rule scorer does not call a model', 'public source can import external judgments', 'development branch', 'existing host authorization', 'separate live qualification', 'This site does not host model judging'])
+    assert.ok(evalBoundary.includes(distinction), evalPage + ' separate Judge capability boundary: ' + distinction);
   assert.ok(
     hasLink(evalHtml, evalPage, base + suitePage),
     evalPage + ' links to the Suite example in its own language'
