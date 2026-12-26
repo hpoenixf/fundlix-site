@@ -923,6 +923,7 @@ function render(lang, i) {
     (id ? ' id="' + id + '"' : '') + (i === page ? ' aria-current="page"' : '') + '>' + text(label) + '</a>';
   const technical=[5,6,7].includes(i);
   const techKey={5:'eval',6:'suite',7:'data'}[i];
+  const footerRepository = {eval: evalRepository, suite: suiteRepository, data: dataRepository}[techKey] ?? repository;
   const menu = technical
     ? [tab(9), tab(i), userTab(local(lang,i,lang,0),zh?'用户产品':'User products',0),
         userTab(local(lang,i,lang,8)+techKey+'/',zh?'开发文档':'Developer docs',8,'button primary','developers')].join('')
@@ -968,10 +969,10 @@ function render(lang, i) {
       '</span><span>' +
       tab(3) + ' · ' + tab(4) + ' · ' +
       link(tech(lang), c.techSite) + ' · ' +
-      link(repository, c.github) +
+      link(footerRepository, c.github) +
       ([1, 5].includes(i) ? ' · ' + link('https://github.com/hpoenixf', zh ? '维护者' : 'Maintainer') +
-        ' · ' + link(guide('LICENSE'), zh ? '代码许可：MIT' : 'Code license: MIT') +
-        ' · ' + link(repository + '/issues', zh ? '反馈' : 'Feedback') : '') +
+        ' · ' + link(footerRepository + '/blob/main/LICENSE', zh ? '代码许可：MIT' : 'Code license: MIT') +
+        ' · ' + link(footerRepository + '/issues', zh ? '反馈' : 'Feedback') : '') +
       '</span></div></footer>',
     '</body></html>',
     ''
