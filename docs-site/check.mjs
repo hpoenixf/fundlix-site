@@ -352,10 +352,16 @@ for (const prefix of ['', zh]) {
   }
   assert.ok(productHtml.includes('id="report-execution"') && productHtml.includes('read_pdf_page') && productHtml.includes('accounting basis mismatch'));
   assert.ok(evalHtml.includes('id="pilot-limits"') && evalHtml.includes('5.167 s') && evalHtml.includes('33.682 s') && evalHtml.includes('phase-one-results.test.mjs'));
-  for (const page of [evalHtml, productHtml]) {
-    const footer = page.split('<footer class="foot">')[1].split('</footer>')[0];
-    for (const url of ['https://github.com/hpoenixf"', 'https://github.com/hpoenixf/fundlix/blob/main/LICENSE"', 'https://github.com/hpoenixf/fundlix/issues"'])
-      assert.ok(footer.includes('href="' + url), 'Page footer: ' + url);
+  for (const [slug, packageSuffix] of [['product', ''], ['data', '-data'], ['eval', '-eval'], ['suite', '-suite']]) {
+    const footer = docs.get(prefix + slug + '/').split('<footer class="foot">')[1].split('</footer>')[0];
+    const productRepository = 'https://github.com/hpoenixf/fundlix' + packageSuffix;
+    assert.ok(footer.includes('href="' + productRepository + '"'), slug + ' footer repository');
+    if (packageSuffix) assert.ok(!footer.includes('href="https://github.com/hpoenixf/fundlix"'), slug + ' footer must not send users to Agent');
+    if (slug === 'eval' || slug === 'product') {
+      for (const url of ['https://github.com/hpoenixf', productRepository + '/blob/main/LICENSE', productRepository + '/issues'])
+        assert.ok(footer.includes('href="' + url + '"'), slug + ' footer: ' + url);
+    }
+    if (slug === 'eval') assert.doesNotMatch(footer, /href="https:\/\/github\.com\/hpoenixf\/fundlix\/(?:issues|blob\/main\/LICENSE)"/);
   }
   const readingPage = prefix + 'reading/';
   const pilot = docs.get(readingPage).split('id="four-article-pilot"')[1]?.split('</section>')[0];
