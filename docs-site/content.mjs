@@ -120,7 +120,7 @@ export const copy = {
       realGuide: 'See how to score saved CLI reports',
       unavailableTitle: 'Not offered on this site',
       unavailable:
-        'This page does not run your model, accept uploads or present a live leaderboard. The public Eval tool does not provide automatic model judging or a hosted human adjudication queue. The scoring rules check regressions, not investment suitability.',
+        'This page does not run your model, accept uploads or present a live leaderboard. The released rule scorer does not call a model. The public source can import external judgments; the development branch also offers an optional semantic Judge workflow that requires existing host authorization and separate live qualification. This site does not host model judging or a human adjudication queue. The scoring rules check regressions, not investment suitability.',
       companionTitle: 'Build, run, and verify',
       companion:
         'Fundlix Data preserves sources. Fundlix turns research into reports, Eval checks saved answers, and Suite records how a change was verified.',
@@ -371,7 +371,7 @@ export const copy = {
       realGuide: '查看如何给已有 CLI 报告评分',
       unavailableTitle: '目前没有上线什么？',
       unavailable:
-        '本站不代跑模型，不收报告上传，也没有实时排行榜。公开 Eval 尚不提供自动模型判分或在线人工复核队列。规则用于发现回归，不判断投资建议是否适合某个人。',
+        '本站不代跑模型，不收报告上传，也没有实时排行榜。正式发行的规则评分器不调用模型。公开源码可独立导入外部评判；开发分支另有可选的语义评审流程（Judge），实际调用需要既有宿主授权，真实运行资格须独立验收。本站不提供托管模型判分或在线人工复核队列。规则用于发现回归，不判断投资建议是否适合某个人。',
       companionTitle: '从数据出处到工程验收',
       companion:
         'Fundlix Data 保留数据出处，Fundlix 生成研究报告，Eval 核对保存的回答，Suite 记录工程改动的规格和验证过程。',
