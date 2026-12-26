@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import contracts from './developer-contracts.json' with { type: 'json' };
 import catalog from './developer-catalog.json' with { type: 'json' };
 import {validateContracts,renderDeveloperCenter,developerProducts,developerRoutes,developerPath} from './developer-center.mjs';
@@ -139,4 +140,37 @@ test('three independent surfaces, reciprocal entrances, engineering has no API t
   assert.match(css,/\.product-tabs\{[^}]*overflow-x:auto/);assert.match(css,/minmax\(0,1fr\)/);
   assert.match(css,/@media\(max-width:540px\)/);
   assert.match(css,/\.engineering #eng-products-title:lang\(en\)\{[^}]*overflow-wrap:break-word/,'English engineering heading has localized emergency wrapping');
+});
+
+test('developer language link preserves only existing reciprocal declared section anchors',()=>{
+  const navAnchors=html=>[...html.match(/<aside class="on-page">([\s\S]*?)<\/aside>/)[1].matchAll(/href="(#developer-[a-z]+-(?:start|api|architecture))"/g)].map(m=>m[1]);
+  for(const lang of ['en','zh']){
+    assert.doesNotMatch(renderDeveloperCenter(lang),/data-developer-locale-section/);
+    assert.doesNotMatch(renderEngineeringCenter(lang),/data-developer-locale-section/);
+    for(const product of developerProducts){
+      const html=renderDeveloperCenter(lang,product),peer=renderDeveloperCenter(lang==='en'?'zh':'en',product);
+      const anchors=navAnchors(html);assert.deepEqual(anchors,navAnchors(peer));
+      assert.ok(anchors.every(hash=>html.includes('id="'+hash.slice(1)+'"')&&peer.includes('id="'+hash.slice(1)+'"')));
+      const original=html.match(/<nav class="surface-links"[\s\S]*?<a href="([^"]+)" lang="[^"]+" hreflang="[^"]+">/)[1];
+      assert.equal(new URL(original,base+developerPath(lang,product)).href,base+developerPath(lang==='en'?'zh':'en',product));
+      const script=html.match(/<script type="module" data-developer-locale-section>([\s\S]*?)<\/script>/);
+      assert.ok(script,'language section preservation is in the generated product page');
+      let href=original,update;
+      const link={getAttribute:k=>{assert.equal(k,'href');return href},setAttribute:(k,v)=>{assert.equal(k,'href');href=v}};
+      const document={
+        querySelector:s=>{assert.equal(s,'.surface-links a[hreflang]');return link},
+        querySelectorAll:s=>{assert.equal(s,'.on-page nav a');return anchors.map(a=>({getAttribute:k=>{assert.equal(k,'href');return a}}))},
+        getElementById:id=>anchors.includes('#'+id)?{}:null
+      };
+      const window={location:{hash:anchors[0]},addEventListener:(name,fn)=>{assert.equal(name,'hashchange');update=fn}};
+      runInNewContext(script[1],{document,window});
+      assert.equal(href,original+anchors[0]);
+      for(const hash of [...anchors,'','#developer-unknown-api','#javascript:alert(1)','#developer-cli-api','#developer-data-api','#developer-data-api?query=private']){
+        window.location.hash=hash;update();
+        assert.equal(href,original+(anchors.includes(hash)?hash:''));
+      }
+      // A matching navigation string without a corresponding section must not be copied.
+      document.getElementById=()=>null;window.location.hash=anchors[0];update();assert.equal(href,original);
+    }
+  }
 });
