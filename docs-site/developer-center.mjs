@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import catalog from './developer-catalog.json' with { type: 'json' };
 import contracts from './developer-contracts.json' with { type: 'json' };
 import versions from './package-versions.json' with { type: 'json' };
+import { shareMetadata } from './share-metadata.mjs';
 
 const pin = /^[0-9a-f]{40}$/;
 const hex = /^[0-9a-f]{64}$/;
@@ -172,7 +173,7 @@ export function renderDeveloperCenter(lang,product='',data=contracts){
   }
   return '<!doctype html><html lang="'+locale(lang)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+esc(canonical)+'">'+
     ['en','zh','x-default'].map(l=>'<link rel="alternate" hreflang="'+(l==='x-default'?'x-default':locale(l))+'" href="'+esc(origin+developerPath(l==='x-default'?'en':l,product))+'">').join('')+
-    '<meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(description)+'"><meta property="og:url" content="'+esc(canonical)+'"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="'+esc(title)+'"><meta name="twitter:description" content="'+esc(description)+'">'+
+    shareMetadata({siteBase: origin, canonicalUrl: canonical, title, description, language: locale(lang)}).join('')+
     '<link rel="icon" href="'+esc(rel('assets/xiaoling-128.png'))+'"><link rel="stylesheet" href="'+esc(rel('developers/site.css'))+'"><script type="module" src="'+esc(rel('analytics.js'))+'"></script></head><body><a class="skip" href="#content">'+t('Skip to content','跳到正文')+'</a>'+
     '<header class="docs-header"><div class="docs-wrap"><a class="docs-brand" href="'+esc(rel(developerPath(lang)))+'"><img src="'+esc(rel('assets/fundlix-logo.svg'))+'" alt="Fundlix" width="405" height="120"><span>'+t('Developer docs','开发者文档')+'</span></a>'+
     '<nav class="surface-links" aria-label="'+t('Fundlix surfaces','Fundlix 入口')+'">'+a(rel(home),t('User products','用户产品'))+a(rel(home+'engineering/'),t('Engineering center','研发中心'))+'<a href="'+esc(rel(peer))+'" lang="'+locale(zh?'en':'zh')+'" hreflang="'+locale(zh?'en':'zh')+'">'+t('简体中文','English')+'</a></nav></div><div class="docs-wrap tabs-wrap">'+tabs+'</div></header>'+
