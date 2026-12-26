@@ -23,11 +23,11 @@ export function householdTrial(lang) {
     <p>${t('用自己的数字替换示例。少存的是没存入的钱，生活费才需要花掉备用金，二者不重复扣减。', 'Replace the sample numbers with your own. Missed savings are contributions you did not make; only living expenses draw down your cash reserve.')}</p>
     <p id="household-fallback">${t('试算需要 JavaScript。如未加载，仍可免安装查看下方的基金和储蓄示例。', 'The calculator needs JavaScript. If it cannot load, the fund and savings examples below still work without installation.')}</p>
     <div id="household-controls" hidden
-      data-invalid="${t('请填写完整金额（非负，最多两位小数），月份须为 0 至 '+CASH_FLOOR_MONTHS+' 的整数。','Enter all amounts (nonnegative, at most two decimal places) and a whole month count from 0 to '+CASH_FLOOR_MONTHS+'.')}"
+      data-invalid="${t('请填写完整金额（非负，如 60,000.50，最多两位小数），月份须为 0 至 '+CASH_FLOOR_MONTHS+' 的整数。','Enter all amounts (nonnegative, e.g. 60,000.50, at most two decimal places) and a whole month count from 0 to '+CASH_FLOOR_MONTHS+'.')}"
       data-funded="${t('按输入的净支出，备用金可覆盖这段时间。','Your cash covers the entered net expenses over this period.')}"
       data-shortage="${t('备用金不足以支付所填期间的全部净支出。','Your cash cannot cover all net expenses for this period.')}">
       <div class="household-fields" role="group" aria-labelledby="household-title" aria-describedby="household-assumptions">
-        ${fields.map(([id,label,value])=>`<div><label for="household-${id}">${label}</label><input id="household-${id}" type="text" inputmode="${id === 'months' ? 'numeric' : 'decimal'}" maxlength="${id === 'months' ? 2 : 19}" spellcheck="false" autocomplete="off" value="${value}"></div>`).join('')}
+        ${fields.map(([id,label,value])=>`<div><label for="household-${id}">${label}</label><input id="household-${id}" type="text" inputmode="${id === 'months' ? 'numeric' : 'decimal'}"${id === 'months' ? ' maxlength="2"' : ''} spellcheck="false" autocomplete="off" value="${value}"></div>`).join('')}
       </div>
       <div class="household-results" role="status" aria-live="polite" aria-atomic="true">
         <dl>${outputs.map(([id,label])=>`<div><dt>${label}</dt><dd id="household-${id}">—</dd></div>`).join('')}</dl>

@@ -40,11 +40,11 @@
     <p>用自己的数字替换示例。少存的是没存入的钱，生活费才需要花掉备用金，二者不重复扣减。</p>
     <p id="household-fallback">试算需要 JavaScript。如未加载，仍可免安装查看下方的基金和储蓄示例。</p>
     <div id="household-controls" hidden
-      data-invalid="请填写完整金额（非负，最多两位小数），月份须为 0 至 12 的整数。"
+      data-invalid="请填写完整金额（非负，如 60,000.50，最多两位小数），月份须为 0 至 12 的整数。"
       data-funded="按输入的净支出，备用金可覆盖这段时间。"
       data-shortage="备用金不足以支付所填期间的全部净支出。">
       <div class="household-fields" role="group" aria-labelledby="household-title" aria-describedby="household-assumptions">
-        <div><label for="household-savings">每月计划储蓄（元）</label><input id="household-savings" type="text" inputmode="decimal" maxlength="19" spellcheck="false" autocomplete="off" value="3000"></div><div><label for="household-months">暂停储蓄（月）</label><input id="household-months" type="text" inputmode="numeric" maxlength="2" spellcheck="false" autocomplete="off" value="6"></div><div><label for="household-expense">每月净支出（元）</label><input id="household-expense" type="text" inputmode="decimal" maxlength="19" spellcheck="false" autocomplete="off" value="9000"></div><div><label for="household-reserve">可动用现金（元）</label><input id="household-reserve" type="text" inputmode="decimal" maxlength="19" spellcheck="false" autocomplete="off" value="60000"></div>
+        <div><label for="household-savings">每月计划储蓄（元）</label><input id="household-savings" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" value="3000"></div><div><label for="household-months">暂停储蓄（月）</label><input id="household-months" type="text" inputmode="numeric" maxlength="2" spellcheck="false" autocomplete="off" value="6"></div><div><label for="household-expense">每月净支出（元）</label><input id="household-expense" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" value="9000"></div><div><label for="household-reserve">可动用现金（元）</label><input id="household-reserve" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" value="60000"></div>
       </div>
       <div class="household-results" role="status" aria-live="polite" aria-atomic="true">
         <dl><div><dt>比原计划少存</dt><dd id="household-missed">—</dd></div><div><dt>需要的生活费</dt><dd id="household-spent">—</dd></div><div><dt>剩余备用金</dt><dd id="household-remaining">—</dd></div><div><dt>尚缺生活费</dt><dd id="household-unfunded">—</dd></div></dl>

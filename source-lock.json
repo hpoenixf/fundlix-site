@@ -23,14 +23,14 @@
       "eval/index.html": "26aca8e6967e12f1c007463b21c4ec88634025dac23e84977af69c35d09d7ff0",
       "index.html": "f7820195d61c8b5dd5259eeb73520e66b211dc52261342778032e8474b3b22d2",
       "llms.txt": "7c17a51e164154a097d505cc2f1b7eb116a522b7993812f854c3d65f334e704a",
-      "local-address.js": "03127d0da21deda3f79256f4cfa40757203fe96fa11c021d7669e52dc5e8595b",
+      "local-address.js": "f6920fd608abd966368d8e705b71fd1f36ead0775191ae674a8eb24662eb2139",
       "overview.txt": "75bd4c9a368c9a4ba68a4adcd684b419e86536a4a0834a52fbc2e48871c2a4b4",
       "product/index.html": "5c1c99dd3b34be9caf113036926bff98f6453502a8832f48d039f8ee1716d678",
       "reading/index.html": "a4a064726623014b203b6d9672e7f60026122af457a2b0d7ac9579997642aabf",
       "roadmap/index.html": "c0be245db9bee163b8e99765b8e8ac06581c2a38c136c5ef139066c21267136f",
       "sitemap.xml": "64649ba18a8f559155593fdc0feb901f6f1107b745ca75a00e1f653a18826ac4",
       "suite/index.html": "424e48db4078ab1ced38c095f1a3e3cf313851476755ed20b03c6889a8c194db",
-      "try/index.html": "280e71d287ec7c6abe98648dc4d76fd7e101a595ba6108d5d554f2ac3e882e7a",
+      "try/index.html": "f395d6bf3e892125a44e52fda0b6d9f604a9f7f0aa086e415fe747846e8cee0b",
       "zh-CN/data/index.html": "fc7b6def26ce488d3f890a9c0d8db15070a6652bfce024376ecd10ad39398ae5",
       "zh-CN/developers/agent/index.html": "1954eb6a001a54ee4196011dc352ac83dd322c08260b4f4742c513f059013ada",
       "zh-CN/developers/data/index.html": "414618767e4714a8177d292324cef657608026caffed6724adf3971c3cf26de8",
@@ -47,7 +47,7 @@
       "zh-CN/reading/index.html": "2b60874eb6ba077559b99246745e9339db745c96e3cd37b1bc1234fbaa9d5800",
       "zh-CN/roadmap/index.html": "4cb18e13da2b7b634c1e01fd2a6db48083a6b893683029302903aea01c226133",
       "zh-CN/suite/index.html": "41c245f9654d9cc2e2945a857ae0fa20f10b72a21f28cb734e13c751f26c5c03",
-      "zh-CN/try/index.html": "07882f926d8b0d009959c28dc985648536c225ed2ea40a6437071aeb3048d0d0"
+      "zh-CN/try/index.html": "784044b82cd069ff88c30207670d69cfa7326c7f86e8d7775b3dceba0d4ce62c"
     }
   },
   "article": {

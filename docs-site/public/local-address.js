@@ -55,15 +55,23 @@ export function mountLocalAddress(doc, writeText) {
 }
 
 
+// Preserve the canonical ledger contract; only the browser input accepts
+// correctly grouped decimal amounts. Never guess at a malformed separator.
+function trialCents(value, name) {
+  if (typeof value === 'string' && /^[1-9]\d{0,2}(?:,\d{3}){1,5}(?:\.\d{1,2})?$/.test(value))
+    value = value.replaceAll(',', '');
+  return cents(value, name);
+}
+
 // A missed deposit never leaves the separate living reserve. Use the same month-end
 // ledger as cashfloor and the career-break planner, with independent event streams.
 export function calculateHouseholdTrial({ savings, months, expense, reserve }) {
   if (typeof months !== 'string' || !/^(?:0|[1-9]\d?)$/.test(months) || Number(months) > CASH_FLOOR_MONTHS)
     throw new Error('Enter a whole month count from 0 to ' + CASH_FLOOR_MONTHS);
   const duration = Number(months);
-  const deposit = cents(savings, 'savings');
-  const spending = cents(expense, 'expense');
-  const opening = cents(reserve, 'reserve');
+  const deposit = trialCents(savings, 'savings');
+  const spending = trialCents(expense, 'expense');
+  const opening = trialCents(reserve, 'reserve');
   const scenario = amount => [{month:'monthly',status:'assumed',amount}];
   const atEnd = (start, amount) => duration
     ? projectMonthlyBalances(start, scenario(amount))[duration - 1].cash
@@ -99,7 +107,7 @@ export function mountHouseholdTrial(doc) {
       try {
         if (key === 'months') {
           valid = /^(?:0|[1-9]\d?)$/.test(value) && Number(value) <= CASH_FLOOR_MONTHS;
-        } else cents(value, key);
+        } else trialCents(value, key);
       } catch { valid = false; }
       input.setAttribute('aria-invalid', String(!valid));
       invalid ||= !valid;
