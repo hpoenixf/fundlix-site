@@ -59,6 +59,30 @@ for (const [page, html] of docs) {
     assert.ok(html.includes('<link rel="canonical" href="'+label+'">'),'special canonical '+page);
     assert.ok(html.includes('hreflang="en" href="'+base+special+'"'));
     assert.ok(html.includes('hreflang="zh-CN" href="'+base+zh+special+'"'));
+    assert.ok(html.includes('hreflang="x-default" href="'+base+special+'"'));
+    assert.equal((html.match(/<link rel="canonical" /g)??[]).length,1,label);
+    assert.equal((html.match(/<link rel="alternate" hreflang="(?:en|zh-CN|x-default)"/g)??[]).length,3,label);
+    const title=html.match(/<title>([^<]+)<\/title>/)?.[1];
+    const description=html.match(/name="description" content="([^"]+)"/)?.[1];
+    assert.ok(title&&!titleSet.has(title),'distinct title: '+label);titleSet.add(title);
+    assert.ok(description&&!descriptionSet.has(description),'distinct description: '+label);descriptionSet.add(description);
+    const c=chinese?copy.zh:copy.en, image=base+'assets/xiaoling.png';
+    const property=(key,value)=>assert.ok(html.includes('property="'+key+'" content="'+value+'"'),label+' '+key);
+    const named=(key,value)=>assert.ok(html.includes('name="'+key+'" content="'+value+'"'),label+' '+key);
+    for(const [key,value] of [['title',title],['description',description],['image',image],['image:alt',c.mascot]]){
+      property('og:'+key,value);named('twitter:'+key,value);
+    }
+    property('og:type','website');property('og:site_name','Fundlix');property('og:url',label);
+    property('og:locale',chinese?'zh_CN':'en_US');property('og:locale:alternate',chinese?'en_US':'zh_CN');
+    property('og:image:width','1254');property('og:image:height','1254');property('og:image:type','image/png');
+    named('twitter:card','summary_large_image');
+    const schemas=[...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)];
+    assert.equal(schemas.length,1,label+' one page identity');
+    const entity=JSON.parse(schemas[0][1]);
+    const esc=s=>s.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+    assert.deepEqual(entity,{'@context':'https://schema.org','@type':'WebPage',url:label,name:entity.name,description:entity.description,inLanguage:c.language,isPartOf:{'@type':'WebSite',url:base,name:'Fundlix'}},label+' page identity');
+    assert.equal(esc(entity.name),title,label+' localized title');assert.equal(esc(entity.description),description,label+' localized description');
+
     assert.equal((html.match(/<h1(?:\s[^>]*)?>/g)??[]).length,1);
     const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
     for(const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)){

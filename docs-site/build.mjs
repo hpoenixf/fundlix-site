@@ -1,5 +1,6 @@
 import { renderDeveloperCenter, validateContracts, developerProducts, developerRoutes, developerPath } from './developer-center.mjs';
 import {renderEngineeringCenter} from './engineering-center.mjs';
+import { shareMetadata } from './share-metadata.mjs';
 import { householdRoute, householdTrial } from './household-trial.mjs';
 import { readingPilot } from './reading-pilot.mjs';
 import { reportReceipt } from './report-example.mjs';
@@ -891,19 +892,8 @@ function metadata(lang, i) {
   const c = copy[lang];
   const [, description] = c.headings[i];
   const canonicalUrl = url(lang, i);
-  const image = canonical + 'assets/xiaoling.png';
   const label = c.pageTitles[i];
-  const property = (p, value) => '<meta property="' + p + '" content="' + esc(value) + '">';
   const named = (p, value) => '<meta name="' + p + '" content="' + esc(value) + '">';
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    url: canonicalUrl,
-    name: label,
-    description,
-    inLanguage: c.language,
-    isPartOf: { '@type': 'WebSite', url: canonical, name: 'Fundlix' }
-  };
   return [
     '<title>' + text(label) + '</title>',
     named('description', description),
@@ -917,26 +907,7 @@ function metadata(lang, i) {
         esc(url(l === 'x-default' ? 'en' : l, i)) +
         '">'
     ),
-    property('og:type', 'website'),
-    property('og:site_name', 'Fundlix'),
-    property('og:title', label),
-    property('og:description', description),
-    property('og:url', canonicalUrl),
-    property('og:locale', lang === 'zh' ? 'zh_CN' : 'en_US'),
-    property('og:locale:alternate', lang === 'zh' ? 'en_US' : 'zh_CN'),
-    property('og:image', image),
-    property('og:image:width', 1254),
-    property('og:image:height', 1254),
-    property('og:image:type', 'image/png'),
-    property('og:image:alt', c.mascot),
-    named('twitter:card', 'summary_large_image'),
-    named('twitter:title', label),
-    named('twitter:description', description),
-    named('twitter:image', image),
-    named('twitter:image:alt', c.mascot),
-    '<script type="application/ld+json">' +
-      JSON.stringify(schema).replace(/</g, '\\u003c') +
-      '</script>'
+    ...shareMetadata({siteBase: canonical, canonicalUrl, title: label, description, language: c.language, mascotAlt: c.mascot})
   ].join('\n');
 }
 
