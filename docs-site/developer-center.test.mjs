@@ -120,6 +120,9 @@ test('three independent surfaces, reciprocal entrances, engineering has no API t
     assert.match(eng,/class="engineering"/);
     assert.match(eng,/class="eng-hero"/);
     assert.equal((eng.match(/class="eng-step-icon"/g)??[]).length,4);
+    const chain=eng.match(/<ol class="eng-chain">([\s\S]*?)<\/ol>/)?.[1];
+    assert.ok(chain,'first-screen evidence map');
+    assert.deepEqual([...chain.matchAll(/<a class="eng-step" href="#([^"]+)">/g)].map(m=>m[1]),['data','eval','suite','devops'],'each visible evidence tile navigates to its existing product');
     assert.equal((eng.match(/class="product-card eng-product"/g)??[]).length,4);
     assert.match(eng,lang==='zh'?/非已打通的实时流水线/:/not an integrated live pipeline/);
     assert.match(eng,lang==='zh'?/源码预览/:/Source preview/);
