@@ -88,6 +88,21 @@ test('actual APIs and package pins appear only in their own product; source prev
   const ops=renderDeveloperCenter('en','devops');
   assert.doesNotMatch(ops,/npmjs\.com|registry\.npmjs\.org/);assert.match(ops,/export async function verifyArtifact/);
 });
+test('source preview quickstarts acquire the validated pinned source before synthetic steps',()=>{
+  for(const lang of ['en','zh'])for(const key of ['pass','devops']){
+    const row=contracts.products[key];const html=renderDeveloperCenter(lang,key);
+    const start=html.split('id="developer-'+key+'-start"')[1].split('id="developer-'+key+'-api"')[0];
+    const code=esc(['git clone --no-checkout https://github.com/'+row.repository+'.git','cd '+row.repository.split('/')[1],
+      'git checkout --detach '+row.commit].join(' && \\\n  '));
+    assert.ok(start.includes(code));assert.ok(start.indexOf(code)<start.indexOf(esc(row.guides[0].commands[0])));
+    assert.doesNotMatch(start,/git checkout (main|master|latest)|npm install/);
+    const changed=structuredClone(contracts);changed.products[key].commit='a'.repeat(40);
+    const regenerated=renderDeveloperCenter(lang,key,changed);
+    assert.ok(regenerated.includes('git checkout --detach '+'a'.repeat(40)));
+    assert.doesNotMatch(regenerated,new RegExp('git checkout --detach '+row.commit));
+  }
+  for(const key of ['agent','data','eval','suite'])assert.doesNotMatch(renderDeveloperCenter('en',key),/git clone --no-checkout/);
+});
 test('source excerpts and guides safely escaped and bounded',()=>{
   const data=structuredClone(contracts);data.products.agent.excerpts[0].items=['<script>alert(1)</script>'];
   let html=renderDeveloperCenter('en','agent',data);assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));assert.doesNotMatch(html,/<script>alert/);

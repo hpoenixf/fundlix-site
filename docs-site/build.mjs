@@ -373,19 +373,15 @@ function dataPage(lang, inner) {
     sources.map(([name, href, base, value]) => '<div>' + link(href, name + ' ↗') +
       '<span>' + base + '</span><strong>' + value + '</strong></div>').join('') +
     '<small>' + text(m.note) + '</small></figure>';
-  const install = [
-    'npm init -y',
-    installPackage('data'),
-    'npx fundlix-data'
-  ];
+  const setup = parentPrefix(lang, 7) + developerPath(lang, 'data') + '#developer-data-start';
   return [
     '<div class="intro"><div class="shell suite-intro"><div><div class="eyebrow">Fundlix Data</div>' +
       '<h1>' + titleBreak(text(copy[lang].headings[7][0])) + '</h1>' + para(copy[lang].headings[7][1]) +
       '<div class="actions">' + link('#coverage', zh ? '查看数据覆盖 →' : 'Check coverage →', 'button primary') +
-      link('#install', zh ? '快速接入' : 'Quickstart', 'button') + '</div></div>' + table + '</div></div>',
+      link(setup, zh ? '快速接入' : 'Quickstart', 'button') + '</div></div>' + table + '</div></div>',
     directory(lang, guide, dataRepository, dataCurrentRevision, dataRevision) +
     section(m.install, '<div class="split"><div>' + tag(m.package) +
-      para(m.installHint) + code(install.join('\n')) + para(m.offline) + '</div>' +
+      para(m.installHint) + '<p class="actions">' + link(setup, zh ? '查看版本化安装步骤 →' : 'View versioned installation steps →', 'button primary') + '</p>' + para(m.offline) + '</div>' +
       '<div><h3>' + text(zh ? '命令行、TypeScript 与 MCP' : 'CLI, TypeScript and MCP') + '</h3>' +
       para(zh ? '从命令行试一个查询，或在项目里接入独立数据包。' : 'Start with the CLI or integrate the library directly.') +
       '<p class="actions">' + link('https://www.npmjs.com/package/@fundlix/data', m.npm, 'button primary') +
