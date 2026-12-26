@@ -45,6 +45,27 @@ return {width,rootWidth:document.documentElement.scrollWidth,bodyWidth:document.
   offOriginResources:performance.getEntriesByType('resource').map(e=>e.name).filter(s=>new URL(s,location.href).origin!==location.origin)};
 """
 
+
+DEVELOPER_TABS_METRICS = """
+const nav=document.querySelector('.product-tabs');
+const r=nav.getBoundingClientRect();
+const targets=[...nav.querySelectorAll('a')].map(e=>e.getBoundingClientRect());
+return {count:targets.length,
+  fit:r.left>=-1&&r.right<=innerWidth+1,
+  bodyFit:document.documentElement.scrollWidth<=document.documentElement.clientWidth+1,
+  active:nav.querySelectorAll('[aria-current="page"]').length,
+  allTargetsVisible:targets.every(t=>t.left>=r.left-1&&t.right<=r.right+1&&t.top>=r.top-1&&t.bottom<=r.bottom+1),
+  usableTargets:targets.every(t=>t.width>=44&&t.height>=44),
+  navScrollWidth:nav.scrollWidth,navClientWidth:nav.clientWidth};
+"""
+
+
+def developer_tabs_fit(result, expected_active):
+    return (result['count'] == 6 and result['fit'] and result['bodyFit'] and
+            result['active'] == expected_active and result['allTargetsVisible'] and
+            result['usableTargets'] and result['navScrollWidth'] <= result['navClientWidth'] + 1)
+
+
 def json_api(url, method='GET', body=None):
     data = json.dumps(body).encode() if body is not None else None
     req = Request(url, data=data, method=method, headers={'Content-Type': 'application/json'})
@@ -240,10 +261,21 @@ return {shown:getComputedStyle(nav).display!=='none',toggle:rect(toggle),links:[
                             if js('return location.pathname')!=expected:
                                 raise ValueError('user-to-technology navigation failed')
                         if path.endswith('/developers/') or '/developers/' in path:
-                            result=js("""const nav=document.querySelector('.product-tabs');const r=nav.getBoundingClientRect();return {count:nav.querySelectorAll('a').length,fit:r.left>=-1&&r.right<=innerWidth+1,bodyFit:document.documentElement.scrollWidth<=document.documentElement.clientWidth+1,active:nav.querySelectorAll('[aria-current="page"]').length};""")
-                            if result['count']!=6 or not result['fit'] or not result['bodyFit'] or result['active']!=(0 if path.endswith('/developers/') else 1):
-                                raise ValueError('developer tabs did not fit or active route invalid')
+                            result=js(DEVELOPER_TABS_METRICS)
+                            expected_active=0 if path.endswith('/developers/') else 1
+                            if not developer_tabs_fit(result, expected_active):
+                                raise ValueError('not all developer tabs are visible, usable or active on the correct route')
                             row['developerTabs']=result
+                            # At narrow widths a larger reader font should wrap the same navigation, not hide options.
+                            if width <= 390:
+                                try:
+                                    js("document.documentElement.style.fontSize='200%'")
+                                    zoomed=js(DEVELOPER_TABS_METRICS)
+                                    row['developerTabsTextZoom']=zoomed
+                                    if not developer_tabs_fit(zoomed, expected_active):
+                                        raise ValueError('developer tabs overflow or hide options with enlarged text')
+                                finally:
+                                    js("document.documentElement.style.removeProperty('font-size')")
                             row['tabsToPass']=tab_to('.product-tabs a[href$="pass/"]' if not path.endswith('/pass/') else '.product-tabs a[aria-current="page"]')
                             visible=js('const x=document.activeElement.getBoundingClientRect();const n=x.width;return n>0&&x.left>=-1&&x.right<=innerWidth+1')
                             if not visible:
