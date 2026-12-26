@@ -352,8 +352,9 @@ thead th{font-size:.88rem}
 .household-fields,.household-results dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .household-fields>div{display:grid;gap:.4rem;align-content:start;min-width:0}
 .household-fields label{font-weight:650}
-.household-fields input{font:inherit;font-variant-numeric:tabular-nums;width:100%;min-height:44px;padding:.6rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink)}
+.household-fields input{font:inherit;font-variant-numeric:tabular-nums;width:100%;min-height:44px;padding:.6rem .75rem;border:1px solid #6c867c;border-radius:10px;background:var(--white);color:var(--ink)}
 .household-fields input[aria-invalid=true]{border-color:#a33238;outline:2px solid #a33238}
+.household :focus-visible{outline-color:var(--leaf)}
 .household-fields input:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
 .household-results dl{margin:1rem 0}
 .household-results dl>div{min-width:0;background:var(--sky);border-radius:12px;padding:.85rem 1rem}
