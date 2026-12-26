@@ -16,8 +16,8 @@ export const copy = {
     cta: ['Try the local demo without a key', 'Explore the workspace'],
     stage: ['Available', 'Pilot / optional mode', 'Planned'],
     pageTitles: [
-      'Fund research and household retirement planning | Fundlix',
-      'Check fund fees and trace report citations | Fundlix Agent',
+      'Household wealth planning and investment research | Fundlix',
+      'Verifiable wealth research workspace | Fundlix Agent',
       'Household cash calculator and fund examples | Fundlix',
       'Available features, pilots and future plans | Fundlix roadmap',
       'Engineering articles with exercises you can check | Fundlix',
@@ -32,9 +32,9 @@ export const copy = {
         'Investment research workspace'
       ],
       [
-        'From source to a report you can verify.',
-        'Read a dated CSI 300 fund fee disclosure, then trace a separate synthetic report calculation back to both source PDFs. No account or API key needed.',
-        'Fundlix product'
+        'Evidence for wealth decisions.',
+        'Inspect fund disclosures and a synthetic financial-report example, then explore cash buffer and retirement exercises. No account or API key is needed for the examples.',
+        'Fundlix Agent · Wealth and life'
       ],
       [
         'Follow the numbers behind a decision.',
@@ -271,8 +271,8 @@ export const copy = {
     cta: ['本机试用，不用密钥', '了解研究工作台'],
     stage: ['现在可用', '试点 / 可选配置', '规划中'],
     pageTitles: [
-      '基金研究与家庭养老规划 | Fundlix',
-      '核对基金管理费与财报引用 | Fundlix Agent',
+      '家庭财富规划与投资研究 | Fundlix',
+      '可核对的财富研究工作台 | Fundlix Agent',
       '家庭备用金试算与基金核对示例 | Fundlix',
       '现在能做什么，哪些仍在试点？| Fundlix 路线图',
       '读工程文章，动手核对数据、评分和交付记录 | Fundlix',
@@ -287,9 +287,9 @@ export const copy = {
         '投资研究工作台'
       ],
       [
-        '从一份资料到一份可核对的报告。',
-        '在上交所披露里找一笔沪深300基金管理费，再从另一份合成报告的营收增幅追到两份原始 PDF。无需登录或配置密钥。',
-        'Fundlix 产品能力'
+        '让财富决策有据可查',
+        '核对公开基金披露与合成财报算例，继续体验备用金和退休试算。浏览示例无需登录或配置密钥。',
+        'Fundlix Agent · 财富与人生'
       ],
       [
         '选一个问题，看看怎么算。',
