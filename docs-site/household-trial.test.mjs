@@ -40,3 +40,16 @@ test('blank, negative, invalid fractional and out-of-window input fails rather t
   }
   for (const months of ['', '-1', '13', '1.5', '1e1','01',null,0]) assert.throws(() => run({months}), String(months));
 });
+
+test('accept conventional grouped CNY input without changing ledger precision', () => {
+  assert.deepEqual(run({savings:'2,000',expense:'4,000',reserve:'20,000'}), run({}));
+  assert.deepEqual(run({savings:'2,000.50',expense:'4,000.25',reserve:'20,000.75'}),
+    run({savings:'2000.50',expense:'4000.25',reserve:'20000.75'}));
+  assert.deepEqual(run({savings:'9,999,999,999,999,999.99',expense:'0.01',reserve:'0.03'}),
+    run({savings:'9999999999999999.99',expense:'0.01',reserve:'0.03'}));
+  for (const key of ['savings','expense','reserve']) {
+    for (const value of ['1,00','10,00','1,000,00','1,,000','1000,000','0,001','01,000','1,000.001','1,000.','1,000e1','-1,000','+1,000','¥1,000','1.000,50','1 000','100,000,000,000,000,000','9,999,999,999,999,999.999'])
+      assert.throws(() => run({[key]:value}), key + ': ' + value);
+  }
+  assert.throws(() => run({months:'1,000'}));
+});
