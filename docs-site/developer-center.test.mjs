@@ -138,4 +138,5 @@ test('three independent surfaces, reciprocal entrances, engineering has no API t
   const css=readFileSync(new URL('public/developers/site.css',import.meta.url),'utf8');
   assert.match(css,/\.product-tabs\{[^}]*overflow-x:auto/);assert.match(css,/minmax\(0,1fr\)/);
   assert.match(css,/@media\(max-width:540px\)/);
+  assert.match(css,/\.engineering #eng-products-title:lang\(en\)\{[^}]*overflow-wrap:break-word/,'English engineering heading has localized emergency wrapping');
 });
