@@ -225,7 +225,7 @@ for (const [page, html] of docs) {
     const card = html.match(/id="product-pass">([\s\S]*?)<\/section>/)?.[1];
     assert.ok(card?.includes('href="' + pass + '"'), label + ' Pass product entry');
     assert.doesNotMatch(card, /第二个独立产品|Independent product 02|github\.com\/hpoenixf\/fundlix-pass/i);
-    assert.match(card, chinese ? /仅合成数据实验.*未发布 npm/ : /synthetic-only experiment.*no npm release/);
+    assert.match(card, chinese ? /npm 实验预览已发布.*仅限合成数据.*非稳定生产版/ : /Public npm alpha preview.*synthetic-only.*not a stable production release/);
   }
   assert.ok(html.includes('<link rel="canonical" href="' + label + '">'), label);
   assert.ok(html.includes('hreflang="en" href="' + base + route + '"'), label);

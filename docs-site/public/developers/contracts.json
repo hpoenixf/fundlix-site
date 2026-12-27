@@ -385,15 +385,15 @@
       "repository": "hpoenixf/fundlix-pass",
       "repositoryId": 1511303979,
       "kind": "preview",
-      "commit": "6e69049a2a8de7d5bf3bd8b7cbc8f701d91490ad",
-      "tree": "5af00d887c3cbf4dd34b916d0dfac2eee0e0b227",
+      "commit": "2c320cdd7a56cdcd81a7a646569d3e14dd6a0823",
+      "tree": "30a1a7642a483b18fdc8a4c1573a8242f08b25c9",
       "documents": {
-        "README.md": "1b615d68a5ffffb23ec7d835d0fff79df7f97129",
-        "docs/records-and-sync.md": "aae8edbaa74830e899eac9636d962f9633a6c6f2",
+        "README.md": "4f4526faf1492e55b3b6e262b13e847cdb5c0a0a",
+        "docs/records-and-sync.md": "82c5823b88e5b3487a21f5fee8f38f90093ed089",
         "docs/conversation-import.md": "2f15835bcf6ea9fcb40767ceed792dfcf6004a8d",
-        "docs/mcp-stdio.md": "9e5ec4653c04e5f240c3c74e4551a35ddc8e0109",
-        "docs/security.md": "9cae516795733c185580230c499ffb227b5d36ce",
-        "package.json": "4983a2d9c70d1f9b904d8bc784ba0a8308f5ee5d",
+        "docs/mcp-stdio.md": "176c1ad99177b84882e3392801f1906402075727",
+        "docs/security.md": "36c8c743df8776993184217b1fde78732c2e4a5a",
+        "package.json": "c3a09dbc73124177f374b7b4b27c4125925fa494",
         "src/service/pass.mjs": "318a14a89037dc4c2166cbc726ab9f5bad27d865",
         "src/mcp/stdio.mjs": "0d762c01bd63aac3bf34b9ed5831c492c09a361c"
       },
@@ -437,6 +437,29 @@
           "fundlix-pass",
           "fundlix-pass-mcp"
         ]
+      },
+      "previewPackage": {
+        "name": "@fundlix/pass",
+        "version": "0.1.0-alpha.1",
+        "channel": "next",
+        "tarball": "https://registry.npmjs.org/@fundlix/pass/-/pass-0.1.0-alpha.1.tgz",
+        "integrity": "sha512-jvkcgtbYr1wvDzT252/fmqmfcSNoFauCW9Vo/zOTCkZhMj+8lg4DMr0s+JQ7LWBx/QCU/hbuireZVFlq2DEA1A==",
+        "exports": [
+          ".",
+          "./conversation-import",
+          "./financial-document",
+          "./references",
+          "./synthetic"
+        ],
+        "bins": [
+          "fundlix-pass",
+          "fundlix-pass-mcp"
+        ],
+        "declarations": [],
+        "apiDeclarations": [],
+        "evidence": "verified-tarball",
+        "sha256": "c5cd5b2130e10f32184c222d7fb1bbb41e2a36526bad55cf39c5a38f5cdc8cc6",
+        "manifestSha256": "c9d3b7ea44d3693968b346f1646ce623fd89bdcffa1c4a0a3f4dc8ac7172e95a"
       }
     },
     "devops": {

@@ -93,8 +93,8 @@ const overviewName = 'overview.txt';
 const passRepository = 'https://github.com/hpoenixf/fundlix-pass';
 const passUrl = lang => 'https://fundlix.net/pass/' + (lang === 'zh' ? '' : 'en/');
 const passSummary = lang => lang === 'zh'
-  ? '让记忆、家庭账本和保单记录跟着你，而不是跟着某个 AI。仅合成数据实验，未发布 npm。'
-  : 'Keep memories, household records and policies with you, not your AI. A synthetic-only experiment; no npm release.';
+  ? '让记忆、家庭账本和保单记录跟着你，而不是跟着某个 AI。npm 实验预览已发布，仅限合成数据，非稳定生产版。'
+  : 'Keep memories, household records and policies with you, not your AI. Public npm alpha preview; synthetic-only, not a stable production release.';
 const passCard = lang => section('Fundlix Pass',
   para(passSummary(lang)) + '<p class="actions">' + link(passUrl(lang), lang === 'zh' ? '查看 Pass 官网 →' : 'Explore the Pass website →', 'button') + '</p>', 'product-pass');
 const indexName = 'llms.txt';
@@ -1006,7 +1006,7 @@ function productIndex() {
   }
   lines.push('', '## Source and license / 源码与许可', '',
     item('Fundlix Agent', repository),
-    item('Fundlix Pass', passRepository, 'MIT, synthetic-only; not published to npm.'),
+    item('Fundlix Pass', passRepository, 'MIT, public npm alpha preview, synthetic-only; not a stable production release.'),
     item('Fundlix Data', dataRepository),
     item('Fundlix Eval', evalRepository),
     item('Fundlix Suite', suiteRepository),

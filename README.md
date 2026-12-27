@@ -26,7 +26,7 @@ application, financial algorithms, fixtures, account and runtime remain in
   App origins and the existing personal blog remain independent.
 - Pass is published as a separate bilingual product presentation at `/pass/` and `/pass/en/`.
   Only the eight exact public presentation files are included. Public MIT source,
-  synthetic-only experimental scope; no npm release or production data qualification.
+  synthetic-only public npm alpha preview; no stable production release or real-data qualification.
   No Pass runtime, private repository, account, credentials or data are included.
 
 The initial product source migration comes from Agent
