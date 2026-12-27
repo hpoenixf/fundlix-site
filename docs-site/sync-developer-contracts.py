@@ -25,6 +25,7 @@ CONTRACTS = HERE / "developer-contracts.json"
 PACKAGES = HERE / "package-versions.json"
 PIN = re.compile(r"[0-9a-f]{40}\Z")
 SEMVER = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\Z")
+ALPHA = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-alpha\.(0|[1-9]\d*)\Z")
 SRI = re.compile(r"sha512-[A-Za-z0-9+/]{86}==\Z")
 MAX_DOWNLOAD = 32 * 1024 * 1024
 
@@ -469,7 +470,106 @@ def qualify_release(cfg, before, get):
     return row
 
 
+def alpha_parts(version):
+    match = ALPHA.fullmatch(version) if isinstance(version, str) else None
+    require(match, "Pass next must be an alpha preview, not a stable release")
+    return tuple(map(int, match.groups()))
+
+
+def pass_preview_identity(cfg, meta):
+    version = meta.get("version")
+    alpha_parts(version)
+    require(meta.get("name") == "@fundlix/pass" and
+            meta.get("repository", {}).get("url", "").removeprefix("git+").removesuffix(".git") ==
+            "https://github.com/" + cfg["repository"], "Unexpected Pass npm identity")
+    dist = meta.get("dist", {})
+    tar = "https://registry.npmjs.org/@fundlix/pass/-/pass-" + version + ".tgz"
+    require(dist.get("tarball") == tar and SRI.fullmatch(dist.get("integrity", "")),
+            "Unexpected Pass npm artifact identity")
+    return version, tar, dist["integrity"]
+
+
+def verify_pass_source_bytes(cfg, commit, payload, manifest, bodies, get):
+    # Pass packs direct immutable source files, not generated artifacts. The
+    # tagged manifest alone cannot prove that the declared API bytes match
+    # its source. Reuse already verified document blobs; check every other
+    # explicit archived file against that exact commit, never main.
+    files = manifest.get("files")
+    require(isinstance(files, list) and len(files) == len(set(files)) and
+            all(normalized_path(path) == path for path in files),
+            "Pass package must declare exact direct source files")
+    allowed = set(files) | {"package.json", "README.md", "LICENSE"}
+    seen = set()
+    with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as archive:
+        for member in archive:
+            if member.isdir():
+                continue
+            path = member.name.removeprefix("package/")
+            require(member.isfile() and member.name == "package/" + path and path in allowed and
+                    path not in seen, "Unexpected Pass archive source member")
+            if path in bodies:
+                source = bodies[path]
+            else:
+                _, source = document(cfg["repository"], commit, path, get)
+            require(archive.extractfile(member).read() == source, "Pass archive source bytes differ: " + path)
+            seen.add(path)
+    require(seen == allowed, "Pass archive direct source members differ from manifest")
+
+
+def qualify_pass_preview(cfg, before, get):
+    # Pass is independently published on its alpha-only next channel. The first
+    # approved bootstrap has no managed Git tag; later previews must use the
+    # normal immutable v<alpha> tag. Never infer stable status from latest.
+    require(cfg["previewChannel"] == "next", "Unexpected Pass preview channel")
+    initial = cfg["initialPreview"]
+    next_meta = npm_metadata("pass", "next", get)
+    version, tar, integrity = pass_preview_identity(cfg, next_meta)
+    published = npm_metadata("pass", version, get)
+    fields, _ = surface(published)
+    require(pass_preview_identity(cfg, published) == (version, tar, integrity) and
+            surface(next_meta)[0] == fields, "Pass next and exact version disagree")
+    older = before.get("previewPackage")
+    require(alpha_parts(version) >= alpha_parts(older["version"] if older else initial["version"]),
+            "Pass preview downgrade")
+    if older and version == older["version"]:
+        require(tar == older["tarball"] and integrity == older["integrity"] and
+                all(older[k] == v for k, v in fields.items()), "Pass published preview mutated")
+        if version == initial["version"]:
+            require(before["commit"] == initial["sourceCommit"] and older["sha256"] == initial["sha256"],
+                    "Pass bootstrap source or artifact changed")
+        else:
+            require(tag_commit(cfg["repository"], "v" + version, get) == before["commit"],
+                    "Pass published preview tag moved")
+        return before
+    payload = get(tar)
+    artifact = verify_tar(payload, "@fundlix/pass", version, integrity, published)
+    if version == initial["version"]:
+        require(artifact["sha256"] == initial["sha256"], "Pass bootstrap artifact changed")
+        commit = initial["sourceCommit"]
+    else:
+        commit = tag_commit(cfg["repository"], "v" + version, get)
+    row, bodies = source_record(cfg, commit, get)
+    manifest = json.loads(bodies["package.json"])
+    require(manifest.get("name") == "@fundlix/pass" and manifest.get("version") == version and
+            manifest.get("private") is False and manifest.get("publishConfig", {}).get("tag") == "next" and
+            surface(manifest)[0] == fields and
+            hashlib.sha256(bodies["package.json"]).hexdigest() == artifact["manifestSha256"],
+            "Pass preview source and published archive differ")
+    verify_pass_source_bytes(cfg, commit, payload, manifest, bodies, get)
+    row["previewInterfaces"] = {k: fields[k] for k in ("exports", "bins")}
+    row["previewPackage"] = {"name": "@fundlix/pass", "version": version, "channel": "next",
+                             "tarball": tar, "integrity": integrity, **artifact}
+    final = npm_metadata("pass", "next", get)
+    require(pass_preview_identity(cfg, final) == (version, tar, integrity) and
+            surface(final)[0] == fields and (version == initial["version"] or
+            tag_commit(cfg["repository"], "v" + version, get) == commit),
+            "Pass next or tag moved while qualifying")
+    return row
+
+
 def qualify_preview(key, cfg, before, get):
+    if key == "pass":
+        return qualify_pass_preview(cfg, before, get)
     repo = cfg["repository"]
     current = api(repo, "git/ref/heads/main", get)["object"]
     require(current["type"] == "commit" and PIN.fullmatch(current["sha"]), "Invalid public preview source")
@@ -477,12 +577,6 @@ def qualify_preview(key, cfg, before, get):
     if commit == before["commit"]:
         return before
     row, bodies = source_record(cfg, commit, get)
-    if key == "pass":
-        pkg = json.loads(bodies["package.json"])
-        require(pkg.get("name") == "@fundlix/pass" and pkg.get("private") is True,
-                "Pass changed publication state; review before relabeling")
-        fields, _ = surface(pkg)
-        row["previewInterfaces"] = {k: fields[k] for k in ("exports", "bins")}
     # Changes that don't touch any indexed public contract do not generate PRs.
     if row["documents"] == before["documents"]:
         return before

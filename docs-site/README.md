@@ -44,7 +44,7 @@ The catalog defines public product identities, publication type, and the
 authoritative docs paths; the lock binds the exact source commit, tree and
 document blobs. Agent server and npm CLI are independent releases. Data, Eval
 and Suite use actual published npm API declarations, not similarly versioned
-source files on main. Pass and DevOps are explicitly source previews. The
+source files on main. Pass is an explicit alpha-only npm next preview; DevOps is a source preview. The
 architecture map for the server comes from its reviewed module-status JSON.
 Selected interfaces are generated from exact public code and declarations:
 published manifest exports/bin, named exports from verified package declaration
@@ -54,8 +54,8 @@ Agent's documented source application operations are checked against its exporte
 source façade, rather than labeling arbitrary internal functions as SDK APIs.
 Quick-start commands are selected from the exact repository tutorials; where the
 tutorial uses latest or an old example version, the command retains its documented
-form and substitutes the verified npm release version. Source previews never
-claim npm installation or real-data qualification. Each bounded excerpt and
+form and substitutes the verified npm release version. Pass uses a separate verified alpha next channel, not stable latest; source previews never
+claim stable releases or real-data qualification. Each bounded excerpt and
 guide is HTML-escaped and links to the complete immutable source. Registry
 declarations and verified archive bytes are labeled separately.
 

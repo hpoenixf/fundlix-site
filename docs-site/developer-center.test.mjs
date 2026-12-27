@@ -15,6 +15,9 @@ test('release channels retain exact stable / source-preview identities',()=>{
   assert.equal(data.products.cli.kind,'npm');
   assert.ok(data.products.cli.candidateArtifactSha256);
   assert.equal(data.products.pass.package,undefined);
+  assert.equal(data.products.pass.kind,'preview');
+  assert.equal(data.products.pass.previewPackage.channel,'next');
+  assert.match(data.products.pass.previewPackage.version,/^\d+\.\d+\.\d+-alpha\.\d+$/);
   assert.equal(data.products.devops.version,undefined);
   if(data.products.eval.version==='0.8.0')assert.deepEqual(data.products.eval.package.exports,['.','./core']);
   assert.deepEqual(developerProducts,['agent','data','eval','suite','pass','devops']);
@@ -23,7 +26,7 @@ test('release channels retain exact stable / source-preview identities',()=>{
 test('contract validation rejects unsupported package, guide, code and immutable identities',()=>{
   const alter=fn=>{const x=structuredClone(contracts);fn(x.products);assert.throws(()=>validateContracts(x));};
   alter(p=>p.eval.commit='main');alter(p=>p.eval.package.integrity='unknown');alter(p=>p.eval.package.tarball='https://other.invalid/eval.tgz');
-  alter(p=>p.pass.package={name:'@fundlix/pass'});alter(p=>delete p.data.documents['API.md']);alter(p=>p.data.version='unknown');
+  alter(p=>p.pass.package={name:'@fundlix/pass'});alter(p=>p.pass.previewPackage.version='1.0.0');alter(p=>p.pass.previewPackage.channel='latest');alter(p=>p.pass.previewPackage.sha256='0'.repeat(64));alter(p=>delete p.data.documents['API.md']);alter(p=>p.data.version='unknown');
   alter(p=>p.eval.guides[0].path='other.md');alter(p=>p.data.package.apiDeclarations[0].path='private.d.ts');
 });
 test('six static tabs; compact index never concatenates APIs; old anchors retained',()=>{
@@ -76,7 +79,7 @@ test('every direct product route has one active tab, same product locale, guides
     assert.ok(html.includes('GitHub ↗'));
   }
 });
-test('actual APIs and package pins appear only in their own product; source previews never pretend npm',()=>{
+test('actual APIs and package pins appear only in their own product; Pass alpha is not stable',()=>{
   const evalHtml=renderDeveloperCenter('en','eval');
   if(contracts.products.eval.version==='0.8.0')assert.doesNotMatch(evalHtml,/\.\/ordinary|@fundlix\/eval@0\.7\.5/);
   assert.match(evalHtml,/export function evaluate/);
@@ -84,10 +87,23 @@ test('actual APIs and package pins appear only in their own product; source prev
   assert.match(data,/list_data\(limit\?, cursor\?\)/);
   assert.match(data,/Selected named exports generated from verified archive declaration/);
   const pass=renderDeveloperCenter('en','pass');
-  assert.doesNotMatch(pass,/npmjs\.com|registry\.npmjs\.org|npm install @fundlix\/pass/);
+  assert.ok(pass.includes('npm install --save-exact --ignore-scripts @fundlix/pass@'+contracts.products.pass.previewPackage.version));
+  assert.match(pass,/experimental, not a stable production release/);
+  assert.ok(pass.includes(contracts.products.pass.previewPackage.integrity));
   assert.match(pass,/read_context\(\)/);assert.match(pass,/--synthetic --vault/);
   const ops=renderDeveloperCenter('en','devops');
   assert.doesNotMatch(ops,/npmjs\.com|registry\.npmjs\.org/);assert.match(ops,/export async function verifyArtifact/);
+});
+test('Pass bilingual npm preview uses exact version and never stable/default install',()=>{
+  const pkg=contracts.products.pass.previewPackage;
+  for(const lang of ['en','zh']){
+    const html=renderDeveloperCenter(lang,'pass');
+    assert.ok(html.includes('npm install --save-exact --ignore-scripts @fundlix/pass@'+pkg.version));
+    assert.ok(html.includes('https://www.npmjs.com/package/@fundlix/pass/v/'+pkg.version));
+    assert.ok(html.includes(pkg.integrity));
+    assert.match(html,lang==='zh'?/实验预览，不是稳定生产版/:/experimental, not a stable production release/);
+    assert.doesNotMatch(html,/@fundlix\/pass@latest/);
+  }
 });
 test('source release and preview quickstarts acquire exact pinned sources before local steps',()=>{
   for(const lang of ['en','zh'])for(const key of ['agent','pass','devops']){
@@ -96,7 +112,8 @@ test('source release and preview quickstarts acquire exact pinned sources before
     const code=esc(['git clone --no-checkout https://github.com/'+row.repository+'.git','cd '+row.repository.split('/')[1],
       'git checkout --detach '+row.commit].join(' && \\\n  '));
     assert.ok(start.includes(code));assert.ok(start.indexOf(code)<start.indexOf(esc(row.guides[0].commands[0])));
-    assert.doesNotMatch(start,/git checkout (main|master|latest)|npm install/);
+    assert.doesNotMatch(start,/git checkout (main|master|latest)/);
+    if(key!=='pass')assert.doesNotMatch(start,/npm install/);
     if(key==='agent'){
       const cli=html.split('id="developer-cli-start"')[1].split('id="developer-cli-api"')[0];
       assert.doesNotMatch(cli,/git clone|git checkout/);
@@ -104,6 +121,10 @@ test('source release and preview quickstarts acquire exact pinned sources before
     }
     const changed=structuredClone(contracts);changed.products[key].commit='a'.repeat(40);
     if(row.kind==='release')changed.products[key].releaseCommit=changed.products[key].commit;
+    if(key==='pass'){
+      const version='99.0.0-alpha.2';changed.products.pass.previewPackage.version=version;
+      changed.products.pass.previewPackage.tarball='https://registry.npmjs.org/@fundlix/pass/-/pass-'+version+'.tgz';
+    }
     const regenerated=renderDeveloperCenter(lang,key,changed);
     assert.ok(regenerated.includes('git checkout --detach '+'a'.repeat(40)));
     assert.doesNotMatch(regenerated,new RegExp('git checkout --detach '+row.commit));

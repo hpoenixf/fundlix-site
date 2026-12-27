@@ -7,6 +7,7 @@ import { shareMetadata } from './share-metadata.mjs';
 const pin = /^[0-9a-f]{40}$/;
 const hex = /^[0-9a-f]{64}$/;
 const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const alpha = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-alpha\.(0|[1-9]\d*)$/;
 const sri = /^sha512-[A-Za-z0-9+/]{86}==$/;
 const safeToken = /^[A-Za-z0-9@_./-]+$/;
 export function validateContracts(data = contracts, configs = catalog, pins = versions) {
@@ -39,7 +40,31 @@ export function validateContracts(data = contracts, configs = catalog, pins = ve
           assert.ok(Array.isArray(row.previewInterfaces[name]));
           for (const value of row.previewInterfaces[name]) assert.match(value,safeToken);
         }
-      }
+        const pkg = row.previewPackage;
+        assert.equal(pkg.name, '@fundlix/pass');
+        assert.match(pkg.version, alpha);
+        assert.equal(pkg.channel, 'next');
+        assert.equal(pkg.tarball, 'https://registry.npmjs.org/@fundlix/pass/-/pass-' + pkg.version + '.tgz');
+        assert.match(pkg.integrity, sri);
+        assert.match(pkg.sha256, hex);
+        assert.match(pkg.manifestSha256, hex);
+        assert.equal(pkg.evidence, 'verified-tarball');
+        for (const name of ['exports', 'bins', 'declarations']) {
+          assert.ok(Array.isArray(pkg[name]));
+          assert.deepEqual(pkg[name], [...new Set(pkg[name])].sort());
+          for (const value of pkg[name]) assert.match(value,safeToken);
+        }
+        for (const name of ['exports','bins']) assert.deepEqual(pkg[name],row.previewInterfaces[name]);
+        for(const declaration of pkg.apiDeclarations??[]) {
+          assert.ok(pkg.declarations.includes(declaration.path));
+          assert.match(declaration.sha256,hex);
+          assert.ok(declaration.names.length<=16 && declaration.names.every(name=>/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name)));
+        }
+        if (pkg.version === cfg.initialPreview.version) {
+          assert.equal(row.commit,cfg.initialPreview.sourceCommit);
+          assert.equal(pkg.sha256,cfg.initialPreview.sha256);
+        }
+      } else assert.equal(row.previewPackage, undefined);
       continue;
     }
     assert.match(row.version, stable);
@@ -100,7 +125,7 @@ const relative=(from,to)=> {
   const path='../'.repeat(a.length)+(b.join('/')+(to.endsWith('/')&&b.length?'/':''))||'./';
   return path+(hash?'#'+hash:'');
 };
-const state=(row,lang)=>row.kind==='preview'?(lang==='zh'?'源码预览':'Source preview'):
+const state=(row,lang)=>row.previewPackage?('npm '+row.previewPackage.version+' · '+(lang==='zh'?'实验预览':'preview')):row.kind==='preview'?(lang==='zh'?'源码预览':'Source preview'):
   (row.kind==='npm'?'npm':'Server')+' '+row.version;
 const heading=(id,title,body)=>'<section class="doc-section" id="'+esc(id)+'"><h2>'+esc(title)+'</h2>'+body+'</section>';
 const card=(title,body)=>'<article class="doc-card"><h3>'+esc(title)+'</h3>'+body+'</article>';
@@ -124,7 +149,8 @@ window.addEventListener('hashchange', sync);
 
 function channelContent(lang,key,row,cfg,multi){
   const zh=lang==='zh',t=(en,cn)=>zh?cn:en,blob='https://github.com/'+cfg.repository+'/blob/'+row.commit+'/',repo='https://github.com/'+cfg.repository;
-  const pkg=row.package;
+  const pkg=row.package??row.previewPackage;
+  const packageVersion=row.version??row.previewPackage?.version;
   const prefix='developer-'+key;
   // Source-level release and preview channels need an exact checkout before local guides.
   // Repository and commit are validated above; no floating branch, install or service startup.
@@ -132,8 +158,14 @@ function channelContent(lang,key,row,cfg,multi){
     p(t('Run in a new empty parent directory. This only downloads and checks out the pinned source.','在新建空目录中执行；仅下载并检出锁定的源码。'))+
     '<pre><code>'+esc(['git clone --no-checkout '+repo+'.git','cd '+cfg.repository.split('/')[1],
       'git checkout --detach '+row.commit].join(' && \\\n  '))+'</code></pre>'):'';
+  const previewInstall=row.previewPackage?card(t('Install the published alpha','安装已发布的 alpha 预览'),
+    p(t('Linux and Node 24.24.0, in a new fixture directory only. The npm next channel is experimental, not a stable production release. Do not enter real personal data or credentials.',
+      '在 Linux / Node 24.24.0 的新建合成数据目录中使用。npm next 是实验预览，不是稳定生产版；不要输入真实个人数据或凭据。'))+
+    '<pre><code>'+esc(['mkdir pass-preview && cd pass-preview','npm init -y',
+      'npm install --save-exact --ignore-scripts @fundlix/pass@'+packageVersion,
+      './node_modules/.bin/fundlix-pass --help'].join('\n'))+'</code></pre>'):'';
   const guide=heading(prefix+'-start',t('Quick start & initialization','快速开始与初始化'),
-    checkout+row.guides.map((g,n)=>card(cfg.guides[n].label[Number(zh)],
+    previewInstall+checkout+row.guides.map((g,n)=>card(cfg.guides[n].label[Number(zh)],
       p(cfg.guides[n].note[Number(zh)])+'<pre><code>'+esc(g.commands.join('\n'))+'</code></pre>'+
       '<p>'+a(blob+g.path,t('Full versioned tutorial ↗','完整版本教程 ↗'))+'</p>')).join(''));
   const packageAPI=pkg?card(pkg.name,
@@ -143,9 +175,9 @@ function channelContent(lang,key,row,cfg,multi){
       '<dl class="kv"><dt>'+t('SDK exports','SDK 导出')+'</dt><dd>'+(codes(pkg.exports)||t('Not declared','未声明'))+'</dd><dt>'+t('CLI binaries','CLI 命令')+'</dt><dd>'+(codes(pkg.bins)||t('Not declared','未声明'))+'</dd>'+
       (pkg.declarations.length?'<dt>'+t('Type declarations','类型声明')+'</dt><dd>'+codes(pkg.declarations)+'</dd>':'')+'</dl>'+
       (pkg.apiDeclarations??[]).map(entry=>'<p class="evidence">'+t('Selected named exports generated from verified archive declaration','由已校验包声明生成的具名导出选摘')+' · <code>'+esc(entry.path)+'</code></p><div class="symbols">'+codes(entry.names)+'</div>').join('')+
-      '<p>'+a('https://www.npmjs.com/package/'+pkg.name+'/v/'+row.version,t('Exact npm version','确切 npm 版本'))+' · '+a(pkg.tarball,t('Download package','下载确切包'))+'</p>'+
+      '<p>'+a('https://www.npmjs.com/package/'+pkg.name+'/v/'+packageVersion,t('Exact npm version','确切 npm 版本'))+' · '+a(pkg.tarball,t('Download package','下载确切包'))+'</p>'+
       '<details><summary>'+t('Package integrity','包完整性凭据')+'</summary><p><code>'+esc(pkg.integrity)+'</code></p></details>'):'';
-  const preview=row.previewInterfaces?card(t('Source interface declarations, not npm','源码接口声明，非 npm'),
+  const preview=row.previewInterfaces&&!row.previewPackage?card(t('Source interface declarations, not npm','源码接口声明，非 npm'),
     '<dl class="kv"><dt>'+t('Source exports','源码导出')+'</dt><dd>'+codes(row.previewInterfaces.exports)+'</dd><dt>'+t('CLI entry points','CLI 入口')+'</dt><dd>'+codes(row.previewInterfaces.bins)+'</dd></dl>'):'';
   const api=heading(prefix+'-api',t('API, CLI & MCP','API、CLI 与 MCP'),
     packageAPI+preview+row.excerpts.map((group,n)=>card(cfg.excerpts[n].label[Number(zh)],

@@ -224,7 +224,7 @@ export const copy = {
       ],
       [
         'Explore portable data and memory',
-        'Fundlix Pass has a local synthetic-data preview of portable records and memories. It is not a released npm package, production vault or remote synchronization service. Do not use real personal data or credentials.'
+        'Fundlix Pass has a local synthetic-data preview of portable records and memories. An npm alpha preview is published; it is not a stable production vault or remote synchronization service. Do not use real personal data or credentials.'
       ],
       [
         'One long-term wealth and life plan',
@@ -475,7 +475,7 @@ export const copy = {
       ],
       [
         '探索数据和记忆如何跟着自己',
-        'Fundlix Pass 目前只有本地合成数据示例，可以探索记录和记忆的迁移。未发行 npm，也不是生产级保险库或远程同步服务。不要放入真实个人资料或凭据。'
+        'Fundlix Pass 目前只有本地合成数据示例，可以探索记录和记忆的迁移。已发行 npm alpha 实验版，不是稳定生产级保险库或远程同步服务。不要放入真实个人资料或凭据。'
       ],
       [
         '把长期财富规划和人生选择连起来',

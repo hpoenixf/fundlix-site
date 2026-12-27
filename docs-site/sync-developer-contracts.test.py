@@ -168,11 +168,114 @@ class TestQualification(unittest.TestCase):
         self.assertEqual(sync.declaration_entries(b"export { readFund, type FundSource } from './fund.mts';\nexport function query(): string;"),["readFund","query"])
 
     def test_preview_no_change_is_idempotent(self):
-        before=lock["products"]["pass"]
+        before=lock["products"]["devops"]
         def get(url):
             self.assertIn("git/ref/heads/main",url)
             return json.dumps({"object":{"type":"commit","sha":before["commit"]}}).encode()
+        self.assertEqual(sync.qualify_preview("devops",catalog["devops"],before,get),before)
+
+    def test_pass_next_noop_metadata_only_and_refuses_stable_or_mutated_version(self):
+        before=copy.deepcopy(lock["products"]["pass"])
+        pkg=before["previewPackage"]
+        meta={"name":"@fundlix/pass","version":pkg["version"],"repository":{"url":"git+https://github.com/hpoenixf/fundlix-pass.git"},
+              "dist":{"tarball":pkg["tarball"],"integrity":pkg["integrity"]},
+              "exports":{n:"./src/example.mjs" for n in pkg["exports"]},
+              "bin":{n:"./src/example.mjs" for n in pkg["bins"]}}
+        calls=[]
+        def get(u):
+            calls.append(u);return json.dumps(meta).encode()
         self.assertEqual(sync.qualify_preview("pass",catalog["pass"],before,get),before)
+        self.assertEqual(len(calls),2)
+        self.assertTrue(calls[0].endswith("/next") and calls[1].endswith("/"+pkg["version"]))
+        for change in ({"version":"1.0.0"},{"dist":{"tarball":pkg["tarball"],"integrity":"unknown"}},
+                       {"exports":{".":"./src/example.mjs"}}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                sync.qualify_pass_preview(catalog["pass"],before,lambda _:json.dumps({**meta,**change}).encode())
+
+    def test_pass_initial_bootstrap_cannot_accept_different_artifact(self):
+        before={**lock["products"]["pass"]}
+        before.pop("previewPackage")
+        cfg=catalog["pass"]
+        version=cfg["initialPreview"]["version"]
+        manifest={"name":"@fundlix/pass","version":version,"private":False,"exports":{".":"./index.mjs"}}
+        payload,integrity=archive(manifest,{"package/index.mjs":b"not the approved archive"})
+        tar="https://registry.npmjs.org/@fundlix/pass/-/pass-"+version+".tgz"
+        meta={**manifest,"repository":{"url":"git+https://github.com/hpoenixf/fundlix-pass.git"},
+              "dist":{"tarball":tar,"integrity":integrity}}
+        def get(url):
+            if url.endswith('/next') or url.endswith('/'+version):return json.dumps(meta).encode()
+            if url==tar:return payload
+            self.fail("unapproved source lookup "+url)
+        with self.assertRaisesRegex(ValueError,"bootstrap artifact changed"):
+            sync.qualify_pass_preview(cfg,before,get)
+
+    def pass_future_fixture(self, changed=False):
+        before=copy.deepcopy(lock["products"]["pass"])
+        cfg={**catalog["pass"],"docs":[["Manifest","Manifest","package.json"]],"excerpts":[],"guides":[]}
+        version="99.0.0-alpha.2"
+        manifest={"name":"@fundlix/pass","version":version,"private":False,"publishConfig":{"tag":"next"},
+                  "files":["src/service/pass.mjs","src/cli.mjs","docs/security.md"],
+                  "exports":{".":"./src/service/pass.mjs"},"bin":{"fundlix-pass":"./src/cli.mjs"}}
+        src={"package.json":json.dumps(manifest).encode(),"src/service/pass.mjs":b"fixture source",
+             "src/cli.mjs":b"fixture cli","docs/security.md":b"fixture bounds",
+             "README.md":b"fixture readme","LICENSE":b"fixture license"}
+        members={"package/"+path:body for path,body in src.items() if path!="package.json"}
+        if changed:members["package/src/service/pass.mjs"]=b"changed actual npm source"
+        payload,integrity=archive(manifest,members)
+        tar="https://registry.npmjs.org/@fundlix/pass/-/pass-"+version+".tgz"
+        meta={**manifest,"repository":{"url":"git+https://github.com/hpoenixf/fundlix-pass.git"},
+              "dist":{"tarball":tar,"integrity":integrity}}
+        commit="a"*40;tree="b"*40
+        calls=[]
+        def get(url):
+            calls.append(url)
+            if url.endswith('/next') or url.endswith('/'+version):return json.dumps(meta).encode()
+            if url==tar:return payload
+            if '/git/ref/tags/v'+version in url:return json.dumps({"object":{"type":"commit","sha":commit}}).encode()
+            if '/git/commits/'+commit in url:return json.dumps({"sha":commit,"tree":{"sha":tree}}).encode()
+            if '/contents/' in url and url.endswith('?ref='+commit):
+                path=url.split('/contents/',1)[1].split('?',1)[0]
+                raw=src[path]
+                sha=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+                return json.dumps({"path":path,"type":"file","encoding":"base64","sha":sha,
+                                   "content":base64.b64encode(raw).decode()}).encode()
+            self.fail(url)
+        return before,cfg,version,commit,tar,payload,meta,calls,get,src
+
+    def test_pass_future_alpha_binds_exact_tag_and_archive_manifest(self):
+        before,cfg,version,commit,tar,payload,_,calls,get,src=self.pass_future_fixture()
+        qualified=sync.qualify_pass_preview(cfg,before,get)
+        self.assertEqual(qualified["commit"],commit)
+        self.assertEqual(qualified["kind"],"preview")
+        self.assertEqual(qualified["previewPackage"]["version"],version)
+        self.assertEqual(qualified["previewPackage"]["sha256"],hashlib.sha256(payload).hexdigest())
+        self.assertNotIn("version",qualified)
+        self.assertEqual(calls.count(tar),1)
+        self.assertEqual(sum('/git/ref/tags/' in u for u in calls),2)
+        self.assertEqual({u.split('/contents/',1)[1].split('?',1)[0] for u in calls if '/contents/' in u},set(src))
+
+    def test_pass_future_alpha_refuses_modified_npm_source_with_same_manifest_and_tag(self):
+        before,cfg,_,_,_,_,_,_,get,_=self.pass_future_fixture(changed=True)
+        with self.assertRaisesRegex(ValueError,"Pass archive source bytes differ"):
+            sync.qualify_pass_preview(cfg,before,get)
+
+    def test_pass_future_alpha_same_version_requires_the_original_tag(self):
+        before,cfg,version,commit,_,_,meta,_,get,_=self.pass_future_fixture()
+        qualified=sync.qualify_pass_preview(cfg,before,get)
+        calls=[]
+        def read_noop(url):
+            calls.append(url)
+            if url.endswith('/next') or url.endswith('/'+version):return json.dumps(meta).encode()
+            if '/git/ref/tags/v'+version in url:return json.dumps({"object":{"type":"commit","sha":commit}}).encode()
+            self.fail(url)
+        def moved(url):
+            if url.endswith('/next') or url.endswith('/'+version):return json.dumps(meta).encode()
+            if '/git/ref/tags/v'+version in url:return json.dumps({"object":{"type":"commit","sha":"c"*40}}).encode()
+            self.fail(url)
+        with self.assertRaisesRegex(ValueError,"Pass published preview tag moved"):
+            sync.qualify_pass_preview(cfg,qualified,moved)
+        self.assertEqual(sync.qualify_pass_preview(cfg,qualified,read_noop),qualified)
+        self.assertEqual(len(calls),3)
 
     def test_server_same_version_requires_exact_old_tag(self):
         before=lock["products"]["agent"]

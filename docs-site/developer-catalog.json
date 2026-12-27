@@ -515,8 +515,8 @@
       ]
     ],
     "summary": [
-      "Synthetic-only source preview. No released npm package, real-data qualification or credential vault.",
-      "仅合成数据的源码预览；尚未发布 npm，未完成真实数据安全资格，也不是凭证保险库。"
+      "Public npm alpha preview for local synthetic data only. No stable production release, real-data qualification or credential vault.",
+      "已公开 npm alpha 预览，仅限本地合成数据；无稳定生产版、真实数据安全资格或凭证保险库。"
     ],
     "repositoryId": 1511303979,
     "excerpts": [
@@ -554,11 +554,17 @@
           "^node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo verify$"
         ],
         "note": [
-          "From the exact source checkout, Node 24.24.0 on a local Linux filesystem; new fixture directory only. No released package, no real personal data or credentials.",
-          "在确切源码检出目录、Node 24.24.0/Linux 本地文件系统运行；仅限新建合成目录。未发行 npm，不输入真实个人数据或凭据。"
+          "From the exact source checkout, Node 24.24.0 on a local Linux filesystem; new fixture directory only. No real personal data or credentials.",
+          "在确切源码检出目录、Node 24.24.0/Linux 本地文件系统运行；仅限新建合成目录。不输入真实个人数据或凭据。"
         ]
       }
-    ]
+    ],
+    "previewChannel": "next",
+    "initialPreview": {
+      "version": "0.1.0-alpha.1",
+      "sourceCommit": "2c320cdd7a56cdcd81a7a646569d3e14dd6a0823",
+      "sha256": "c5cd5b2130e10f32184c222d7fb1bbb41e2a36526bad55cf39c5a38f5cdc8cc6"
+    }
   },
   "devops": {
     "title": "Fundlix DevOps",
