@@ -75,8 +75,8 @@ def check():
                           else "https://fundlix.net/developers/pass/")
         assert links.count(developer_docs) == 1
         visible = " ".join(parsed.texts)
-        for phrase in (["MIT", "仅合成数据", "npm 实验预览已发布", "尚无稳定生产版", "凭证功能尚未支持", "不要输入真实个人资料"] if lang == "zh-CN"
-                       else ["MIT", "Synthetic-only", "public npm alpha preview", "No stable production release", "Credentials are not supported", "do not enter real personal data"]):
+        for phrase in (["MIT", "仅合成数据", "npm 实验预览已发布", "尚无稳定生产版", "凭证功能尚未支持", "不要输入真实个人资料", "演示密钥公开可推导", "不能保护真实资料"] if lang == "zh-CN"
+                       else ["MIT", "Synthetic-only", "public npm alpha preview", "No stable production release", "Credentials are not supported", "do not enter real personal data", "demo key is publicly derivable", "does not protect real data"]):
             assert phrase.casefold() in visible.casefold(), (relative, phrase)
         assert "0.1.0-alpha.1" in visible
         assert not re.search(r"仓库仍为私有|仓库私有|repository (?:is|remains) private|AGY/Gemini|Ant Fund|蚂蚁基金|第二个产品|第二个独立产品|产品\s*02|product\s*02|四层架构|four.layer|工程设计|engineering design|stdio MCP|Node.js|npm test", visible, re.I)

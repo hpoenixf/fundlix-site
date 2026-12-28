@@ -15,7 +15,7 @@
       "developers/devops/index.html": "77f74713ac209484d9c61c2959bab79d09299dfe54f1521899797380079adfa6",
       "developers/eval/index.html": "2fd08e4b46b173e31a7c1fe8f31ee126510654c5126c813ca28d750cea34697a",
       "developers/index.html": "927dbaf4064adaebee18420f5cca58bf169c8919abe080a1e85b06e4cf9407a2",
-      "developers/pass/index.html": "6b6a61918462d7e5fa6f565b67169301a5d7be2f55856f3f67cbc61be48dcbd9",
+      "developers/pass/index.html": "360dfd12dab75f5d8cc160df0372a81e76f4ca25bca304c3ca58b6eb4644a06f",
       "developers/site.css": "25cde91cc5fb6a24a20b3f33bd6d5d662ea0f61f3ae32443a4ba1cee8238ddc8",
       "developers/suite/index.html": "3e33e7cb5081244cdc16d4232ea274fb4afdf5405adc5f02f312afbb159ae0a7",
       "docs.css": "c581170e1fd234eb977b84e514c139be09facc4cabbc4ea4f406dc4898a2b399",
@@ -37,7 +37,7 @@
       "zh-CN/developers/devops/index.html": "1bd13fc40345958bb7fc08916615a7e5df0d2609a85ba1f3a87784379d6778ea",
       "zh-CN/developers/eval/index.html": "9950f7d721b5d7b7c15f4d192e12f1d0688e60c1011aa47800bbd706e0586eaf",
       "zh-CN/developers/index.html": "23bdf2d031fd262bede7e044fabdc670d4ac2b51beafc66da530d92f893a7b0e",
-      "zh-CN/developers/pass/index.html": "19c76c09906de622427c6a2edd5c66f32e10f82f32743cbc28c9cc5a746939af",
+      "zh-CN/developers/pass/index.html": "6ffefce7897540a1d1fbb57c99a79917a7b02dc7a0fd78ddf37afbf46c0a2b09",
       "zh-CN/developers/suite/index.html": "2040c2a70b5f9bb5d73bcbf951bb85a3ed1fd105ddd09dd388b4d87cb8c1ab06",
       "zh-CN/engineering/index.html": "1062cdc10d1ede40d4e069d276ab10b4a0f91a0a10cf2c3884929ef0befd3824",
       "zh-CN/eval/index.html": "69735f7f1e7b8224358062da3d7cac13f019ee2539f07c6b5b26212422ff1764",
@@ -69,8 +69,8 @@
       "assets/icons.svg": "b4af6e30f96d36d675d3b0a60bc8390ef2b3add86dddea29bd5ae1b13c23d7a9",
       "assets/pass-mark.svg": "0e85a56894a840f0d00a1840cb2a6cc59196b4e02b5b954e8b64a7b6130ba06d",
       "assets/pass.css": "2493e9f63fff09f0e153edc9c6e3aaa1030664bdb892101c0bd49116414e06b1",
-      "en/index.html": "57ead8128722a4444f81e51bd54ca04aa0242da402e70937b52629d61ecbb966",
-      "index.html": "4f0bf5f831d341510b8c54417a004298d2e5679e24d55271c9226dd5e2227de3",
+      "en/index.html": "da086ef05098a4ea68796310523e84f4b1b40f59cdef5ed7f320c9580ae42176",
+      "index.html": "ce9d32266ba418cb2a914e4bee685fc94136d7f78e78c34d5d39a81c31caddd6",
       "sitemap.xml": "3f852de0da9a97db7bb2eddce11812e7c43f31a9b5c85b54ab6646ed308720d0"
     }
   }
