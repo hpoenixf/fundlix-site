@@ -67,7 +67,7 @@ function contours() {
     Array.from({length: 38}, (_,i) => `<path d="M-40 ${476+i*7}C510 ${790-i*5} 694 ${-45+i*18} 1030 ${214+i*7}S1340 ${375-i*16} 1490 ${62+i*9}"/>`).join('') + '</svg>';
 }
 
-export function welcome(lang, c, inner, prefix, starLink, link) {
+export function welcome(lang, c, inner, prefix, link) {
   const t = translate(lang);
   const [headline, description] = c.headings[0];
   const split = headline.indexOf(lang === 'zh' ? '，' : '. ') + 1;
@@ -75,8 +75,7 @@ export function welcome(lang, c, inner, prefix, starLink, link) {
     <div class="pitch"><div class="eyebrow">${c.about}</div>
     <h1>${headline.slice(0,split).trimEnd()} <em>${headline.slice(split).trimStart()}</em></h1>
     <p>${description}</p>
-    <div class="actions">${link(inner(2) + '#' + householdRoute, t('试算我的备用金','Calculate my cash buffer') + ' →','button primary')}
-      ${starLink}</div>
+    <div class="actions">${link(inner(2) + '#' + householdRoute, t('试算我的备用金','Calculate my cash buffer') + ' →','button primary')}</div>
     <a class="proof-link" href="${inner(2)}#${trialRoute}">${t('我的基金涨了，为什么还跑输指数？','My fund gained. Why did it lag the index?')} →</a>
     <a class="proof-link" href="#investing-questions">${t('看看更多家庭问题','Explore more household questions')} →</a>
     <small>${t('在浏览器直接试算，不用安装、登录或 Key。输入不上传。','Calculate in your browser. No install, account or API key. Your inputs are not uploaded.')}</small></div>

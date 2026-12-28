@@ -186,10 +186,10 @@ export const copy = {
       'Full workspace setup'
     ],
     terminal: [
-      'Run four samples in your terminal',
+      'Compare two synthetic documents in your terminal',
       'Use npm with Node.js 24.24.0 or another supported version. Run the pinned package in an empty directory. The first install needs npm access; the demo itself needs no model key, database, or source build.',
-      'Open the four synthetic reports under runs/. These are examples, not answers to your own questions.',
-      'Verify the anonymous npm installation',
+      'Open the saved synthetic document-comparison report under runs/. Use the current CLI guide for other offline examples; this is not an answer to your own question.',
+      'Historical npm installation evidence',
       'Have a trusted text-layer PDF? The separate local rehearsal checks the selected file and its manifest. It does not upload it, answer a question, or generate a report.',
       'Check one local PDF manifest',
       'For contributors: build and run from source',
@@ -437,10 +437,10 @@ export const copy = {
       '工作台完整步骤'
     ],
     terminal: [
-      '在终端跑四份离线样例',
+      '在终端比较两份合成文档',
       '准备 npm 和 Node.js 24.24.0（或其他受支持版本），在空目录运行固定版本。首次安装要访问 npm；演示无需模型密钥、数据库或源码构建。',
-      '在 runs/ 下打开四份合成报告。它们是样例，不是对你自己问题的回答。',
-      '查看 npm 匿名安装验证',
+      '在 runs/ 下打开这份合成文档比较报告。更多离线示例见当前 CLI 指南；这不是对你自己的问题作答。',
+      '历史 npm 安装验证',
       '有可信且带文字层的 PDF？单独做本地演练，只核对选中的文件和清单，不上传、不回答问题，也不生成报告。',
       '核对一份本地 PDF 的清单',
       '贡献者：从源码构建和运行',

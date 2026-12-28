@@ -76,7 +76,7 @@ test('every direct product route has one active tab, same product locale, guides
       }
     }
     for(const other of Object.keys(catalog).filter(k=>!keys.includes(k)))assert.doesNotMatch(html,new RegExp('id="developer-'+other+'(?:-start|-api|-architecture)?"'));
-    assert.ok(html.includes('GitHub ↗'));
+    assert.match(html,new RegExp('class="site-star" href="https://github.com/'+catalog[product].repository+'"'))
   }
 });
 test('actual APIs and package pins appear only in their own product; Pass alpha is not stable',()=>{

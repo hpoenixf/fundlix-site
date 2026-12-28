@@ -363,3 +363,16 @@ thead th{font-size:.88rem}
 #household-reset{min-height:44px}
 .household [hidden]{display:none}
 @media(max-width:520px){.household-fields,.household-results dl{gap:.65rem}.household-results dl>div{padding:.7rem}.household-fields input{box-sizing:border-box}}
+
+/* One clear, keyboard-accessible repository Star action, outside the collapsed menu. */
+.utilities .site-star,.utilities a.site-star[href^="https:"]{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-width:44px;min-height:44px;padding:.42rem .72rem;border:1px solid #b87b22;border-radius:8px;background:#fff1ca;color:#624200;font-weight:750;line-height:1.2;white-space:nowrap;text-decoration:none}
+.utilities .site-star:hover{background:#ffe6a0;text-decoration:none}
+.star-icon{font-size:1rem;color:#925b05}
+.star-compact{display:none}
+.product-update{border-left:3px solid #b4d5c9;padding:.65rem .85rem;background:var(--sky);font-size:.88rem;line-height:1.6;margin:0 0 1.15rem;color:var(--sub)}
+.product-update strong{color:var(--ink)}
+.version-note{white-space:normal}
+@media(max-width:1080px){.head{gap:.7rem}.utilities{gap:.6rem}}
+@media(max-width:940px){.utilities .site-star{order:2}}
+@media(max-width:700px){.utilities .site-star .star-wide{display:none}.utilities .site-star .star-compact{display:inline}.utilities .site-star{padding:.45rem .55rem;font-size:.82rem}.utilities,.head{gap:.38rem}}
+@media(max-width:395px){.brand img{width:88px}.utilities .site-star{padding:.42rem .43rem}.menu-toggle{padding:.45rem .55rem}.head,.utilities{gap:.3rem}}

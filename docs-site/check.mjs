@@ -4,7 +4,8 @@ import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { copy, navOrder, packages, slugs } from './content.mjs';
-import { developerRoutes, developerPublicFiles } from './developer-center.mjs';
+import { repositories, sourceActivity } from './product-updates.mjs';
+import { developerRoutes, developerPublicFiles, validateContracts } from './developer-center.mjs';
 import { householdRoute } from './household-trial.mjs';
 import { readingPilot } from './reading-pilot.mjs';
 import { checkedIvvDisclosure, ivvEvidenceId, ivvRoute } from './ivv-disclosure.mjs';
@@ -54,6 +55,23 @@ const titleSet = new Set();
 const descriptionSet = new Set();
 for (const [page, html] of docs) {
   const special=page.replace(/^zh-CN\//,'');
+  const header=html.split('</header>')[0];
+  const productKey = special.startsWith('developers/')
+    ? special.split('/')[1] || 'site'
+    : special==='engineering/' ? 'site' : ['data/','eval/','suite/'].includes(special) ? special.slice(0,-1) : 'agent';
+  const stars=[...header.matchAll(/<a class="site-star" href="([^"]+)" aria-label="([^"]+)"/g)];
+  assert.equal(stars.length,1,page+' one prominent header Star');
+  assert.equal(stars[0][1],repositories[productKey],page+' Star targets correct product');
+  assert.match(stars[0][2],/Star/);
+  if(special==='engineering/'){
+    for(const key of ['data','eval','suite','devops']){
+      assert.ok(html.includes('class="site-star site-star-small" href="'+repositories[key]+'"'),page+' product Star '+key);
+      assert.ok(html.includes(repositories[key]+'/commit/'+sourceActivity[key].commit),page+' source-only change '+key);
+    }
+  }else if(special.startsWith('developers/')&&productKey!=='site'||['product/','data/','eval/','suite/'].includes(special)){
+    assert.ok(html.includes(repositories[productKey]+'/commit/'+sourceActivity[productKey].commit),page+' exact source-only change');
+    assert.ok(html.includes(page.startsWith('zh-CN/')?'源码进展（未随上述发行上线）':'Source update (not a new release)'),page+' source activity explicitly not release');
+  }
   if(special.startsWith('developers/')||special==='engineering/'){
     const chinese=page.startsWith(zh),label=base+page;
     assert.ok(html.includes('<link rel="canonical" href="'+label+'">'),'special canonical '+page);
@@ -112,13 +130,8 @@ for (const [page, html] of docs) {
       'Adjacent repeated live research setup title: ' + label);
   }
   if (route === '' || route === 'try/') {
-    const star = chinese ? '☆ 去 GitHub 点 Star' : '☆ Star on GitHub';
-    const button = '<a href="https://github.com/hpoenixf/fundlix" class="button">' + star + '</a>';
     const main = html.split('<main id="content">')[1].split('</main>')[0];
-    assert.equal(main.split(button).length - 1, 1, 'Star link in main content: ' + label);
-    const scenarios = main.indexOf('id="' + (route ? trialRoute : 'investing-questions') + '"');
-    assert.ok(scenarios >= 0 && (route ? main.indexOf(button) > scenarios : main.indexOf(button) < scenarios),
-      'Star placement: ' + label);
+    assert.doesNotMatch(main,/☆ (?:去 GitHub 点 Star|Star on GitHub)/u,'Header makes duplicate main Star unnecessary: '+label);
   }
   const scripts = [...html.matchAll(/<script type="module" src="([^"]+)"><\/script>/g)];
   assert.deepEqual(scripts.map(([, src]) => new URL(src, label).href),
@@ -127,6 +140,9 @@ for (const [page, html] of docs) {
     assert.doesNotMatch(new URL(target, label).hostname, /^(?:localhost|127\.|\[::1\])/i, label + ' must not navigate or send requests to a visitor’s local machine');
   }
   if (route === 'try/') {
+    assert.ok(html.includes('--package=@fundlix/cli@'+validateContracts().products.cli.version+' -- fundlix demo --case document-compare'),'Current pinned CLI example, not the former four-report demo');
+    assert.doesNotMatch(html,/four synthetic reports|四份合成报告|四份离线样例/u);
+    assert.ok(html.includes(chinese?'历史 2.0.2 匿名安装验证':'Historical 2.0.2 install check'));
     const firstCase = html.indexOf('id="' + trialRoute + '"');
     const command = html.indexOf('docker compose up --build --wait');
     const address = html.indexOf('id="workspace-url" type="text" readonly');

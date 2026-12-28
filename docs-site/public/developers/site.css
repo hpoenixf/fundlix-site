@@ -25,3 +25,24 @@
 
 /* Single-channel pages start directly with the tutorial, not a second introduction. */
 .doc-channel > .doc-section:first-child{margin-top:0;padding-top:0;border-top:0}
+
+/* Repository support is separate from product navigation and pinned documentation. */
+.site-star,.surface-links .site-star{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;border:1px solid #b87b22;border-radius:8px;background:#fff1ca;color:#624200;font-size:.85rem;font-weight:750;min-width:44px;min-height:44px;padding:.42rem .72rem;line-height:1.2;white-space:nowrap;text-decoration:none;flex:none}
+.site-star:hover{background:#ffe6a0;text-decoration:none}
+.site-star .star-icon{font-size:1rem;color:#925b05}
+.star-compact{display:none}
+.site-star-small .star-wide{display:none}
+.site-star-small .star-compact{display:inline}
+.product-update{border-left:3px solid #b4d5c9;padding:.6rem .78rem;background:#f0f7f3;font-size:.88rem!important;line-height:1.6;margin:.75rem 0;color:var(--sub)}
+.product-update strong{color:var(--ink)}
+.engineering-grid .eng-product .product-update{font-size:.85rem!important;margin:.45rem 0 0}
+@media(max-width:800px){.surface-links{gap:.65rem}.docs-header .site-star .star-wide{display:none}.docs-header .site-star .star-compact{display:inline}.docs-header .site-star{padding:.4rem .65rem}}
+@media(max-width:540px){
+  .docs-header .docs-wrap:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.15rem .44rem;padding:.4rem 0}
+  .docs-brand{grid-column:1;grid-row:1;min-width:0;gap:.4rem;font-size:.82rem}
+  .docs-brand img{width:84px}.docs-brand span{padding-left:.4rem;white-space:normal}
+  .docs-header .site-star{grid-column:2;grid-row:1;justify-self:end}
+  .surface-links{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;gap:.3rem .7rem;font-size:.78rem}
+  .surface-links a{display:flex;align-items:center;min-height:32px;white-space:normal}
+}
+@media(max-width:365px){.docs-brand img{width:76px}.surface-links{font-size:.74rem;gap:.3rem .55rem}}
