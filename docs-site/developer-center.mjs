@@ -159,19 +159,27 @@ function channelContent(lang,key,row,cfg,multi){
     p(t('Run in a new empty parent directory. This only downloads and checks out the pinned source.','在新建空目录中执行；仅下载并检出锁定的源码。'))+
     '<pre><code>'+esc(['git clone --no-checkout '+repo+'.git','cd '+cfg.repository.split('/')[1],
       'git checkout --detach '+row.commit].join(' && \\\n  '))+'</code></pre>'):'';
+  // The initial preview's exact packaged guide and public demo key were verified.
+  // Do not inherit these version-specific facts if a different alpha is qualified.
+  const initialPassPreview=key==='pass'&&row.previewPackage?.version===cfg.initialPreview.version;
+  const briefingGuide=initialPassPreview?'<p>'+a(blob+'docs/records-and-sync.md#manual-cross-agent-startup-briefing',
+    t('Manual synthetic memory briefing (JSON / Markdown) ↗','手工合成记忆简报（JSON / Markdown）↗'))+' · '+
+    esc(t('Select reviewed current fixture records as shown in the guide; use','按指南选取已审阅的当前合成记忆，使用'))+' <code>./node_modules/.bin/fundlix-pass</code> '+
+    esc(t('instead of the source CLI; no automatic sync or vendor connection.','替代源码 CLI，不会自动同步或连接其他 AI 助手。'))+'</p>':'';
   const previewInstall=row.previewPackage?card(t('Install the published alpha','安装已发布的 alpha 预览'),
     p(t('Linux and Node 24.24.0, in a new fixture directory only. The npm next channel is experimental, not a stable production release. Do not enter real personal data or credentials.',
-      '在 Linux / Node 24.24.0 的新建合成数据目录中使用。npm next 是实验预览，不是稳定生产版；不要输入真实个人数据或凭据。'))+
+      '在 Linux / Node 24.24.0 的新建合成数据目录中使用。npm next 是实验预览，不是稳定生产版；不要输入真实个人数据或凭据。')+(initialPassPreview?t(' The CLI/MCP demo key is publicly derivable and offers no real confidentiality.',' CLI/MCP 演示密钥公开可推导，无法保护真实资料。'):''))+
     '<pre><code>'+esc(['mkdir pass-preview && cd pass-preview','npm init -y',
       'npm install --save-exact --ignore-scripts @fundlix/pass@'+packageVersion,
-      './node_modules/.bin/fundlix-pass --help'].join('\n'))+'</code></pre>'):'';
+      './node_modules/.bin/fundlix-pass --help'].join('\n'))+'</code></pre>'+briefingGuide):'';
   const guide=heading(prefix+'-start',t('Quick start & initialization','快速开始与初始化'),
     previewInstall+checkout+row.guides.map((g,n)=>card(cfg.guides[n].label[Number(zh)],
       p(cfg.guides[n].note[Number(zh)])+'<pre><code>'+esc(g.commands.join('\n'))+'</code></pre>'+
       '<p>'+a(blob+g.path,t('Full versioned tutorial ↗','完整版本教程 ↗'))+'</p>')).join(''));
   const packageAPI=pkg?card(pkg.name,
       '<p class="evidence">'+esc(pkg.evidence==='verified-tarball'
-        ?t('Verified archive bytes and API declarations','压缩包字节及 API 声明已核验')
+        ?((pkg.apiDeclarations??[]).length?t('Verified archive bytes and API declarations','压缩包字节及 API 声明已核验'):
+          t('Verified archive bytes, SDK exports and CLI entry points','已核验压缩包字节、SDK 导出与 CLI 入口'))
         :t('Official published registry declarations; archive integrity recorded','官方已发行 registry 声明；已记录压缩包 SRI'))+'</p>'+
       '<dl class="kv"><dt>'+t('SDK exports','SDK 导出')+'</dt><dd>'+(codes(pkg.exports)||t('Not declared','未声明'))+'</dd><dt>'+t('CLI binaries','CLI 命令')+'</dt><dd>'+(codes(pkg.bins)||t('Not declared','未声明'))+'</dd>'+
       (pkg.declarations.length?'<dt>'+t('Type declarations','类型声明')+'</dt><dd>'+codes(pkg.declarations)+'</dd>':'')+'</dl>'+

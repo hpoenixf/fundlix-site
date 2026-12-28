@@ -71,7 +71,7 @@ test('every direct product route has one active tab, same product locale, guides
       for(const [,,path] of cfg.docs)assert.ok(html.includes('https://github.com/'+cfg.repository+'/blob/'+row.commit+'/'+path));
       for(const guide of row.guides)for(const cmd of guide.commands)assert.ok(html.includes(esc(cmd)));
       if(row.package){
-        const label=row.package.evidence==='verified-tarball'?(lang==='en'?'Verified archive bytes and API declarations':'压缩包字节及 API 声明已核验'):(lang==='en'?'Official published registry declarations; archive integrity recorded':'官方已发行 registry 声明；已记录压缩包 SRI');
+        const label=row.package.evidence==='verified-tarball'?((row.package.apiDeclarations??[]).length?(lang==='en'?'Verified archive bytes and API declarations':'压缩包字节及 API 声明已核验'):(lang==='en'?'Verified archive bytes, SDK exports and CLI entry points':'已核验压缩包字节、SDK 导出与 CLI 入口')):(lang==='en'?'Official published registry declarations; archive integrity recorded':'官方已发行 registry 声明；已记录压缩包 SRI');
         assert.ok(html.includes(label));
       }
     }
@@ -105,6 +105,25 @@ test('Pass bilingual npm preview uses exact version and never stable/default ins
     assert.doesNotMatch(html,/@fundlix\/pass@latest/);
   }
 });
+test('Pass quick start exposes the exact synthetic briefing and actual package evidence',()=>{
+  const row=contracts.products.pass, pkg=row.previewPackage;
+  const href='https://github.com/'+row.repository+'/blob/'+row.commit+'/docs/records-and-sync.md#manual-cross-agent-startup-briefing';
+  for(const lang of ['en','zh']){
+    const html=renderDeveloperCenter(lang,'pass');
+    const start=html.split('id="developer-pass-start"')[1].split('id="developer-pass-api"')[0];
+    const installed=start.split('git clone --no-checkout')[0];
+    if(pkg.version===catalog.pass.initialPreview.version){
+      assert.match(installed,lang==='zh'?/演示密钥公开可推导，无法保护真实资料/:/demo key is publicly derivable and offers no real confidentiality/);
+      assert.ok(installed.includes('href="'+href+'"'));
+      assert.ok(installed.includes('<code>./node_modules/.bin/fundlix-pass</code>'));
+      assert.match(installed,lang==='zh'?/替代源码 CLI，不会自动同步或连接其他 AI 助手/:/instead of the source CLI; no automatic sync or vendor connection/);
+    }
+    if(!(pkg.apiDeclarations??[]).length){
+      assert.match(html,lang==='zh'?/已核验压缩包字节、SDK 导出与 CLI 入口/:/Verified archive bytes, SDK exports and CLI entry points/);
+      assert.doesNotMatch(html,/Verified archive bytes and API declarations|压缩包字节及 API 声明已核验/);
+    }
+  }
+});
 test('source release and preview quickstarts acquire exact pinned sources before local steps',()=>{
   for(const lang of ['en','zh'])for(const key of ['agent','pass','devops']){
     const row=contracts.products[key];const html=renderDeveloperCenter(lang,key);
@@ -126,6 +145,7 @@ test('source release and preview quickstarts acquire exact pinned sources before
       changed.products.pass.previewPackage.tarball='https://registry.npmjs.org/@fundlix/pass/-/pass-'+version+'.tgz';
     }
     const regenerated=renderDeveloperCenter(lang,key,changed);
+    if(key==='pass')assert.doesNotMatch(regenerated,/manual-cross-agent-startup-briefing|publicly derivable|公开可推导/);
     assert.ok(regenerated.includes('git checkout --detach '+'a'.repeat(40)));
     assert.doesNotMatch(regenerated,new RegExp('git checkout --detach '+row.commit));
   }
