@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / "public"
 BASE = "https://fundlix.net/pass/"
 REPO = "https://github.com/hpoenixf/fundlix-pass"
+SOURCE_UPDATE = REPO + "/commit/a4482a6488da876175314e793d73240cfdc574c9"
 PATHS = {"index.html", "en/index.html", "assets/architecture-en.svg",
          "assets/architecture-zh.svg", "assets/icons.svg", "assets/pass-mark.svg",
          "assets/pass.css", "sitemap.xml"}
@@ -66,6 +67,8 @@ def check():
         assert not any("architecture-" in attrs.get("src", "") for _, attrs in parsed.tags)
         links = [a["href"] for t, a in parsed.tags if t == "a" and "href" in a]
         assert links.count(REPO) == 1
+        assert links.count(SOURCE_UPDATE) == 1
+        assert len([a for t,a in parsed.tags if t == "a" and a.get("class") == "site-star" and a.get("href") == REPO and "Star" in a.get("aria-label", "")]) == 1
         assert ("en/" if lang == "zh-CN" else "../") in links
         assert ("https://fundlix.net/zh-CN/" if lang == "zh-CN" else "https://fundlix.net/") in links
         developer_docs = ("https://fundlix.net/zh-CN/developers/pass/" if lang == "zh-CN"
@@ -75,6 +78,7 @@ def check():
         for phrase in (["MIT", "仅合成数据", "npm 实验预览已发布", "尚无稳定生产版", "凭证功能尚未支持", "不要输入真实个人资料"] if lang == "zh-CN"
                        else ["MIT", "Synthetic-only", "public npm alpha preview", "No stable production release", "Credentials are not supported", "do not enter real personal data"]):
             assert phrase.casefold() in visible.casefold(), (relative, phrase)
+        assert "0.1.0-alpha.1" in visible
         assert not re.search(r"仓库仍为私有|仓库私有|repository (?:is|remains) private|AGY/Gemini|Ant Fund|蚂蚁基金|第二个产品|第二个独立产品|产品\s*02|product\s*02|四层架构|four.layer|工程设计|engineering design|stdio MCP|Node.js|npm test", visible, re.I)
         for tag, attrs in parsed.tags:
             for key in ("src", "href"):
@@ -85,7 +89,7 @@ def check():
                 if part.netloc or part.scheme:
                     assert key == "href" and value in {*locales.values(), REPO,
                                                         "https://fundlix.net/", "https://fundlix.net/zh-CN/",
-                                                        developer_docs}, (relative, value)
+                                                        developer_docs, SOURCE_UPDATE}, (relative, value)
                 elif not part.path:
                     if part.fragment:
                         assert part.fragment in parsed.ids

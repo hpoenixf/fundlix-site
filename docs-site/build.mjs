@@ -1,5 +1,6 @@
 import { renderDeveloperCenter, validateContracts, developerProducts, developerRoutes, developerPath } from './developer-center.mjs';
 import {renderEngineeringCenter} from './engineering-center.mjs';
+import { starButton, updateNote } from './product-updates.mjs';
 import { shareMetadata } from './share-metadata.mjs';
 import { householdRoute, householdTrial } from './household-trial.mjs';
 import { readingPilot } from './reading-pilot.mjs';
@@ -87,14 +88,15 @@ const parentPrefix = (lang, i) => '../'.repeat(Number(lang === 'zh') + Number(i 
 const local = (lang, i, destLang, dest) => parentPrefix(lang, i) + path(destLang, dest) || './';
 const guide = (filename) => blob + filename;
 const tech = (lang, slug) =>
-  articleSite + (lang === 'en' ? 'en/' : '') + (slug ? 'articles/' + slug : 'open-etf-agent');
+  articleSite + (lang === 'en' ? 'en/' : '') + (slug ? 'articles/' + slug : 'fundlix');
 const localeCode = (lang) => copy[lang].language;
 const overviewName = 'overview.txt';
 const passRepository = 'https://github.com/hpoenixf/fundlix-pass';
 const passUrl = lang => 'https://fundlix.net/pass/' + (lang === 'zh' ? '' : 'en/');
+const passAlpha = validateContracts().products.pass.previewPackage.version;
 const passSummary = lang => lang === 'zh'
-  ? '让记忆、家庭账本和保单记录跟着你，而不是跟着某个 AI。npm 实验预览已发布，仅限合成数据，非稳定生产版。'
-  : 'Keep memories, household records and policies with you, not your AI. Public npm alpha preview; synthetic-only, not a stable production release.';
+  ? '让记忆、家庭账本和保单记录跟着你，而不是跟着某个 AI。npm 实验预览已发布（'+passAlpha+'），仅限合成数据，支持手工选取记忆并导出简报；非稳定生产版。'
+  : 'Keep memories, household records and policies with you, not your AI. Public npm alpha preview '+passAlpha+' is synthetic-only, with manually selected memory briefings; not a stable production release.';
 const passCard = lang => section('Fundlix Pass',
   para(passSummary(lang)) + '<p class="actions">' + link(passUrl(lang), lang === 'zh' ? '查看 Pass 官网 →' : 'Explore the Pass website →', 'button') + '</p>', 'product-pass');
 const indexName = 'llms.txt';
@@ -541,7 +543,6 @@ function pageContent(lang, i) {
   const latest = repository + '/releases/latest';
   const issues = repository + '/issues/new/choose';
   const story = c.scenario;
-  const starLink = link(repository, isZh ? '☆ 去 GitHub 点 Star' : '☆ Star on GitHub', 'button');
 
   if (i === 7) return dataPage(lang, inner);
   if (i === 0) {
@@ -553,7 +554,7 @@ function pageContent(lang, i) {
       link('https://www.npmjs.com/org/fundlix', 'npm ↗') + link(latest, isZh ? '版本发布 ↗' : 'Releases ↗') +
       link(tech(lang), c.techSite + ' ↗') + '</div></section>';
     return [
-      welcome(lang, c, inner, parentPrefix(lang, i), starLink, link),
+      welcome(lang, c, inner, parentPrefix(lang, i), link),
       scenarios(lang, inner(2)) + '<section class="section" id="availability">' +
         heading(isZh ? '现在能做什么，下一步做什么？' : 'What works now, and what comes next?') +
         cols([
@@ -608,10 +609,12 @@ function pageContent(lang, i) {
   if (i === 2) {
     const b = c.browser;
     const t = c.terminal;
-    const npmDemo = 'npm exec --yes --ignore-scripts --package=@fundlix/cli@2.0.2 -- fundlix demo';
+    const versions = validateContracts().products;
+    const npmDemo = 'npm exec --yes --ignore-scripts --package=@fundlix/cli@'+versions.cli.version+' -- fundlix demo --case document-compare';
     const sourceCli = [
-      'git clone https://github.com/hpoenixf/fundlix.git',
+      'git clone --no-checkout https://github.com/hpoenixf/fundlix.git',
       'cd fundlix',
+      'git checkout --detach '+versions.agent.commit,
       'npm ci --ignore-scripts --no-audit --no-fund',
       'npm run build',
       'npm run agent -- --case document-compare'
@@ -646,7 +649,8 @@ function pageContent(lang, i) {
     const cliDetails =
       para(t[2]) +
       '<p>' +
-      link('https://github.com/hpoenixf/fundlix/actions/runs/50633535029/job/156237761089', t[3]) +
+      link(inner(8)+'agent/#developer-cli-start', isZh?'当前 CLI 版本化安装指南':'Current versioned CLI guide') + ' · ' +
+      link('https://github.com/hpoenixf/fundlix/actions/runs/50633535029/job/156237761089', isZh?'历史 2.0.2 匿名安装验证':'Historical 2.0.2 install check') +
       '</p>' +
       para(t[4]) +
       '<p>' + link(guide('docs/research-cli-start.md#first-pdf'), t[5]) + '</p>';
@@ -655,10 +659,6 @@ function pageContent(lang, i) {
       links +
         householdTrial(lang) +
         browserTrials(lang) +
-        '<p class="actions">' + starLink +
-        text(isZh ? '在仓库页点 Star，以后就能在 GitHub 的 Stars 列表里找到 Fundlix。'
-          : 'Select Star on the repository page to save Fundlix to your GitHub stars.') +
-        '</p>' +
         retirementExample(lang, local(lang, i, isZh ? 'en' : 'zh', i)) +
         section(
           c.trialTitle,
@@ -693,7 +693,7 @@ function pageContent(lang, i) {
           '<details class="setup-disclosure"><summary>' + text(isZh?'展开运行与排查说明':'Show local operation notes') + '</summary>' +
             list(c.operating) +
             '<details><summary>' + text(t[6]) + '</summary>' +
-            code(sourceCli) + '<p>' + link(setup, t[7]) + '</p></details>' +
+            code(sourceCli) + '<p>' + link(repository+'/blob/'+versions.agent.commit+'/'+(isZh?'README.zh-CN.md':'README.md')+'#quickstart', t[7]) + '</p></details>' +
             '<p>' +
             [
               link(localGuide, isZh ? '本机工作台' : 'Local workspace'),
@@ -961,9 +961,10 @@ function render(lang, i) {
       localeCode(other) +
       '">' +
       text(c.switch) +
-      '</a>' +
+      '</a>' + starButton(lang, techKey ?? 'agent') +
       '</div></div></header>',
-    '<main id="content">' + hero + '<div class="shell sections">' + body + '</div></main>',
+    '<main id="content">' + hero + '<div class="shell sections">' +
+      ((i === 1 || techKey) ? updateNote(lang, techKey ?? 'agent', {version:true}) : '') + body + '</div></main>',
     '<footer class="foot"><div class="shell"><span>' +
       text(c.footer) +
       '</span><span>' +

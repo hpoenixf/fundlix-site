@@ -39,3 +39,11 @@
 .footer{padding:20px 0}
 @media(max-width:850px){.hero-layout{min-height:0}}
 @media(max-width:670px){.hero-layout{padding:32px 0 28px;gap:22px}.hero h1{font-size:clamp(2.7rem,10.6vw,3.8rem)}.hero .badge{margin-bottom:13px}.hero .lead{margin:14px 0 20px}.passport-stage{padding:0 .25rem}.scenes.section{padding:38px 0}.scenes .section-heading{margin-bottom:19px}.pass-boundary{padding:17px 0}}
+
+/* Same support control as the other Fundlix product surfaces. */
+.header-inner .site-star{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:7px 11px;border:1px solid #b87b22;border-radius:8px;background:#fff1ca;color:#624200;font-size:14px;font-weight:750;line-height:1.2;white-space:nowrap;text-decoration:none;flex:none}
+.header-inner .site-star:hover{background:#ffe6a0}
+.site-star .star-icon{font-size:16px;color:#925b05}
+.site-star .star-compact{display:none}
+@media(max-width:670px){.header-inner .site-star .star-wide{display:none}.header-inner .site-star .star-compact{display:inline}.header-inner .site-star{padding:5px 8px;font-size:13px}.header-inner{gap:7px}.header-inner .brand{gap:7px;min-width:0}.header-inner .brand-name{font-size:19px}.header-inner .brand img{width:32px;height:32px}.header-inner .language{padding-left:0;border-left:0;font-size:12px}}
+@media(max-width:350px){.header-inner{gap:5px}.header-inner .brand-name{font-size:17px}.header-inner .brand img{width:29px;height:29px}}
