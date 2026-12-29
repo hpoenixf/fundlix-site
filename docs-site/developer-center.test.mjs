@@ -175,6 +175,11 @@ test('three independent surfaces, reciprocal entrances, engineering has no API t
     }
     assert.ok(eng.includes('href="../"'));assert.ok(eng.includes('href="../developers/"'));assert.doesNotMatch(eng,/<pre>|class="doc-channel"/);
     const docs=renderDeveloperCenter(lang);
+    for(const html of [eng,docs]){
+      const nav=html.match(/<nav class="surface-links"[^>]*>([\s\S]*?)<\/nav>/)[1];
+      assert.doesNotMatch(nav,/hreflang|locale-switch/);
+      assert.match(html,/<\/nav><div class="utilities header-tools"><a class="locale-switch"/);
+    }
     assert.match(docs,/surface-links/);assert.doesNotMatch(docs,/class="engineering-grid"/);
   }
   const css=readFileSync(new URL('public/developers/site.css',import.meta.url),'utf8');
@@ -192,14 +197,14 @@ test('developer language link preserves only existing reciprocal declared sectio
       const html=renderDeveloperCenter(lang,product),peer=renderDeveloperCenter(lang==='en'?'zh':'en',product);
       const anchors=navAnchors(html);assert.deepEqual(anchors,navAnchors(peer));
       assert.ok(anchors.every(hash=>html.includes('id="'+hash.slice(1)+'"')&&peer.includes('id="'+hash.slice(1)+'"')));
-      const original=html.match(/<nav class="surface-links"[\s\S]*?<a href="([^"]+)" lang="[^"]+" hreflang="[^"]+">/)[1];
+      const original=html.match(/<a class="locale-switch" href="([^"]+)"/)[1];
       assert.equal(new URL(original,base+developerPath(lang,product)).href,base+developerPath(lang==='en'?'zh':'en',product));
       const script=html.match(/<script type="module" data-developer-locale-section>([\s\S]*?)<\/script>/);
       assert.ok(script,'language section preservation is in the generated product page');
       let href=original,update;
       const link={getAttribute:k=>{assert.equal(k,'href');return href},setAttribute:(k,v)=>{assert.equal(k,'href');href=v}};
       const document={
-        querySelector:s=>{assert.equal(s,'.surface-links a[hreflang]');return link},
+        querySelector:s=>{assert.equal(s,'.header-tools .locale-switch');return link},
         querySelectorAll:s=>{assert.equal(s,'.on-page nav a');return anchors.map(a=>({getAttribute:k=>{assert.equal(k,'href');return a}}))},
         getElementById:id=>anchors.includes('#'+id)?{}:null
       };

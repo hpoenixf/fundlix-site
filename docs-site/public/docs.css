@@ -376,3 +376,10 @@ thead th{font-size:.88rem}
 @media(max-width:940px){.utilities .site-star{order:2}}
 @media(max-width:700px){.utilities .site-star .star-wide{display:none}.utilities .site-star .star-compact{display:inline}.utilities .site-star{padding:.45rem .55rem;font-size:.82rem}.utilities,.head{gap:.38rem}}
 @media(max-width:395px){.brand img{width:88px}.utilities .site-star{padding:.42rem .43rem}.menu-toggle{padding:.45rem .55rem}.head,.utilities{gap:.3rem}}
+
+@media(min-width:941px){.head .header-tools{border-inline-start:1px solid #c8d9d4;padding-inline-start:1rem}}
+
+.header-tools .locale-switch{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:44px;min-width:44px;padding:0 .35rem;color:var(--ink);font-size:.83rem;font-weight:560;line-height:1.3;white-space:nowrap;text-decoration:none;border-radius:6px}
+.header-tools .locale-switch svg{flex:none;color:#49716d}
+.header-tools .locale-switch:hover{color:#145e52;background:#eef5f3}
+.header-tools .locale-switch:focus-visible{outline:2px solid #187465;outline-offset:2px}
