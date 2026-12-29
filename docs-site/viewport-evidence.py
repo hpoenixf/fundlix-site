@@ -194,7 +194,7 @@ nonblank:masks.every(mask=>/[1-9]/.test(mask))};
                         if scope == 'menu' and path.endswith('/engineering/'):
                             result=js("""const width=document.documentElement.clientWidth;
 const visible=e=>e.checkVisibility({checkVisibilityCSS:true})&&e.getClientRects().length;
-const links=[...document.querySelectorAll('.surface-links a,.eng-actions a,.eng-product-links a')].filter(visible).map(e=>{const r=e.getBoundingClientRect();return {label:e.innerText,x:r.left,right:r.right,h:r.height};});
+const links=[...document.querySelectorAll('.header-tools a,.surface-links a,.eng-actions a,.eng-product-links a')].filter(visible).map(e=>{const r=e.getBoundingClientRect();return {label:e.innerText,x:r.left,right:r.right,h:r.height};});
 return {hero:!!document.querySelector('.eng-hero'),children:document.querySelectorAll('.eng-chain li').length,products:document.querySelectorAll('.eng-product').length,linksFit:links.every(r=>r.x>=-1&&r.right<=width+1),heroFit:[...document.querySelectorAll('.eng-pitch,.eng-evidence')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=width+1;})};""")
                             if not result['hero'] or result['children']!=4 or result['products']!=4 or not result['linksFit'] or not result['heroFit']:
                                 raise ValueError('engineering hero, products or visible navigation do not fit')
@@ -285,7 +285,7 @@ return {shown:getComputedStyle(nav).display!=='none',toggle:rect(toggle),links:[
                             if js('return location.pathname')!=expected:
                                 raise ValueError('developer tab keyboard navigation failed')
                             post('/url',{'url':origin+path})
-                            row['tabsToLocale']=tab_to('.surface-links a[hreflang]')
+                            row['tabsToLocale']=tab_to('.header-tools .locale-switch')
                             key('Enter')
                             expected=path.replace(BASE+'zh-CN/',BASE,1) if '/zh-CN/' in path else path.replace(BASE,BASE+'zh-CN/',1)
                             if js('return location.pathname')!=expected:

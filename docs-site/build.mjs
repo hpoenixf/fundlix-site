@@ -1,6 +1,7 @@
+import { headerUtilities } from './header-utilities.mjs';
 import { renderDeveloperCenter, validateContracts, developerProducts, developerRoutes, developerPath } from './developer-center.mjs';
 import {renderEngineeringCenter} from './engineering-center.mjs';
-import { starButton, updateNote } from './product-updates.mjs';
+import { updateNote } from './product-updates.mjs';
 import { shareMetadata } from './share-metadata.mjs';
 import { householdRoute, householdTrial } from './household-trial.mjs';
 import { readingPilot } from './reading-pilot.mjs';
@@ -953,16 +954,7 @@ function render(lang, i) {
     '<label class="menu-toggle"><input type="checkbox" aria-controls="main-nav">' +
       (zh ? '菜单' : 'Menu') + '</label>',
     '<nav class="nav" id="main-nav" data-menu="' + (technical ? 'technical' : 'user') + '" aria-label="' + esc(c.nav) + '">' + menu + '</nav>',
-    '<div class="utilities"><a href="' +
-      esc(local(lang, i, other, i)) +
-      '" lang="' +
-      localeCode(other) +
-      '" hreflang="' +
-      localeCode(other) +
-      '">' +
-      text(c.switch) +
-      '</a>' + starButton(lang, techKey ?? 'agent') +
-      '</div></div></header>',
+    headerUtilities(lang, local(lang, i, other, i), techKey ?? 'agent') + '</div></header>',
     '<main id="content">' + hero + '<div class="shell sections">' +
       ((i === 1 || techKey) ? updateNote(lang, techKey ?? 'agent', {version:true}) : '') + body + '</div></main>',
     '<footer class="foot"><div class="shell"><span>' +

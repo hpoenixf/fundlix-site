@@ -1,9 +1,10 @@
+import { headerUtilities } from './header-utilities.mjs';
 import assert from 'node:assert/strict';
 import catalog from './developer-catalog.json' with { type: 'json' };
 import contracts from './developer-contracts.json' with { type: 'json' };
 import versions from './package-versions.json' with { type: 'json' };
 import { shareMetadata } from './share-metadata.mjs';
-import { starButton, updateNote } from './product-updates.mjs';
+import { updateNote } from './product-updates.mjs';
 
 const pin = /^[0-9a-f]{40}$/;
 const hex = /^[0-9a-f]{64}$/;
@@ -135,7 +136,7 @@ const card=(title,body)=>'<article class="doc-card"><h3>'+esc(title)+'</h3>'+bod
 // Keep the static language URL as a no-JS fallback; only a declared section
 // that exists in this document may extend it. No other link is modified.
 const localeSectionScript = `<script type="module" data-developer-locale-section>
-const link = document.querySelector('.surface-links a[hreflang]');
+const link = document.querySelector('.header-tools .locale-switch');
 const target = link.getAttribute('href');
 const sections = new Set(Array.from(document.querySelectorAll('.on-page nav a'), a => a.getAttribute('href')));
 const sync = () => {
@@ -240,6 +241,6 @@ export function renderDeveloperCenter(lang,product='',data=contracts){
     shareMetadata({siteBase: origin, canonicalUrl: canonical, title, description, language: locale(lang)}).join('')+
     '<link rel="icon" href="'+esc(rel('assets/xiaoling-128.png'))+'"><link rel="stylesheet" href="'+esc(rel('developers/site.css'))+'"><script type="module" src="'+esc(rel('analytics.js'))+'"></script></head><body><a class="skip" href="#content">'+t('Skip to content','跳到正文')+'</a>'+
     '<header class="docs-header"><div class="docs-wrap"><a class="docs-brand" href="'+esc(rel(developerPath(lang)))+'"><img src="'+esc(rel('assets/fundlix-logo.svg'))+'" alt="Fundlix" width="405" height="120"><span>'+t('Developer docs','开发者文档')+'</span></a>'+
-    '<nav class="surface-links" aria-label="'+t('Fundlix surfaces','Fundlix 入口')+'">'+a(rel(home),t('User products','用户产品'))+a(rel(home+'engineering/'),t('Engineering center','研发中心'))+'<a href="'+esc(rel(peer))+'" lang="'+locale(zh?'en':'zh')+'" hreflang="'+locale(zh?'en':'zh')+'">'+t('简体中文','English')+'</a></nav>'+starButton(lang,product||'site')+'</div><div class="docs-wrap tabs-wrap">'+tabs+'</div></header>'+
+    '<nav class="surface-links" aria-label="'+t('Fundlix surfaces','Fundlix 入口')+'">'+a(rel(home),t('User products','用户产品'))+a(rel(home+'engineering/'),t('Engineering center','研发中心'))+'</nav>'+headerUtilities(lang,rel(peer),product||'site')+'</div><div class="docs-wrap tabs-wrap">'+tabs+'</div></header>'+
     '<main class="docs-wrap" id="content">'+content+'</main><footer class="docs-footer"><div class="docs-wrap">'+a(rel(developerPath(lang)),t('Documentation index','文档索引'))+' · '+a(rel('developers/contracts.json'),t('Machine-readable contracts','机器可读契约'))+' · '+a(rel(home+'engineering/'),t('Engineering center','研发中心'))+'</div></footer>'+(product?localeSectionScript:'')+'</body></html>\n';
 }

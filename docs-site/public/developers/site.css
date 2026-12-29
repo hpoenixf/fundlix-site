@@ -46,3 +46,18 @@
   .surface-links a{display:flex;align-items:center;min-height:32px;white-space:normal}
 }
 @media(max-width:365px){.docs-brand img{width:76px}.surface-links{font-size:.74rem;gap:.3rem .55rem}}
+
+/* Destinations are navigation; language and repository actions are utilities. */
+.docs-header .surface-links{margin-inline-start:auto}
+.docs-header .header-tools{display:flex;align-items:center;gap:.6rem;border-inline-start:1px solid var(--line);padding-inline-start:1rem}
+@media(max-width:800px){
+  .docs-header .docs-wrap:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .5rem;padding-block:.4rem}
+  .docs-header .docs-brand{grid-column:1;grid-row:1;min-width:0;white-space:normal}
+  .docs-header .surface-links{grid-column:1/-1;grid-row:2;margin:0}
+  .docs-header .header-tools{grid-column:2;grid-row:1;gap:.25rem;padding:0;border:0}
+}
+
+.header-tools .locale-switch{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:44px;min-width:44px;padding:0 .35rem;color:var(--ink);font-size:.83rem;font-weight:560;line-height:1.3;white-space:nowrap;text-decoration:none;border-radius:6px}
+.header-tools .locale-switch svg{flex:none;color:#49716d}
+.header-tools .locale-switch:hover{color:#145e52;background:#eef5f3}
+.header-tools .locale-switch:focus-visible{outline:2px solid #187465;outline-offset:2px}
