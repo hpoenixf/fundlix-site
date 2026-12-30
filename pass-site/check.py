@@ -21,10 +21,15 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.tags, self.ids, self.texts = [], set(), []
+        self.structured = []
+        self.in_script = False
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
-        assert tag not in {"script", "form", "input", "textarea", "iframe", "object", "embed"}
+        if tag == "script":
+            assert attributes == [("type", "application/ld+json")]
+            self.in_script = True
+        assert tag not in {"form", "input", "textarea", "iframe", "object", "embed"}
         assert not any(key.lower().startswith("on") for key in attrs)
         if "id" in attrs:
             assert attrs["id"] not in self.ids
@@ -33,8 +38,15 @@ class Page(HTMLParser):
 
     handle_startendtag = handle_starttag
 
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.in_script = False
+
     def handle_data(self, text):
-        self.texts.append(text)
+        if self.in_script:
+            self.structured.append(json.loads(text))
+        else:
+            self.texts.append(text)
 
 
 def check():
@@ -55,6 +67,19 @@ def check():
         assert [(t, a["lang"]) for t, a in parsed.tags if t == "html"] == [("html", lang)]
         canonicals = [a["href"] for t, a in parsed.tags if t == "link" and a.get("rel") == "canonical"]
         assert canonicals == [locales[lang]]
+        title, = re.findall(r"<title>([^<]+)</title>", p.read_text())
+        description, = [a["content"] for t, a in parsed.tags if t == "meta" and a.get("name") == "description"]
+        image = "https://fundlix.net/assets/xiaoling.png"
+        assert "assets/xiaoling.png" in lock["product"]["files"]
+        expected = {"og:type": "website", "og:site_name": "Fundlix Pass", "og:title": title,
+                    "og:description": description, "og:url": locales[lang], "og:image": image}
+        og = [(a["property"], a["content"]) for t, a in parsed.tags
+              if t == "meta" and a.get("property", "").startswith("og:")]
+        assert len(og) == len(expected) and dict(og) == expected
+        assert sum(t == "script" for t, _ in parsed.tags) == 1 and not parsed.in_script
+        assert parsed.structured == [{"@context": "https://schema.org", "@type": "WebPage",
+                                      "url": locales[lang], "inLanguage": lang, "name": title,
+                                      "description": description, "image": image}]
         alternates = {a["hreflang"]: a["href"] for t, a in parsed.tags if t == "link" and a.get("rel") == "alternate"}
         assert alternates == locales
         robots = [a["content"] for t, a in parsed.tags if t == "meta" and a.get("name") == "robots"]
