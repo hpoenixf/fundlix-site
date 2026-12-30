@@ -52,8 +52,8 @@
   },
   "article": {
     "repository": "hpoenixf/fundlix-article",
-    "commit": "25a6c4a6291f152f157e5b9c5639c9dc0172489e",
-    "tree": "9898d6c73ced3be2c6ea1c87ffe7500c0decedef"
+    "commit": "f21e9b54e9de4ef19a84329081ebd117681eab4f",
+    "tree": "f90d56807044678c55158cd4e6b3c0c80f4b34f0"
   },
   "passPreview": "synthetic-public",
   "agentEvidence": {
@@ -69,8 +69,8 @@
       "assets/icons.svg": "b4af6e30f96d36d675d3b0a60bc8390ef2b3add86dddea29bd5ae1b13c23d7a9",
       "assets/pass-mark.svg": "0e85a56894a840f0d00a1840cb2a6cc59196b4e02b5b954e8b64a7b6130ba06d",
       "assets/pass.css": "2493e9f63fff09f0e153edc9c6e3aaa1030664bdb892101c0bd49116414e06b1",
-      "en/index.html": "da086ef05098a4ea68796310523e84f4b1b40f59cdef5ed7f320c9580ae42176",
-      "index.html": "ce9d32266ba418cb2a914e4bee685fc94136d7f78e78c34d5d39a81c31caddd6",
+      "en/index.html": "d57a297323b4b7232028a5964f4b90023ac19ae0aaf7112abbf2e90241b5108a",
+      "index.html": "02b6af52a2ee0c6069ce6ff215ad4e294b0603e3cc44e95e407a7b14ce790778",
       "sitemap.xml": "3f852de0da9a97db7bb2eddce11812e7c43f31a9b5c85b54ab6646ed308720d0"
     }
   }
