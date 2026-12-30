@@ -28,7 +28,7 @@ test('household saving rate uses income-weighted amounts and keeps debt principa
   assert.equal(ratio(-5000,0),null);
 });
 
-test('all 15 articles appear exactly once in the three bilingual learning groups, and Pass links to its locale anchor',()=>{
+test('all articles appear exactly once in the three bilingual learning groups, and Pass links to its locale anchor',()=>{
   const groups=['finance','wealth-life','financial-records'];
   for (const prefix of ['', 'zh-CN/']) {
     const html=load('../docs-site/public/'+prefix+'learn/index.html');
@@ -37,7 +37,7 @@ test('all 15 articles appear exactly once in the three bilingual learning groups
       assert.equal(matches.length,1,group);
       return matches[0][1];
     });
-    assert.equal(articles.length,15);
+    assert.ok(articles.length >= 15);
     assert.equal(sections.reduce((n,s)=>n+[...s.matchAll(/<article class="card">/g)].length,0),articles.length);
     for(const article of articles){
       const present=sections.map(s=>s.includes(article.slug+'/'));

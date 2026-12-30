@@ -42,6 +42,8 @@ I paid premiums for ten years. Why is my surrender value not equal to the premiu
 Does having an encrypted backup mean I can recover my family records?: https://hpoenixf.com/fundlix/learn/encrypted-backup-recovery/
 How can I tell whether a monthly or annual subscription is cheaper?: https://hpoenixf.com/fundlix/learn/subscription-costs/
 I repay debt and transfer money to an investment account. How much did I actually save?: https://hpoenixf.com/fundlix/learn/household-saving-rate/
+Which share class costs less: Class A or Class C?: https://hpoenixf.com/fundlix/learn/fund-share-class-costs/
+Only CNY 800 remains on my medical deductible. Why is the rest not fully reimbursed?: https://hpoenixf.com/fundlix/learn/medical-deductible/
 Engineering center: https://hpoenixf.com/fundlix/engineering/
 Developer documentation: https://hpoenixf.com/fundlix/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/data/

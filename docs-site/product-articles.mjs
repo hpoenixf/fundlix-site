@@ -844,5 +844,189 @@ export const articles = [
         "Current public Fundlix source records income, spending, interest, principal and internal transfers separately and calculates saving and balances after principal. Period aggregation sums amounts before dividing by positive total income and marks missing required information as unknown. These synthetic calculations illustrate a consistent household-record measure, not a full household balance sheet or proof of live-product qualification."
       ]
     ]
+  },
+  {
+    "slug": "fund-share-class-costs",
+    "nextSlug": "account-returns",
+    "references": [
+      {
+        "url": "https://www.csrc.gov.cn/shenzhen/c105614/c1575407/content.shtml",
+        "zh": "深圳证监局 · 基金的手续费是如何计算的？",
+        "en": "CSRC Shenzhen · How are fund fees calculated? (Chinese)"
+      },
+      {
+        "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/mutual-fund-and-etf-fees-and-expenses-investor-bulletin",
+        "zh": "美国 SEC 投资者教育 · 共同基金与 ETF 费用（英文）",
+        "en": "Investor.gov · Mutual Fund and ETF Fees and Expenses – Investor Bulletin"
+      },
+      {
+        "url": "https://github.com/hpoenixf/fundlix-data/blob/c9c16aae88d1220f58a573c17a87fdd8dbbeb096/test/fund-fee-notice.test.mjs",
+        "zh": "Fundlix Data · 年度基金费率公告合成测试",
+        "en": "Fundlix Data · Synthetic fund fee-notice tests"
+      }
+    ],
+    "zh": [
+      [
+        "Fundlix · 金融知识",
+        "同一只基金，A 类和 C 类哪个持有成本更低？",
+        "从买入、持续持有到赎回，把不同收费阶段放到同一张账上，避免费用重复扣除。"
+      ],
+      [
+        "免申购费，就一定更便宜吗？",
+        "假设有两种虚构基金份额，底层投资组合相同。你准备投入 10,000 元，两类份额的共同管理费、托管费及其他成本暂时一致。A 类买入时一次性支付 30 元申购费；C 类不收申购费，但额外按每年 0.20% 计提销售服务费。",
+        "先假设两类均免赎回费，投资期间平均计费资产都近似为 10,000 元，暂不计资金时间价值、市场波动和复利差异。下文比较的是两类之间的差异成本，并非所有费用。"
+      ],
+      [
+        "持有半年与两年，哪一类的差异成本更低？",
+        "持有半年，A 类已支付 30 元；C 类的额外持续费用估算为 10,000 × 0.20% × 0.5 = 10 元。在这些假设下，C 类少支付约 20 元。",
+        "持有两年，C 类这项费用约为 10,000 × 0.20% × 2 = 40 元，A 类反而少支付约 10 元。两类差异成本的近似交叉点为 30 ÷ 20 = 1.5 年。",
+        "这个交叉点只适用于上述教学金额与近似平均计费资产假设，并非适用于所有基金的经验规则。实际前端申购费如果从申购金额中扣除，会减少投资本金；持续费用按照真实基金资产、净值变化及合同规则计提。精确比较需要考虑市场回报以及两类份额实际净值路径。"
+      ],
+      [
+        "如果赎回也要收费呢？",
+        "再假设六个月时 A 类免赎回费，而 C 类根据虚构合同需额外支付 30 元赎回费。C 类差异成本变成 10 + 30 = 40 元，高于 A 类的 30 元。仅凭申购费和持续费计算的交叉点还不足以确定真实成本。",
+        "份额的赎回费可能与持有期限、确认日期有关。还要核对真实销售渠道的申购折扣、最低费用及转换业务规则。A、C 等字母并不保证固定收费模式，应以该份额适用的基金合同、招募说明书和有效公告为准。"
+      ],
+      [
+        "为什么不能从基金实际收益再扣一次管理费？",
+        "深圳证监局的投资者教育资料说明，基金管理费、托管费和销售服务费从基金资产中计提，已公布的基金净值体现这些费用。根据实际基金净值算历史回报时，不能把已经计入净值的费用再减一次；真实账户另付的交易费用则应按实际金额另计。",
+        "如果从尚未扣持续费用的未来收益假设开始测算，则可按适用规则估计未来费用和结果。这两种计算起点不同，不能混用。"
+      ],
+      [
+        "费率还可能变化",
+        "Fundlix Data 的公开合成测试中，某个虚构份额原先公布的管理费率为每年 0.50%，后来公告改为 0.40%，之后更正为 0.45%。选择哪一个费率取决于具体份额、费用类型、生效日期和当时能够知道的公告版本。",
+        "该公开源码只选择适用的年度费率证据，不计算真实投资者的申购、赎回成本或账户节省金额。上述 10,000 元计算是独立教学示例，不是产品报价，不证明线上业务已经验收，也不推荐任何具体份额。下次看见免申购费，先问持有多久，买入、持有和退出有哪些费用，以及这些费用是否已经反映在所用的净值中。"
+      ]
+    ],
+    "en": [
+      [
+        "Fundlix · Finance",
+        "Which share class costs less: Class A or Class C?",
+        "Compare buying, holding and redeeming on the same basis without deducting ongoing fund charges twice."
+      ],
+      [
+        "Does a fund with no purchase charge necessarily cost less?",
+        "Imagine two fictional share classes investing in the same portfolio. You are prepared to invest CNY 10,000. Assume their common management, custody and other charges are identical. Class A incurs a one-time purchase charge of CNY 30; Class C has no purchase charge but an additional annual sales-service fee of 0.20%.",
+        "Initially assume no redemption charges, average fee-assessed assets of approximately CNY 10,000 for both classes, and ignore the time value of money, market fluctuations and compounding differences. We compare the differential costs between classes, not every expense."
+      ],
+      [
+        "How do the differential costs change over six months and two years?",
+        "Over six months, Class A pays CNY 30; Class C’s additional ongoing charge is approximately 10,000 × 0.20% × 0.5 = CNY 10. Under these assumptions, Class C incurs approximately CNY 20 less.",
+        "Over two years, the additional charge becomes approximately 10,000 × 0.20% × 2 = CNY 40, and Class A incurs about CNY 10 less. The approximate crossover is 30 ÷ 20 = 1.5 years.",
+        "This crossover applies only to the fictional fees and approximate average assessment base used here. It is not a universal rule for choosing share classes. If an upfront fee is deducted from the subscription amount, it reduces investment principal; ongoing fees depend on actual fund assets, NAV changes and contractual rules. A precise comparison must account for market returns and each class’s actual NAV path."
+      ],
+      [
+        "What if redemption also incurs a charge?",
+        "Suppose Class A has no redemption charge after six months but Class C incurs another CNY 30 under the fictional contract. Class C’s differential costs become 10 + 30 = CNY 40, exceeding Class A’s 30. A crossover based solely on purchase and ongoing charges is insufficient.",
+        "Redemption charges may depend on holding period and confirmation dates. Verify distribution-channel discounts, minimum fees and conversion rules. Letters such as A and C do not guarantee a fixed price structure; check the applicable contract, prospectus and effective disclosures for the particular share class."
+      ],
+      [
+        "Why should I not deduct management fees twice?",
+        "Investor education published by the Shenzhen office of the China Securities Regulatory Commission explains that management, custody and sales-service charges accrue against fund assets and are reflected in published NAV. When calculating historical returns from actual fund NAV, do not deduct those same charges a second time; transaction charges paid directly by the account should be accounted for separately as actually incurred.",
+        "When projecting from hypothetical future returns before ongoing charges, estimate future expenses and outcomes using applicable rules. The two calculations start from different bases and must not be mixed."
+      ],
+      [
+        "Fee rates may change, too",
+        "Fundlix Data’s public synthetic tests show an imaginary share class originally reporting a management fee of 0.50% per year, announcing a reduction to 0.40%, and then correcting that disclosure to 0.45%. Choosing a rate depends on the exact share class, fee type, effective date and disclosure version known at the time.",
+        "The public implementation selects applicable annual-rate evidence. It does not calculate an investor’s purchase or redemption charges or account-level savings. The CNY 10,000 illustration is independent educational material, not a product quote, evidence of live business qualification or a recommendation for a specific share class. When a fund advertises no purchase charge, ask how long you expect to hold it, which charges apply when buying, holding and selling, and which are already reflected in the NAV."
+      ]
+    ]
+  },
+  {
+    "slug": "medical-deductible",
+    "nextSlug": "insurance-policy-records",
+    "references": [
+      {
+        "url": "https://education.ia.org.hk/en/product/medical-insurance.html",
+        "zh": "香港保监局 · 医疗保险产品（英文）",
+        "en": "Hong Kong Insurance Authority · Insurance products: Medical insurance"
+      },
+      {
+        "url": "https://www.ia.org.hk/en/medical_insurance/tips_on_making_claims.html",
+        "zh": "香港保监局 · 医疗保险理赔注意事项（英文）",
+        "en": "Hong Kong Insurance Authority · Tips on making claims"
+      },
+      {
+        "url": "https://www.healthcare.gov/glossary/deductible/",
+        "zh": "HealthCare.gov · Deductible（免赔额）",
+        "en": "HealthCare.gov · Deductible"
+      },
+      {
+        "url": "https://www.healthcare.gov/glossary/co-insurance/",
+        "zh": "HealthCare.gov · Coinsurance（共同保险）",
+        "en": "HealthCare.gov · Coinsurance"
+      },
+      {
+        "url": "https://github.com/hpoenixf/fundlix/blob/c59b1074deea8eb7adf93b7531a0baa98e780fdc/test/deductible-balance.test.mjs",
+        "zh": "Fundlix · 剩余免赔额合成测试",
+        "en": "Fundlix · Synthetic deductible-balance tests"
+      }
+    ],
+    "zh": [
+      [
+        "Fundlix · 财富与人生",
+        "医疗险免赔额只剩 800 元，怎么还是没全赔？",
+        "分别检查已获认可的免赔金额、当次医疗费用资格、赔付比例与限额。"
+      ],
+      [
+        "明明快过了免赔门槛，为什么还要自己付钱？",
+        "假设一份虚构报销型医疗保险，合同规定每个保单年度累计免赔额为 2,000 元。在同一保单年度，保险公司已经确认有 1,200 元可计入这项免赔额。所以剩余免赔额 = max(0, 2,000 − 1,200) = 800 元。",
+        "看起来好像接下来只需要再付 800 元，其他医疗开支就能由保险公司报销。但这个 800 元只回答了一个问题：指定的累计免赔门槛还剩多少。"
+      ],
+      [
+        "账单金额不等于符合保障条件的金额",
+        "假设同一虚构家庭又收到一张 3,000 元医疗账单。其中保险公司确认 2,200 元符合这份合同的报销条件，其余 800 元不符合。",
+        "再假设剩余免赔额为 800 元；扣完免赔额后保险公司承担符合条件金额的 80%；本次适用的剩余保险给付限额为 1,000 元；合同规定按上述次序计算，不考虑其他保障或费用项目。",
+        "先从符合条件的 2,200 元扣除剩余免赔额 800 元，得到 1,400 元。按 80% 赔付计算为 1,400 × 80% = 1,120 元。本次剩余给付限额为 1,000 元，所以在这个虚构合同假设下，保险公司赔付 1,000 元，家庭承担 3,000 − 1,000 = 2,000 元。剩余免赔额不是家庭自付金额的上限。"
+      ],
+      [
+        "哪些钱可以计入免赔额？",
+        "不能仅凭过去花掉的医疗费自动计算。若此前实际支付医疗费 1,500 元，但保险公司仅确认其中 1,200 元可计入这项免赔额，累计金额应为获确认的 1,200 元，而不是全部实际花费。",
+        "还需要核对保单年度、被保险人及免赔额适用范围。年度累计免赔额与每次事故、每次住院或不同保障项目的免赔规则不能混算。若保险合同、理赔资格或已确认累计金额尚未核实，应明确保留未知，不能因为数字看起来合理就补全结果。"
+      ],
+      [
+        "免赔额变为零，也不意味着所有医疗费用都能获赔",
+        "香港保险业监管局的医疗保险资料提醒读者核对保障范围、各项赔偿限额、赔偿方式及免赔额，并说明医疗支出并非必然符合合同条件。美国 HealthCare.gov 对 deductible 和 coinsurance 的定义也说明，达到免赔门槛之后仍可能有按比例承担的费用。",
+        "不同国家和地区的保险规则可能不同。本篇特意给出虚构合同的计算顺序与限额，不是任何真实保单条款的解释，不意味着所有医疗险都采用相同计算顺序或具有这种赔付限额。"
+      ],
+      [
+        "Fundlix 的公开小工具能确认哪一步？",
+        "Fundlix 当前公开 deductible-balance 的合成例输入年度免赔额 2,000 元及已确认累计金额 1,200 元，输出剩余 800 元；累计认可金额达到或超过年度额时，剩余额为零。",
+        "工具计算的是免赔额余额，不负责判断医疗费用是否符合保障条件，不审核理赔，也不计算实际保险赔付。这是合成代码测试，不代表线上保险业务已验收。做预算时，把免赔额范围、已获确认累计额、当次费用资格、赔付比例和可用限额分别记录，向保险公司核实未知部分。真实赔付以保险合同及保险公司的正式审查结果为准。"
+      ]
+    ],
+    "en": [
+      [
+        "Fundlix · Wealth & life",
+        "Only CNY 800 remains on my medical deductible. Why is the rest not fully reimbursed?",
+        "Distinguish deductible credits, eligibility for the current bill, the reimbursement proportion and applicable limits."
+      ],
+      [
+        "Why am I still paying when the deductible is nearly met?",
+        "Imagine a fictional reimbursement-based medical policy with a CNY 2,000 cumulative deductible for each policy year. During the same policy year the insurer has confirmed that CNY 1,200 counts towards satisfying this deductible. The remaining deductible is max(0, 2,000 − 1,200) = CNY 800.",
+        "It may sound as though, once another 800 is paid, every remaining medical expense will be reimbursed. But CNY 800 answers only how much of the specified cumulative deductible remains unsatisfied."
+      ],
+      [
+        "A medical bill is not the same as covered eligible expenses",
+        "Suppose the same fictional household receives another CNY 3,000 medical bill. The insurer confirms that 2,200 qualifies under the contract and 800 does not.",
+        "Assume the remaining deductible is 800; after that deductible, the insurer covers 80% of eligible expenses; the applicable remaining insurer payment limit is 1,000; the fictional contract uses this calculation order, and no other benefits or charges apply.",
+        "First subtract the remaining deductible of 800 from eligible expenses of 2,200, leaving 1,400. At an 80% reimbursement rate, 1,400 × 80% = CNY 1,120. Only 1,000 of the insurer payment limit remains, so under these fictional contractual assumptions the insurer pays 1,000 and the household pays 3,000 − 1,000 = CNY 2,000. A remaining deductible is not a ceiling on total household out-of-pocket costs."
+      ],
+      [
+        "Which expenses count towards the deductible?",
+        "Do not automatically add up previous medical bills. If the household previously paid 1,500 for medical care but the insurer confirmed that only 1,200 qualifies towards this deductible, use the credited 1,200 rather than total past expenditure.",
+        "Check the policy year, insured person and scope of the deductible. An annual cumulative deductible is not interchangeable with a per-incident, per-admission or item-specific deductible. If the contract, claim eligibility or credited amount is unverified, report the unknown rather than guessing."
+      ],
+      [
+        "A zero remaining deductible does not mean every expense is reimbursable",
+        "Hong Kong’s Insurance Authority encourages consumers to examine coverage, benefit limits, reimbursement arrangements and deductibles, and notes that not all medical expenses necessarily qualify under contractual conditions. HealthCare.gov’s definitions of deductible and coinsurance also explain why percentage cost-sharing can remain after a deductible is met.",
+        "Insurance rules differ across jurisdictions. This lesson uses a deliberately specified fictional contract with its own calculation sequence and benefit limit, not an interpretation of actual policy terms or a claim that all medical insurance contracts use this sequence or limit."
+      ],
+      [
+        "What can Fundlix’s public calculation establish?",
+        "The current public Fundlix deductible-balance synthetic example takes a CNY 2,000 annual deductible and 1,200 already credited, returning CNY 800 remaining. When credited amounts reach or exceed the annual amount, the balance is zero.",
+        "The tool calculates the deductible balance only. It does not determine medical eligibility, adjudicate claims or calculate actual insurance reimbursement. The synthetic source test does not establish live insurance business qualification. For budgeting, record deductible scope, confirmed credits, current eligible expenses, reimbursement proportion and available limits separately, and confirm unknowns with the insurer. Actual claims depend on the insurance contract and the insurer’s formal assessment."
+      ]
+    ]
   }
 ]
