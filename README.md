@@ -36,18 +36,19 @@ The locked Agent evidence commit and tree are independent of the product's
 source commit (this repository's own reviewed build commit). The lock tracks
 each product public file hash; after product source changes, regenerate the
 output, run the checks and review the matching lock hashes together.
-The article pin is the exact dual-profile candidate from
-[article PR #298](https://github.com/hpoenixf/fundlix-article/pull/298),
-not a floating branch or a claim it is merged. The separate actual
-[brand CI](https://github.com/hpoenixf/fundlix-article/actions/runs/51782183864)
-and [legacy CI](https://github.com/hpoenixf/fundlix-article/actions/runs/51782183832)
-passed with no deployment.
+The article lock pins the tested [PR #314 source commit](https://github.com/hpoenixf/fundlix-article/commit/f21e9b54e9de4ef19a84329081ebd117681eab4f).
+The [brand checks](https://github.com/hpoenixf/fundlix-article/actions/runs/52654067636)
+and [legacy checks](https://github.com/hpoenixf/fundlix-article/actions/runs/52654067646)
+verify the reader separately from this site's candidate build and deployment.
 
 ## Candidate-only build
 
-Manually run **Build independent Fundlix Pages candidate** in Actions. It has
-read-only repository permission, no automatic trigger, deployment job, Pages
-configuration, domain settings or secrets. It checks both exact source pins
+Pull requests to main that change the source lock, mount, public product files,
+Pass site or build workflow run the same read-only build and local verification.
+PR jobs never upload a Pages artifact. To produce a release candidate, manually
+run **Build independent Fundlix Pages candidate** on main in Actions. It has
+read-only repository permission and no deployment job, Pages configuration,
+domain settings or secrets. It checks both exact source pins
 before executing scripts. It tests the product's generated public outputs and
 site-specific regressions, builds the actual article artifact because the
 source-side QA run retained receipts not complete publishable output, and
