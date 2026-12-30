@@ -36,6 +36,8 @@ Fundlix Agent: https://hpoenixf.com/fundlix/zh-CN/product/
 一张保单上的 600 元，够不够算出一年的保费？: https://hpoenixf.com/fundlix/zh-CN/learn/insurance-policy-records/
 基金分红了，为什么净值反而下降？: https://hpoenixf.com/fundlix/zh-CN/learn/fund-distributions/
 换 AI 做财务盘点，非得交出完整账单吗？: https://hpoenixf.com/fundlix/zh-CN/learn/financial-data-handoff/
+海外资产明明涨了 10%，为什么人民币账户反而亏了？: https://hpoenixf.com/fundlix/zh-CN/learn/currency-returns/
+有 100 万元资产，为什么不等于有 100 万元退休本金？: https://hpoenixf.com/fundlix/zh-CN/learn/retirement-available-principal/
 研发中心: https://hpoenixf.com/fundlix/zh-CN/engineering/
 开发者文档: https://hpoenixf.com/fundlix/zh-CN/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/zh-CN/data/
