@@ -29,6 +29,8 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 - [A policy lists a premium of 600. Is that enough to budget for the year?](https://hpoenixf.com/fundlix/learn/insurance-policy-records/): Currency, payment frequency, benefit limits and renewal dates explain why AI-assisted policy summaries need source review.
 - [Why does a fund’s NAV fall when it pays a distribution?](https://hpoenixf.com/fundlix/learn/fund-distributions/): Follow a distribution of CNY 100 to understand ex-distribution adjustments, cash distributions and reinvestment.
 - [Must I share a complete bank statement when switching AI assistants?](https://hpoenixf.com/fundlix/learn/financial-data-handoff/): A simple household budget illustrates what information is worth carrying, what needs rechecking and what should stay private.
+- [My foreign investment gained 10%. Why did I lose money in CNY?](https://hpoenixf.com/fundlix/learn/currency-returns/): Start with a USD 1,000 investment to understand asset returns, exchange-rate changes and returns measured in CNY.
+- [Why doesn’t CNY 1 million in assets mean CNY 1 million for retirement?](https://hpoenixf.com/fundlix/learn/retirement-available-principal/): Use a household balance sheet to separate reported wealth, accessible assets and the funds actually assigned to retirement.
 - [Engineering center](https://hpoenixf.com/fundlix/engineering/): Independent data, evaluation, engineering workflow, and deployment products for trustworthy agent engineering.
 - [Developer documentation](https://hpoenixf.com/fundlix/developers/): Find the published package APIs, exact architecture references and clearly labeled source previews for every Fundlix project.
 - [Fundlix Data](https://hpoenixf.com/fundlix/data/): From fund NAV to reference rates, keep the date, unit and source together. Compare feeds and check what was disclosed by a given date.
@@ -74,6 +76,8 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 - [一张保单上的 600 元，够不够算出一年的保费？](https://hpoenixf.com/fundlix/zh-CN/learn/insurance-policy-records/): 从币种、缴费频率、保障额度和续保日期，认识为什么 AI 整理保单需要回到原文核对。
 - [基金分红了，为什么净值反而下降？](https://hpoenixf.com/fundlix/zh-CN/learn/fund-distributions/): 从一笔 100 元分红开始，理解除息、现金分红和红利再投资如何影响资产。
 - [换 AI 做财务盘点，非得交出完整账单吗？](https://hpoenixf.com/fundlix/zh-CN/learn/financial-data-handoff/): 从一次日常预算试算出发，分清值得携带的信息、需要重新核对的事实与不应分享的私人资料。
+- [海外资产明明涨了 10%，为什么人民币账户反而亏了？](https://hpoenixf.com/fundlix/zh-CN/learn/currency-returns/): 从一笔 1,000 美元的投资开始，理解资产回报、汇率变化与人民币收益的关系。
+- [有 100 万元资产，为什么不等于有 100 万元退休本金？](https://hpoenixf.com/fundlix/zh-CN/learn/retirement-available-principal/): 通过一张家庭资产负债表，区分账面财富、可以动用的资产与真正安排给退休的资金。
 - [研发中心](https://hpoenixf.com/fundlix/zh-CN/engineering/): 为可信 Agent 工程提供独立的数据、评测、研发工作流与部署能力。
 - [开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/): 查阅各 Fundlix 项目的已发行 API、确切架构文档与明确标识的源码预览。
 - [Fundlix Data](https://hpoenixf.com/fundlix/zh-CN/data/): 从基金净值到海外利率，按来源、日期和单位核对每条记录。支持双源比较，历史复盘只使用当时已披露的数据。

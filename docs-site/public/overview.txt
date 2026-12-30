@@ -36,6 +36,8 @@ In retirement, why can the same investment returns run your money out sooner?: h
 A policy lists a premium of 600. Is that enough to budget for the year?: https://hpoenixf.com/fundlix/learn/insurance-policy-records/
 Why does a fund’s NAV fall when it pays a distribution?: https://hpoenixf.com/fundlix/learn/fund-distributions/
 Must I share a complete bank statement when switching AI assistants?: https://hpoenixf.com/fundlix/learn/financial-data-handoff/
+My foreign investment gained 10%. Why did I lose money in CNY?: https://hpoenixf.com/fundlix/learn/currency-returns/
+Why doesn’t CNY 1 million in assets mean CNY 1 million for retirement?: https://hpoenixf.com/fundlix/learn/retirement-available-principal/
 Engineering center: https://hpoenixf.com/fundlix/engineering/
 Developer documentation: https://hpoenixf.com/fundlix/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/data/
