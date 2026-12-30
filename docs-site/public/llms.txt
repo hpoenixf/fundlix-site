@@ -21,6 +21,7 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 - [Fundlix Agent](https://hpoenixf.com/fundlix/product/): Inspect fund disclosures and a synthetic financial-report example, then explore cash buffer and retirement exercises. No account or API key is needed for the examples.
 - [Product articles](https://hpoenixf.com/fundlix/learn/): Explore the ideas behind Fundlix and Pass through an investment, a career break and a statement.
 - [How can a 5% average return leave you down 10%?](https://hpoenixf.com/fundlix/learn/compound-returns/): Follow the same 100 through two years to separate the arithmetic mean, geometric mean and volatility.
+- [My portfolio fell 1%. Why was my annualized loss 7%?](https://hpoenixf.com/fundlix/learn/account-returns/): Place the same contribution into two sequences of returns to distinguish portfolio performance from your own investment return.
 - [Will six months of savings cover a six-month break?](https://hpoenixf.com/fundlix/learn/cash-calendar/): Put tuition and payday on a calendar to find the first bill that cannot be paid.
 - [What do matching statement hashes prove?](https://hpoenixf.com/fundlix/learn/statement-integrity/): A coffee costing 18 raises three questions. Did the file change? Who sent it? Who can read it?
 - [With a 60% success probability, why can allocating more leave you with less?](https://hpoenixf.com/fundlix/learn/kelly-growth/): Compare three allocations on the same ten-period synthetic path to understand expected returns, compound growth and the limits of the Kelly criterion.
@@ -61,6 +62,7 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 - [Fundlix Agent](https://hpoenixf.com/fundlix/zh-CN/product/): 核对公开基金披露与合成财报算例，继续体验备用金和退休试算。浏览示例无需登录或配置密钥。
 - [产品文章](https://hpoenixf.com/fundlix/zh-CN/learn/): 从一笔投资、一段职业空档和一份账单出发，读懂 Fundlix 与 Pass 背后的知识。
 - [平均每年赚 5%，两年后怎么亏了 10%？](https://hpoenixf.com/fundlix/zh-CN/learn/compound-returns/): 拿同一笔 100 元算两遍，看看算术平均、几何平均和波动率分别告诉你什么。
+- [组合跌了 1%，为什么我的资金年化亏了 7%？](https://hpoenixf.com/fundlix/zh-CN/learn/account-returns/): 把同一笔追加投资放进两种涨跌顺序，分清组合收益率和个人资金收益率。
 - [手里有六个月生活费，能安心休息半年吗？](https://hpoenixf.com/fundlix/zh-CN/learn/cash-calendar/): 把学费和第一笔工资放回日历，看看账户第一次不够用是哪一天。
 - [两份账单的哈希值一样，能证明什么？](https://hpoenixf.com/fundlix/zh-CN/learn/statement-integrity/): 一杯 18 元的咖啡，牵出三个问题。文件变了吗？谁发的？谁能看？
 - [胜率 60%，为什么投入越多反而可能剩得越少？](https://hpoenixf.com/fundlix/zh-CN/learn/kelly-growth/): 用同一条十期模拟路径比较三种投入比例，理解期望收益、长期复合增长与凯利公式的适用边界。
