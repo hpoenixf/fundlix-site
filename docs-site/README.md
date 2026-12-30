@@ -176,3 +176,13 @@ form and search tracking disabled. Page views do not establish installations.
 For a scoped desktop-Chrome rendering check, run `python3 docs-site/viewport-evidence.py ./viewport-evidence` from the repository root with a local Chrome/Chromium and matching ChromeDriver on PATH (optional `CHROME_BIN` and `CHROMEDRIVER` overrides). The local script installs nothing. Provide a font that covers Chinese, e.g. Noto Sans CJK SC. The optional **product-site viewport evidence** Action uses the browser preinstalled on a public Ubuntu runner and installs Ubuntu’s `fonts-noto-cjk` only if no Chinese font is present; manually choose the reviewed ref to repeat it. The independent root mount is tested by default; set `FUNDLIX_VIEWPORT_BASE=/fundlix/` for a legacy-mount comparison. It does not run on release, publish or deploy events. Do not commit the output folder.
 
 The only content this check serves is `docs-site/public/`. It captures both languages of Product, Suite and Try at 360, 390 and 1280 CSS pixels, follows the free example and language selector with the keyboard, and never opens the visitor’s local workspace link. The artifact contains PNGs and a JSON receipt with the commit, file digests, browser versions, geometry, distinct/nonblank glyph-rendering results for four Chinese characters, and possible repeated headings or links for review. These are candidate screenshots with desktop Chrome at emulated sizes, not first-time reader feedback, physical Android/iOS tests or a live deployment receipt.
+
+## Product articles
+
+The product site owns /learn/ and /zh-CN/learn/. Add paired translations to
+product-articles.mjs with a stable slug. Each locale starts with topic, title
+and summary, followed by sections. Keep examples reproducible, distinguish
+hypothetical examples from shipped capabilities and cite primary references.
+Run node docs-site/build.mjs, node docs-site/check.mjs and
+node docs-site/refresh-public-lock.mjs from the repository root. The technical
+library links to these indexes without duplicating the articles in its catalog.

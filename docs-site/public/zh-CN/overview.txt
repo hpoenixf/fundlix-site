@@ -26,6 +26,10 @@ Fundlix Pass · 让记忆、家庭账本和保单记录跟着你，而不是跟�
 
 首页: https://hpoenixf.com/fundlix/zh-CN/
 Fundlix Agent: https://hpoenixf.com/fundlix/zh-CN/product/
+产品文章: https://hpoenixf.com/fundlix/zh-CN/learn/
+平均每年赚 5%，两年后怎么亏了 10%？: https://hpoenixf.com/fundlix/zh-CN/learn/compound-returns/
+手里有六个月生活费，能安心休息半年吗？: https://hpoenixf.com/fundlix/zh-CN/learn/cash-calendar/
+两份账单的哈希值一样，能证明什么？: https://hpoenixf.com/fundlix/zh-CN/learn/statement-integrity/
 研发中心: https://hpoenixf.com/fundlix/zh-CN/engineering/
 开发者文档: https://hpoenixf.com/fundlix/zh-CN/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/zh-CN/data/

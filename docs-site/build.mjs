@@ -13,7 +13,8 @@ import { retirementExample } from './retirement.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chapters, copy, matrix, navOrder, packages, slugs } from './content.mjs';
+import { articles } from './product-articles.mjs';
+import { learnIndex, chapters, copy, matrix, navOrder, packages, slugs } from './content.mjs';
 import { checkedIvvDisclosure, feePercentage, ivvEvidenceId, ivvRoute } from './ivv-disclosure.mjs';
 import { cases, csi300Fees, examples, feeRoute, indexSources, samplePathMetrics, trialRoute } from './trial-cases.mjs';
 
@@ -85,7 +86,7 @@ const highlighted = (label, title, detail) =>
   '</aside>';
 const path = (lang, i) => (lang === 'zh' ? 'zh-CN/' : '') + slugs[i];
 const url = (lang, i) => canonical + path(lang, i);
-const parentPrefix = (lang, i) => '../'.repeat(Number(lang === 'zh') + Number(i > 0));
+const parentPrefix = (lang, i) => '../'.repeat(Number(lang === 'zh') + slugs[i].split('/').length - 1);
 const local = (lang, i, destLang, dest) => parentPrefix(lang, i) + path(destLang, dest) || './';
 const guide = (filename) => blob + filename;
 const tech = (lang, slug) =>
@@ -545,6 +546,28 @@ function pageContent(lang, i) {
   const issues = repository + '/issues/new/choose';
   const story = c.scenario;
 
+  if (i === learnIndex) {
+    const cards = articles.map((article, n) => {
+      const [topic, title, detail] = article[lang][0];
+      return '<article class="card">' + tag(topic) + '<h3>' +
+        link(inner(learnIndex + n + 1), title) + '</h3>' + para(detail) + '</article>';
+    });
+    return [intro(c, i), section(isZh ? '从一个问题读起' : 'Start with a question', cols(cards, true))];
+  }
+  if (i > learnIndex) {
+    const article = articles[i - learnIndex - 1];
+    const content = article[lang].slice(1).map(([title, ...paragraphs]) =>
+      section(title, paragraphs.map(para).join(''))).join('');
+    const reference = article.source ? '<p>' + link(article.source,
+      new URL(article.source).hostname === 'csrc.nist.gov' ? 'NIST · Digital Signature Standard' :
+      (isZh ? '天津证监局 · 如何衡量基金投资风险' : 'CSRC Tianjin · Measuring fund risk')) + '</p>' : '';
+    const next = article.slug === 'cash-calendar'
+      ? link(inner(2) + '#' + householdRoute, isZh ? '试算家庭现金' : 'Try the household calculator')
+      : article.slug === 'statement-integrity' ? link(passUrl(lang), 'Fundlix Pass')
+      : link(inner(slugs.indexOf('learn/cash-calendar/')), c.labels[slugs.indexOf('learn/cash-calendar/')]);
+    return [intro(c, i), '<article class="lesson">' + content + reference +
+      '<p class="actions">' + link(inner(learnIndex), c.labels[learnIndex]) + next + '</p></article>'];
+  }
   if (i === 7) return dataPage(lang, inner);
   if (i === 0) {
     const community = '<section class="community" id="operate"><div><div class="eyebrow">Fundlix</div>' +
@@ -931,6 +954,7 @@ function render(lang, i) {
     : [
         userTab(local(lang,i,lang,1), zh ? '财富与人生' : 'Wealth & life', 1, '', 'products'),
         userTab(passUrl(lang), zh ? '数据与记忆' : 'Data & memory', -1),
+        tab(learnIndex),
         userTab(i === 2 ? '#' + householdRoute : local(lang,i,lang,2) + '#' + householdRoute,
           zh ? '立即体验' : 'Try now', 2, 'button primary'),
         userTab(local(lang,i,lang,9), zh ? '研发中心' : 'Engineering center', 9, '', 'developers')
@@ -955,7 +979,8 @@ function render(lang, i) {
       (zh ? '菜单' : 'Menu') + '</label>',
     '<nav class="nav" id="main-nav" data-menu="' + (technical ? 'technical' : 'user') + '" aria-label="' + esc(c.nav) + '">' + menu + '</nav>',
     headerUtilities(lang, local(lang, i, other, i), techKey ?? 'agent') + '</div></header>',
-    '<main id="content">' + hero + '<div class="shell sections">' +
+    '<main id="content">' + (i > learnIndex ? '<div class="shell lesson-path">' +
+      tab(learnIndex) + ' / ' + tab(i) + '</div>' : '') + hero + '<div class="shell sections">' +
       ((i === 1 || techKey) ? updateNote(lang, techKey ?? 'agent', {version:true}) : '') + body + '</div></main>',
     '<footer class="foot"><div class="shell"><span>' +
       text(c.footer) +

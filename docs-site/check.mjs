@@ -211,11 +211,11 @@ for (const [page, html] of docs) {
   const isTechnical=['data/','eval/','suite/'].includes(route);
   const expectedTabs=isTechnical
     ? [home+'engineering/',home+route,home,home+'developers/'+route]
-    : [home+'product/','https://fundlix.net/pass/'+(chinese?'':'en/'),home+'try/#'+householdRoute,home+'engineering/'];
+    : [home+'product/','https://fundlix.net/pass/'+(chinese?'':'en/'),home+'learn/',home+'try/#'+householdRoute,home+'engineering/'];
   assert.deepEqual(tabs, expectedTabs, label + ' product destinations and order');
   if(!isTechnical){
     assert.ok(html.includes('data-menu="user"'), label + ' consumer menu');
-    assert.equal((navs[0][1].match(/<a /g)??[]).length,4);
+    assert.equal((navs[0][1].match(/<a /g)??[]).length,5);
     assert.doesNotMatch(navs[0][1],/popover|#builder-path/);
     assert.match(html, /<input type="checkbox" aria-controls="main-nav">/);
     const actualCurrent=html.match(/<a\s+([^>]*aria-current="page"[^>]*)>/)?.[1];

@@ -21,7 +21,7 @@ BASE = os.environ.get('FUNDLIX_VIEWPORT_BASE', '/')
 if BASE not in ('/', '/fundlix/'):
     raise ValueError('Only brand root and legacy product mount are supported')
 PAGES = [f'{BASE}{lang}{route}' for lang in ('', 'zh-CN/') for route in ('', 'product/', 'suite/', 'try/', 'engineering/', 'developers/', 'developers/agent/', 'developers/data/', 'developers/pass/')]
-MENU_PAGES = [f'{BASE}{lang}{route}' for lang in ('', 'zh-CN/') for route in ('', 'roadmap/', 'data/', 'engineering/')]
+MENU_PAGES = [f'{BASE}{lang}{route}' for lang in ('', 'zh-CN/') for route in ('', 'roadmap/', 'data/', 'engineering/', 'learn/', 'learn/compound-returns/', 'learn/cash-calendar/', 'learn/statement-integrity/')]
 KEYS = {'Tab': '\ue004', 'Enter': '\ue007', 'Escape': '\ue00c'}
 METRICS = """
 const visible = e => e.checkVisibility({checkVisibilityCSS:true}) && e.getClientRects().length;
@@ -216,15 +216,15 @@ const rect=e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.wi
 return {shown:getComputedStyle(nav).display!=='none',toggle:rect(toggle),links:[...nav.querySelectorAll(':scope > a')].map(a=>({...rect(a),label:a.innerText,href:a.getAttribute('href')})),client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth};""")
                             initial=measure_menu()
                             mobile=width<=940
-                            if len(initial['links'])!=4 or initial['shown']==mobile:
+                            if len(initial['links']) != (4 if path.endswith('/data/') else 5) or initial['shown']==mobile:
                                 raise ValueError('incorrect initial menu visibility or consumer/technical link count')
                             if mobile:
                                 if initial['toggle']['h']<44: raise ValueError('small menu target')
                                 click('.menu-toggle')
                                 opened=measure_menu()
                                 links=opened['links']
-                                if not opened['shown'] or any(r['h']<44 or r['x']<0 or r['right']>opened['client']+1 for r in links) or max(r['w'] for r in links)-min(r['w'] for r in links)>1 or abs(links[0]['y']-links[1]['y'])>1 or abs(links[2]['y']-links[3]['y'])>1 or links[2]['y']<=links[0]['y'] or opened['scroll']>opened['client']+1:
-                                    raise ValueError('expanded menu is not a fitting two by two grid of equal usable targets')
+                                if not opened['shown'] or any(r['h']<44 or r['x']<0 or r['right']>opened['client']+1 for r in links) or max(r['w'] for r in links)-min(r['w'] for r in links)>1 or abs(links[0]['y']-links[1]['y'])>1 or abs(links[2]['y']-links[3]['y'])>1 or any(links[i]['y'] <= links[i-2]['y'] for i in range(2,len(links))) or opened['scroll']>opened['client']+1:
+                                    raise ValueError('expanded menu is not a fitting two-column grid of equal usable targets')
                                 menu_file=f'{file[:-4]}-menu.png'
                                 (out/menu_file).write_bytes(base64.b64decode(json_api(session+'/screenshot')))
                                 row['menuScreenshot']=menu_file
@@ -241,6 +241,10 @@ return {shown:getComputedStyle(nav).display!=='none',toggle:rect(toggle),links:[
                                 click('#main-nav a.button.primary')
                                 if js('return location.pathname')!=expected+'developers/data/': raise ValueError('technical docs CTA failed')
                             else:
+                                click('#main-nav a[href$="learn/"]')
+                                if js('return location.pathname')!=expected+'learn/': raise ValueError('product articles navigation failed')
+                                post('/url', {'url':origin+path})
+                                if mobile: click('.menu-toggle')
                                 click('#main-nav a[href$="engineering/"]')
                                 if js('return location.pathname')!=expected+'engineering/': raise ValueError('engineering navigation failed')
                                 post('/url', {'url':origin+path})
