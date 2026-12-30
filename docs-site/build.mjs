@@ -552,20 +552,22 @@ function pageContent(lang, i) {
       return '<article class="card">' + tag(topic) + '<h3>' +
         link(inner(learnIndex + n + 1), title) + '</h3>' + para(detail) + '</article>';
     });
-    return [intro(c, i), section(isZh ? '从一个问题读起' : 'Start with a question', cols(cards, true))];
+    return [intro(c, i), section(isZh ? '从一个问题读起' : 'Start with a question', cols(cards))];
   }
   if (i > learnIndex) {
     const article = articles[i - learnIndex - 1];
     const content = article[lang].slice(1).map(([title, ...paragraphs]) =>
       section(title, paragraphs.map(para).join(''))).join('');
+    const references = (article.references ?? []).map(ref => '<p>' + link(ref.url, ref[lang]) + '</p>').join('');
     const reference = article.source ? '<p>' + link(article.source,
       new URL(article.source).hostname === 'csrc.nist.gov' ? 'NIST · Digital Signature Standard' :
       (isZh ? '天津证监局 · 如何衡量基金投资风险' : 'CSRC Tianjin · Measuring fund risk')) + '</p>' : '';
-    const next = article.slug === 'cash-calendar'
+    const neighbor = article.nextSlug ? slugs.indexOf('learn/' + article.nextSlug + '/') : -1;
+    const next = neighbor >= 0 ? link(inner(neighbor), c.labels[neighbor]) : article.slug === 'cash-calendar'
       ? link(inner(2) + '#' + householdRoute, isZh ? '试算家庭现金' : 'Try the household calculator')
       : article.slug === 'statement-integrity' ? link(passUrl(lang), 'Fundlix Pass')
       : link(inner(slugs.indexOf('learn/cash-calendar/')), c.labels[slugs.indexOf('learn/cash-calendar/')]);
-    return [intro(c, i), '<article class="lesson">' + content + reference +
+    return [intro(c, i), '<article class="lesson">' + content + reference + references +
       '<p class="actions">' + link(inner(learnIndex), c.labels[learnIndex]) + next + '</p></article>'];
   }
   if (i === 7) return dataPage(lang, inner);

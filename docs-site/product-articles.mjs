@@ -2,6 +2,11 @@
 export const articles = [
   {
     slug: 'compound-returns',
+    nextSlug: 'kelly-growth',
+    references: [
+      {url: 'https://github.com/hpoenixf/fundlix/issues/1034', zh: 'Fundlix #1034 · 投教算例', en: 'Fundlix #1034 · Educational examples'},
+      {url: 'https://github.com/hpoenixf/fundlix/pull/1035', zh: 'Fundlix #1035 · 本地计算与回归测试', en: 'Fundlix #1035 · Local calculation and regression tests'}
+    ],
     source: 'https://www.csrc.gov.cn/tianjin/c105377/c7bbc987b3f8c43a997f7f6f0c9bf2ae5/content.shtml',
     zh: [
       ['Fundlix · 金融知识', '平均每年赚 5%，两年后怎么亏了 10%？', '拿同一笔 100 元算两遍，看看算术平均、几何平均和波动率分别告诉你什么。'],
@@ -19,6 +24,9 @@ export const articles = [
       ['把涨跌顺序换一下',
        '先跌后涨，100 → 60 → 90，终点相同。现在把条件改一点，第一年末再存 100 元。先涨后跌是 (150 + 100) × 0.60 = 150 元，先跌后涨却是 (60 + 100) × 1.50 = 240 元。新钱只经历了第二年。',
        '下次看到“平均年收益”，先问用的是哪种平均，再看中途有没有进出资金。45% 描述的是这两年的分散程度，无法据此推断明年亏钱的概率。'],
+      ['两个资产，每年恢复等权会怎样？',
+       '用 100 元各买 50 元的两种虚构资产。A 先涨 50% 后跌 40%；B 刚好反过来。第一年后两份资产分别剩 75 和 30 元。一直持有，两年末两份各剩 45 元，合计 90 元。',
+       '如果第一年末把 105 元重新各分 52.5 元，第二年末分别得到 31.5 和 78.75 元，合计 110.25 元。若两资产每次同步涨跌，则调不调仓都是 90 元。再换成 A 连续两年涨 50%、B 连续两年跌 40%，持有到期为 130.50 元，恢复等权只有 110.25 元。再平衡通过改动后续风险暴露改变结果，不能保证增加回报。这些计算均忽略交易费税。'],
       ['自己用表格复算',
        '在 B2 和 B3 输入 50% 和 −40%（键入时用半角减号）。分别试试 =AVERAGE(B2:B3)、=GEOMEAN(1+B2,1+B3)-1 和 =STDEV.P(B2:B3)。设为百分比后应看到 5%、约 −5.13% 和 45%。若用 STDEV.S，分母换成 2 − 1，结果约为 63.64%。']
     ],
@@ -31,6 +39,9 @@ export const articles = [
       ['Why volatility is 45%', 'The annual returns lie 45 percentage points above and below the mean. Treat the two years as the whole population. Squaring prevents cancellation. The population standard deviation is √[(0.45² + (−0.45)²) ÷ 2] = 45%. A’s is zero.',
        'Multiply B’s factors as (1.05 + 0.45) × (1.05 − 0.45). The result is 1.05² − 0.45². That explains the entire gap of 100 × 0.45² = 20.25 in this two-period example. It gives no probability of a loss next year.'],
       ['Reverse the years', 'With no deposits, 100 → 60 → 90 ends in the same place. Add 100 at the end of year one. A gain first leaves (150 + 100) × 0.60 = 150. A loss first leaves (60 + 100) × 1.50 = 240. The deposit experiences only the second return.'],
+      ['What if we restore equal weights between periods?',
+       'Split 100 into 50 each in two fictional assets. A rises 50% then falls 40%; B experiences the reverse. The first year leaves 75 and 30. Holding both until the end leaves 45 each, totaling 90.',
+       'Reset the weights to 52.5 each at the end of year one. The next year ends at 31.5 and 78.75, totaling 110.25. If the two assets move together along the same +50%, −40% path, both strategies end at 90. If A instead gains 50% twice and B loses 40% twice, holding ends at 130.50 while equal-weight rebalancing ends at 110.25. Rebalancing changes later exposures and does not guarantee higher returns. Fees and taxes are ignored.'],
       ['Check in a spreadsheet', 'Enter 50% and -40% in B2 and B3. Try =AVERAGE(B2:B3), =GEOMEAN(1+B2,1+B3)-1 and =STDEV.P(B2:B3). Expect 5%, about −5.13% and 45%. STDEV.S divides by 2 − 1 instead of 2, giving about 63.64%.']
     ]
   },
@@ -76,6 +87,52 @@ export const articles = [
       ['The digest came in the same email', 'If the sender is unknown, matching the attached file to the supplied digest only shows agreement. For a signed statement, verify the signature with a public key you have independently tied to the issuer. This checks the signed content and its origin. It cannot prove you bought the coffee.'],
       ['Who can read the statement?', 'A digest or signature leaves plaintext readable. Confidentiality requires encryption and control over decryption keys. Decrypted exports need their own protection.',
        'Pass is an early preview. Use fictional records only. Signing and encryption illustrate concepts here and do not describe shipped features.']
+    ]
+  },
+  {
+    slug: 'kelly-growth',
+    nextSlug: 'compound-returns',
+    references: [
+      {url: 'https://doi.org/10.1002/j.1538-7305.1956.tb03809.x', zh: 'Kelly（1956）· 信息率的一种新解释', en: 'Kelly (1956) · A New Interpretation of Information Rate'},
+      {url: 'https://github.com/hpoenixf/fundlix/pull/1035', zh: 'Fundlix #1035 · 确定性收益数学课程与测试', en: 'Fundlix #1035 · Deterministic return-math lesson and tests'}
+    ],
+    zh: [
+      ['Fundlix · 金融知识', '胜率 60%，为什么投入越多反而可能剩得越少？', '用同一条十期模拟路径比较三种投入比例，理解期望收益、长期复合增长与凯利公式的适用边界。'],
+      ['一个每期都重新计算的数学实验',
+       '假设有 100 元，每一期独立产生两个结果：有 60% 的概率，投入的部分翻倍；另外 40% 的概率，投入的部分损失殆尽。其余资金不变。每期都按当时总资金的同一比例 f 投入，不借钱、不增加本金，也不扣费税。这是人为设定的二元模型，概率并非来自市场数据。',
+       '若 f = 20%，第一期成功便从 100 元变成 120 元；若下一期失败，则剩下 96 元。每次投入的金额都会随账户余额变化。若 f = 50%，同样的两期结果为 100 → 150 → 75。'],
+      ['赢了六次，为什么 50% 的方案还亏钱？',
+       '固定一条十期路径，恰好六次成功、四次失败。由于没有外部现金流且每期都按当前余额的同一比例计算，终值为 100 × (1 + f)⁶ × (1 − f)⁴，成功与失败的排列顺序不影响这条路径的终值。',
+       '投入比例 20% 时，终值约为 122.31 元；50% 时约为 71.19 元；100% 时，只要出现一次失败，账户就归零。如第一期就失败，后九期再成功也无法恢复。这三个结果对应同一组成功次数和失败次数，并非各自的期望终值。'],
+      ['我们究竟在优化什么？',
+       '单期资金增长倍数的算术期望是 0.6 × (1 + f) + 0.4 × (1 − f) = 1 + 0.2f。在这个假设模型里，单期平均增长倍数随 f 增大，十期的期望终值也随之上升。但全仓时，十期内至少一次失败的概率为 1 − 0.6¹⁰，约为 99.40%。极少数一直成功的路径会把平均终值抬高。',
+       '换一种目标，观察多期复合增长。对每一期的资金增长倍数取自然对数，连乘就变成求和。这个模型中的单期期望对数增长为 g(f) = 0.6 ln(1 + f) + 0.4 ln(1 − f)。凯利准则在给定假设下最大化的是这个量。',
+       '如果用 p 代替 0.6，内部最优点满足 p/(1 + f) − (1 − p)/(1 − f) = 0，得到 f = 2p − 1。在只允许 0 到 100% 且不借钱的情况下，边界也要纳入，写成 max(0, 2p − 1)。这里的 20% 是数学模型内的结果，不是实际资产的建议仓位。'],
+      ['只把概率改成 55%',
+       '其余假设完全不变时，模型内的最优比例从 20% 降为 10%。如果无法可靠确定成功概率或盈亏分布，最优比例也无法由这个公式推出。例如，股票历史上涨天数占比可能是 60%，但涨跌幅度、相关性、交易成本和未来分布都与这个二元实验不同。单独给出 45% 的历史波动率，更无法推出 p。',
+       '在真实的财富规划中，还需要考虑家庭现金支出、负债、投资期限和风险承受能力。这个数学目标并未替你处理这些约束。'],
+      ['用 Fundlix 复算，再改变一个条件',
+       '在包含 #1035 的 Fundlix 版本中，可以在普通研究对话中输入：“用合成数据、100 元本金、独立等额输赢、成功概率 60%，固定六胜四负，比较 20%、50%、100% 的路径终值；不要联网，不推荐实际仓位。”随后追问：“把概率改成 55%，模型内的结果有什么变化？”',
+       '源代码通过本地 learn_return_math 计算器复算显式输入，研究对话负责组织解释。测试覆盖上述数值、全损边界及缺少分布的情形。公开测试使用模拟对话网关；本文没有重新调用真实模型，也不声称线上实例已经升级。']
+    ],
+    en: [
+      ['Fundlix · Finance', 'With a 60% success probability, why can allocating more leave you with less?', 'Compare three allocations on the same ten-period synthetic path to understand expected returns, compound growth and the limits of the Kelly criterion.'],
+      ['A mathematical experiment with a changing balance',
+       'Start with 100. Each independent period has two possible outcomes. With probability 60%, the allocated amount doubles; with probability 40%, it is lost entirely. The rest stays unchanged. Each period uses the same fraction f of the current balance, with no borrowing, additional capital, fees or taxes. These probabilities are stipulated, not estimated from markets.',
+       'At f = 20%, a success takes 100 to 120; a subsequent failure leaves 96. At f = 50%, the same outcomes take 100 to 150 to 75. The amount allocated changes with the balance.'],
+      ['Six successes can still leave a loss',
+       'Fix a ten-period path containing six successes and four failures. With no external cash flows and a constant fraction, terminal wealth is 100 × (1 + f)⁶ × (1 − f)⁴, regardless of their order.',
+       'At 20% the balance ends near 122.31; at 50% near 71.19; at 100% any failure reduces it to zero. If the first period fails, subsequent successes cannot restore capital. These are three results for the same specified outcome counts, not expected terminal values.'],
+      ['Which objective are we optimizing?',
+       'The arithmetic expectation of the one-period wealth multiplier is 0.6 × (1 + f) + 0.4 × (1 − f) = 1 + 0.2f. Under the stated independent model, both that expectation and expected ten-period terminal wealth increase with f. At a full allocation, however, the probability of at least one failure in ten periods is 1 − 0.6¹⁰, about 99.40%. Rare all-success paths raise the arithmetic average.',
+       'To study compounding, take the natural logarithm of each wealth multiplier. Products become sums. Expected one-period log growth is g(f) = 0.6 ln(1 + f) + 0.4 ln(1 − f). The Kelly criterion maximizes this quantity under its assumptions.',
+       'Replacing 0.6 with p, an interior optimum satisfies p/(1 + f) − (1 − p)/(1 − f) = 0, giving f = 2p − 1. Constrain the fraction to 0 through 100%, with no borrowing, for max(0, 2p − 1). The 20% result is specific to the stipulated model and is not an actual investment allocation.'],
+      ['Change only the probability to 55%',
+       'Holding the other assumptions fixed, the model optimum falls from 20% to 10%. If the probability or payoff distribution is unknown, the formula cannot identify an allocation. Historical up-days of a stock need not have equal gains and losses, independent outcomes or a stable future distribution. Volatility of 45% alone also cannot identify p.',
+       'Real wealth planning must consider household spending, debts, time horizon and risk tolerance. This mathematical objective does not settle those constraints.'],
+      ['Recalculate with Fundlix and change one condition',
+       'In a Fundlix version containing #1035, ask in ordinary research chat: “Use synthetic data, initial capital 100, independent even-money outcomes, 60% success probability and a specified six successes and four failures. Compare terminal values at 20%, 50% and 100%. Do not use the network or recommend a real allocation.” Then ask what changes at 55%.',
+       'The local learn_return_math calculator recomputes explicit inputs and the research dialogue organizes the explanation. Tests cover the values, the zero-capital boundary and missing distributions. The public dialogue test uses a scripted gateway; this article does not rerun a real model or establish that an online instance has been upgraded.']
     ]
   }
 ]
