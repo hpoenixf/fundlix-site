@@ -2,7 +2,7 @@
 export const articles = [
   {
     slug: 'compound-returns',
-    nextSlug: 'kelly-growth',
+    nextSlug: 'account-returns',
     references: [
       {url: 'https://github.com/hpoenixf/fundlix/issues/1034', zh: 'Fundlix #1034 · 投教算例', en: 'Fundlix #1034 · Educational examples'},
       {url: 'https://github.com/hpoenixf/fundlix/pull/1035', zh: 'Fundlix #1035 · 本地计算与回归测试', en: 'Fundlix #1035 · Local calculation and regression tests'}
@@ -43,6 +43,67 @@ export const articles = [
        'Split 100 into 50 each in two fictional assets. A rises 50% then falls 40%; B experiences the reverse. The first year leaves 75 and 30. Holding both until the end leaves 45 each, totaling 90.',
        'Reset the weights to 52.5 each at the end of year one. The next year ends at 31.5 and 78.75, totaling 110.25. If the two assets move together along the same +50%, −40% path, both strategies end at 90. If A instead gains 50% twice and B loses 40% twice, holding ends at 130.50 while equal-weight rebalancing ends at 110.25. Rebalancing changes later exposures and does not guarantee higher returns. Fees and taxes are ignored.'],
       ['Check in a spreadsheet', 'Enter 50% and -40% in B2 and B3. Try =AVERAGE(B2:B3), =GEOMEAN(1+B2,1+B3)-1 and =STDEV.P(B2:B3). Expect 5%, about −5.13% and 45%. STDEV.S divides by 2 − 1 instead of 2, giving about 63.64%.']
+    ]
+  },
+  {
+    slug: 'account-returns',
+    nextSlug: 'kelly-growth',
+    references: [
+      {url: 'https://www.gipsstandards.org/qadatabase/4805/', zh: 'CFA Institute GIPS · 客户报告中的收益率', en: 'CFA Institute GIPS · Returns in client reporting'},
+      {url: 'https://support.microsoft.com/en-gb/excel/functions/xirr-function?nochrome=true', zh: 'Microsoft Excel · XIRR 函数', en: 'Microsoft Excel · XIRR function'},
+      {url: 'https://github.com/hpoenixf/fundlix/blob/e64886dffd607101b44da59d99fc56b2f84645ba/docs/account-returns.md', zh: 'Fundlix v2.3.0 · 离线账户收益试算及合成样例', en: 'Fundlix v2.3.0 · Offline account-return calculation and synthetic example'}
+    ],
+    zh: [
+      ['Fundlix · 金融知识', '组合跌了 1%，为什么我的资金年化亏了 7%？', '把同一笔追加投资放进两种涨跌顺序，分清组合收益率和个人资金收益率。'],
+      ['一年下来，三个不同的数字',
+       '假设你在年初拿 100 元投资。7 月 1 日，账户涨到了 110 元，你又追加了 100 元。次年 1 月 1 日，账户只剩 189 元。你一共投了 200 元，亏了 11 元。',
+       '三个数字都可能出现在收益报告上：组合全年收益率 −1%，个人资金年化收益率约 −7.27%，亏损占累计投入的比例 −5.5%。它们都可以算对，却回答了不同的问题。',
+       '以下都是虚构账户，以人民币计价，假设资产估值包含账户内留存的现金及收益，暂不考虑交易费用、税费及其他现金流。'],
+      ['组合本身表现怎么样？',
+       '先把追加投资当成两个投资阶段之间的分界线。第一阶段，100 元变为 110 元，涨了 10%。追加 100 元后，账户值 210 元；追加并不是投资收益。第二阶段，210 元变为 189 元，跌了 10%。',
+       '先涨 10% 再跌 10%，两段的增长倍数连乘：1.10 × 0.90 − 1 = −1%。这就是时间加权收益率（TWR）的基本思路。每当资金进出账户，就把投资过程分段，再连接各段的增长倍数。它有助于比较组合表现，尽量排除外部存取资金的影响。',
+       '但别忘了，第二阶段你投入的钱更多。'],
+      ['我的钱究竟表现怎么样？',
+       '第一笔钱投资了一整年，第二笔只投资了 184 天。从投资者角度看，三笔带日期的金额依次是 2025-01-01：−100 元；2025-07-01：−100 元；2026-01-01：+189 元。最后的 189 元只是期末估值，不代表实际卖出了资产。',
+       '寻找同一个年化收益率 r，使这些不同日期的现金流折现后净额为零：−100 − 100 ÷ (1+r)^(181/365) + 189 ÷ (1+r) = 0。这里 181 天是第一笔至第二笔的间隔，按实际天数除以 365 折现；计算结果约为 −7.27%。',
+       '这是按实际日期计算的一种资金加权收益率（XIRR）。它关注投入金额与进入账户的时间。如果直接拿亏损 11 元除以累计投入 200 元，会得到 −5.5%；这个比例没有考虑第二笔钱的投资时间，因此不是上述两个收益率中的任何一个。'],
+      ['如果把涨跌顺序交换呢？',
+       '保持两笔投入金额、日期不变，只改变涨跌顺序。原方案：100 → 110 → 210（追加后）→ 189；交换顺序：100 → 90 → 190（追加后）→ 209。',
+       '两种组合的 TWR 都是 −1%。原方案个人资金年化 XIRR 约 −7.27%，交换顺序后约 +6.01%。如果整个过程中没有追加资金，两种情况期末都只剩 99 元。',
+       '这不意味着能够提前预测哪个时点好，也不证明应该采用某种买入策略。评价组合表现与评价个人资金表现并不一定是同一件事。'],
+      ['为什么一份账单还不一定够？',
+       '假设你知道年初的 100 元、年中追加的 100 元和期末的 189 元，却找不到追加前账户的估值。此时仍能算出上述 XIRR，但无法直接得到准确的 TWR，因为缺少重建两个投资阶段所需的估值。',
+       '账户边界也很重要。银行卡转入证券账户，对后者是外部资金流入；用证券账户里已有的现金购买基金，只是内部资产变化，不是再次投入。多次改变现金流方向时，内部收益率可能不唯一，也不应盲信表格返回的单个数值。'],
+      ['用表格自己算一次',
+       '在支持 XIRR 的电子表格中，A2 至 A4 输入日期 2025-01-01、2025-07-01、2026-01-01；B2 至 B4 输入 -100、-100、189。输入 =XIRR(B2:B4,A2:A4) 并设为百分比，结果应约为 −7.27%。只将 B4 改成 209，应得到约 +6.01%。',
+       '想核对 Fundlix v2.3.0 的公开离线计算，可在该版本源码中安装锁定依赖后，从仓库根目录执行 node src/finance/planning/account-returns-cli.mts --example。输出包含日期现金流与各段资产；缺少中间估值时不会凭空补出 TWR，多次变号也不会任取一个年化率。这个例子不调用模型、不连接真实账户，不是线上功能验证或收益预测。',
+       '下次比较平台显示的投资收益率，先看计算方法、账户范围和统计期间，再比较数字。']
+    ],
+    en: [
+      ['Fundlix · Finance', 'My portfolio fell 1%. Why was my annualized loss 7%?', 'Place the same contribution into two sequences of returns to distinguish portfolio performance from your own investment return.'],
+      ['Three different numbers for the same year',
+       'Imagine investing CNY 100 at the beginning of the year. On July 1 the account is worth CNY 110, and you add another CNY 100. On the following January 1 the account holds CNY 189. You contributed CNY 200 and lost CNY 11.',
+       'Three numbers might appear in a report: a portfolio return of −1%, an annualized personal return of about −7.27%, and a loss relative to cumulative contributions of −5.5%. All three can be correct; they answer different questions.',
+       'These fictional accounts use CNY and assume the valuations include cash and earnings retained in the account. We exclude fees, taxes and any other cash flows.'],
+      ['How did the portfolio perform?',
+       'Treat the additional contribution as a boundary between two investment periods. First, 100 becomes 110, a gain of 10%. Adding 100 brings the account to 210, but is not an investment gain. Next, 210 becomes 189, a loss of 10%.',
+       'Link the two growth factors: 1.10 × 0.90 − 1 = −1%. This is the basic idea behind the time-weighted return (TWR). Divide the investment history at external cash flows and link the growth factors. It helps compare portfolio performance while reducing the influence of contributions and withdrawals.',
+       'But there was more of your money invested in the second period.'],
+      ['How did my money perform?',
+       'Your first contribution was invested for a full year; the second for only 184 days. From your perspective, the three dated amounts are 2025-01-01: −100; 2025-07-01: −100; 2026-01-01: +189. The final amount is a valuation, not an actual sale.',
+       'Find a single annualized return r that makes the present value of the dated cash flows equal to zero: −100 − 100 ÷ (1+r)^(181/365) + 189 ÷ (1+r) = 0. Here 181 days is the interval between the two contributions; discount using actual days divided by 365. The result is about −7.27%.',
+       'This is a form of money-weighted return based on actual cash flow dates, commonly calculated with XIRR. It reflects both the size and timing of contributions. Dividing the loss of 11 by cumulative contributions of 200 gives −5.5%, but ignores the shorter holding period of the second contribution. It is neither of the returns calculated above.'],
+      ['What if we reverse the order of returns?',
+       'Keep contribution amounts and dates unchanged. Original sequence: 100 → 110 → 210 (after contribution) → 189. Reversed sequence: 100 → 90 → 190 (after contribution) → 209.',
+       'Both portfolios have a TWR of −1%. The original sequence has annualized personal XIRR of about −7.27%; the reversed sequence has about +6.01%. Without the second contribution, both would end with 99.',
+       'This does not mean we can predict the better entry point or that any particular buying strategy is advisable. Measuring portfolio performance is not necessarily the same as measuring your own invested money.'],
+      ['Why might one account statement be insufficient?',
+       'Suppose you know the initial 100, the second contribution of 100 and the final value of 189, but not the account value immediately before that contribution. You can still calculate the XIRR above, but lack the valuation needed to calculate an exact TWR directly.',
+       'Account boundaries matter. Transferring money from a bank to a brokerage account is an external inflow for the brokerage account. Buying a fund with cash already inside the brokerage account is an internal asset exchange, not an additional contribution. With multiple changes in cash flow direction, the internal rate of return may not be unique; do not blindly trust a single spreadsheet result.'],
+      ['Reproduce the numbers in a spreadsheet',
+       'In a spreadsheet supporting XIRR, enter 2025-01-01, 2025-07-01 and 2026-01-01 in A2:A4. Enter -100, -100 and 189 in B2:B4. Enter =XIRR(B2:B4,A2:A4) and format as a percentage. Expect about −7.27%. Change only B4 to 209 and expect about +6.01%.',
+       'To check the published Fundlix v2.3.0 offline calculation, install its locked dependencies and run node src/finance/planning/account-returns-cli.mts --example from the source root. The result includes dated cash flows and segment valuations. It does not invent a TWR when an intermediate valuation is missing, or choose an arbitrary annualized rate after multiple sign changes. This example uses no model or real account; it is not proof of a live deployment or a return forecast.',
+       'Next time you compare investment returns across platforms, check the calculation method, account scope and measurement period before comparing the numbers.']
     ]
   },
   {
