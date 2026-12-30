@@ -33,6 +33,8 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 - [Why doesn’t CNY 1 million in assets mean CNY 1 million for retirement?](https://hpoenixf.com/fundlix/learn/retirement-available-principal/): Use a household balance sheet to separate reported wealth, accessible assets and the funds actually assigned to retirement.
 - [I paid premiums for ten years. Why is my surrender value not equal to the premiums paid?](https://hpoenixf.com/fundlix/learn/insurance-surrender-value/): Separate premiums paid, surrender proceeds, projected benefits and ongoing protection instead of treating a life policy as a savings account.
 - [Does having an encrypted backup mean I can recover my family records?](https://hpoenixf.com/fundlix/learn/encrypted-backup-recovery/): Use a fictional family archive to distinguish confidentiality, integrity, recovery objectives and actual recoverability.
+- [How can I tell whether a monthly or annual subscription is cheaper?](https://hpoenixf.com/fundlix/learn/subscription-costs/): A 25% annual discount does not always save money. Start with how many months you actually need.
+- [I repay debt and transfer money to an investment account. How much did I actually save?](https://hpoenixf.com/fundlix/learn/household-saving-rate/): Separate income, spending, interest, principal payments and internal transfers before calculating household saving.
 - [Engineering center](https://hpoenixf.com/fundlix/engineering/): Independent data, evaluation, engineering workflow, and deployment products for trustworthy agent engineering.
 - [Developer documentation](https://hpoenixf.com/fundlix/developers/): Find the published package APIs, exact architecture references and clearly labeled source previews for every Fundlix project.
 - [Fundlix Data](https://hpoenixf.com/fundlix/data/): From fund NAV to reference rates, keep the date, unit and source together. Compare feeds and check what was disclosed by a given date.
@@ -82,6 +84,8 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 - [有 100 万元资产，为什么不等于有 100 万元退休本金？](https://hpoenixf.com/fundlix/zh-CN/learn/retirement-available-principal/): 通过一张家庭资产负债表，区分账面财富、可以动用的资产与真正安排给退休的资金。
 - [保险交了十年，退保金额为什么不等于交过的保费？](https://hpoenixf.com/fundlix/zh-CN/learn/insurance-surrender-value/): 区分历史保费、退保给付、利益演示和仍然有效的保障，避免把保单当成储蓄账户。
 - [有一份加密备份，就等于能恢复家庭档案吗？](https://hpoenixf.com/fundlix/zh-CN/learn/encrypted-backup-recovery/): 从虚构家庭档案理解保密、完整、恢复目标与实际可恢复性为什么是四件事。
+- [一笔月费和年费怎么判断哪个更省？](https://hpoenixf.com/fundlix/zh-CN/learn/subscription-costs/): 同样的服务，年费打七五折也不一定便宜。从实际需要几个月算起。
+- [我每月还了贷款又转钱到理财账户，到底存下多少？](https://hpoenixf.com/fundlix/zh-CN/learn/household-saving-rate/): 把收入、消费、利息、偿还本金和内部转账分开，再算家庭储蓄率。
 - [研发中心](https://hpoenixf.com/fundlix/zh-CN/engineering/): 为可信 Agent 工程提供独立的数据、评测、研发工作流与部署能力。
 - [开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/): 查阅各 Fundlix 项目的已发行 API、确切架构文档与明确标识的源码预览。
 - [Fundlix Data](https://hpoenixf.com/fundlix/zh-CN/data/): 从基金净值到海外利率，按来源、日期和单位核对每条记录。支持双源比较，历史复盘只使用当时已披露的数据。

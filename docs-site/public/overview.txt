@@ -40,6 +40,8 @@ My foreign investment gained 10%. Why did I lose money in CNY?: https://hpoenixf
 Why doesn’t CNY 1 million in assets mean CNY 1 million for retirement?: https://hpoenixf.com/fundlix/learn/retirement-available-principal/
 I paid premiums for ten years. Why is my surrender value not equal to the premiums paid?: https://hpoenixf.com/fundlix/learn/insurance-surrender-value/
 Does having an encrypted backup mean I can recover my family records?: https://hpoenixf.com/fundlix/learn/encrypted-backup-recovery/
+How can I tell whether a monthly or annual subscription is cheaper?: https://hpoenixf.com/fundlix/learn/subscription-costs/
+I repay debt and transfer money to an investment account. How much did I actually save?: https://hpoenixf.com/fundlix/learn/household-saving-rate/
 Engineering center: https://hpoenixf.com/fundlix/engineering/
 Developer documentation: https://hpoenixf.com/fundlix/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/data/

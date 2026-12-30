@@ -40,6 +40,8 @@ Fundlix Agent: https://hpoenixf.com/fundlix/zh-CN/product/
 有 100 万元资产，为什么不等于有 100 万元退休本金？: https://hpoenixf.com/fundlix/zh-CN/learn/retirement-available-principal/
 保险交了十年，退保金额为什么不等于交过的保费？: https://hpoenixf.com/fundlix/zh-CN/learn/insurance-surrender-value/
 有一份加密备份，就等于能恢复家庭档案吗？: https://hpoenixf.com/fundlix/zh-CN/learn/encrypted-backup-recovery/
+一笔月费和年费怎么判断哪个更省？: https://hpoenixf.com/fundlix/zh-CN/learn/subscription-costs/
+我每月还了贷款又转钱到理财账户，到底存下多少？: https://hpoenixf.com/fundlix/zh-CN/learn/household-saving-rate/
 研发中心: https://hpoenixf.com/fundlix/zh-CN/engineering/
 开发者文档: https://hpoenixf.com/fundlix/zh-CN/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/zh-CN/data/

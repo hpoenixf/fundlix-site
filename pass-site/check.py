@@ -114,7 +114,7 @@ def check():
                 if part.netloc or part.scheme:
                     assert key == "href" and value in {*locales.values(), REPO,
                                                         "https://fundlix.net/", "https://fundlix.net/zh-CN/",
-                                                        "https://fundlix.net/learn/", "https://fundlix.net/zh-CN/learn/", developer_docs, SOURCE_UPDATE}, (relative, value)
+                                                        "https://fundlix.net/learn/#financial-records", "https://fundlix.net/zh-CN/learn/#financial-records", developer_docs, SOURCE_UPDATE}, (relative, value)
                 elif not part.path:
                     if part.fragment:
                         assert part.fragment in parsed.ids
