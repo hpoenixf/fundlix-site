@@ -38,6 +38,8 @@ Why does a fund’s NAV fall when it pays a distribution?: https://hpoenixf.com/
 Must I share a complete bank statement when switching AI assistants?: https://hpoenixf.com/fundlix/learn/financial-data-handoff/
 My foreign investment gained 10%. Why did I lose money in CNY?: https://hpoenixf.com/fundlix/learn/currency-returns/
 Why doesn’t CNY 1 million in assets mean CNY 1 million for retirement?: https://hpoenixf.com/fundlix/learn/retirement-available-principal/
+I paid premiums for ten years. Why is my surrender value not equal to the premiums paid?: https://hpoenixf.com/fundlix/learn/insurance-surrender-value/
+Does having an encrypted backup mean I can recover my family records?: https://hpoenixf.com/fundlix/learn/encrypted-backup-recovery/
 Engineering center: https://hpoenixf.com/fundlix/engineering/
 Developer documentation: https://hpoenixf.com/fundlix/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/data/

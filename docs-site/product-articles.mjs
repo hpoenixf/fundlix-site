@@ -507,5 +507,178 @@ export const articles = [
        'The public Fundlix v2.3.0 wealth-and-life planning reference includes a separate fictional example with CNY 1 million in cash, CNY 200,000 reserved for emergencies, another CNY 200,000 for tuition and CNY 600,000 assigned to retirement. It is a synthetic planning reference, not recommended reserve sizes or individual retirement advice, and does not establish full live-workbench qualification.',
        'Next time a retirement calculation presents a precise age or shortfall, ask whether it used total assets, net worth or money that can actually be assigned to retirement.']
     ]
+  },
+  {
+    "slug": "insurance-surrender-value",
+    "nextSlug": "insurance-policy-records",
+    "references": [
+      {
+        "url": "https://www.ia.org.hk/en/participating_policy/benefit.html",
+        "zh": "香港保监局 · 如何解读利益说明（英文）",
+        "en": "Hong Kong Insurance Authority · How to interpret the benefit illustrations"
+      },
+      {
+        "url": "https://education.ia.org.hk/en/product/life-insurance.html",
+        "zh": "香港保监局 · 人寿保险产品（英文）",
+        "en": "Hong Kong Insurance Authority · Insurance products: Life insurance"
+      },
+      {
+        "url": "https://github.com/hpoenixf/fundlix/blob/e64886dffd607101b44da59d99fc56b2f84645ba/test/financial-protection.test.mjs",
+        "zh": "Fundlix v2.3.0 · 保险现金流合成测试",
+        "en": "Fundlix v2.3.0 · Synthetic insurance cash-flow tests"
+      }
+    ],
+    "zh": [
+      [
+        "Fundlix · 财富与人生",
+        "保险交了十年，退保金额为什么不等于交过的保费？",
+        "区分历史保费、退保给付、利益演示和仍然有效的保障，避免把保单当成储蓄账户。"
+      ],
+      [
+        "交了十万元，为什么拿不回十万元？",
+        "假设一份虚构长期保险合同，每年缴纳 1 万元，已交十年，累计保费 10 万元。第十年末利益演示中，保证退保金额为 7 万元，包含非保证利益的演示总额为 8.5 万元。其中 1.5 万元是非保证部分。",
+        "保费并不是一笔单独的存款余额。一份保单可能同时提供保障和储蓄利益。不同保险合同约定的现金价值与退保金额不同；例如没有储蓄成分的纯保障定期寿险，通常没有累积现金价值。香港保监局的资料分别说明保证与非保证利益，并区分不同寿险类型。"
+      ],
+      [
+        "利益演示上的钱，今天一定能拿到吗？",
+        "不一定。上述 7 万元是满足合同所列条件和日期时的保证退保金额；8.5 万元是使用特定非保证假设得出的演示总额。两者都不能直接代替今天实际可领取的净退保金额。实际日期、保单状态、保单贷款及适用扣减等会影响金额。应向保险公司核实当日净额、适用条件和付款安排，取得书面确认。"
+      ],
+      [
+        "把过去已付和已领的钱分开",
+        "再假设该虚构家庭此前已经实际领取 5,000 元生存给付，没有留在保单中，而今天另有书面确认的净退保金额 80,000 元。倘若最终按该金额完成退保，收回的总现金为 5,000 + 80,000 = 85,000 元，相对于累计缴付的 100,000 元，名义现金差额为 85,000 − 100,000 = −15,000 元。这里的 85,000 元恰好等于前面演示总额，只是教学数字巧合，不能再叠加一次。",
+        "−15,000 元不是年化收益，也不说明过去十年的保障没有价值。仅知道累计保费还不能算年化回报；需要逐笔真实收付日期和金额，并区分预计与实际到账。"
+      ],
+      [
+        "退保前，究竟应该比较什么？",
+        "历史保费已经支出，不能仅仅因为不舍得过去交的钱而决定继续。不过，现存合同权益及未来保障并不是沉没成本。要把从今天开始的剩余保费、当前退保可得净额、继续持有时的保证和非保证给付、可能失去的保障，以及是否能获得替代保障分别列出来。年龄、健康、重新核保及不同条款都可能改变替代保险的可行性。",
+        "这些是判断需要的材料，不是退保或继续持有的建议。真实决策应依据完整合同和保险公司的书面确认，必要时咨询适当的持牌专业人士。"
+      ],
+      [
+        "一个可复算的公开例子",
+        "Fundlix v2.3.0 的公开合成参考测试以 2026 年 1 月 1 日支付 10,000 元为起点，一年后即 2027 年 1 月 1 日保证退保 10,500 元，演示退保 11,000 元；约定的身故给付 30,000 元不进入退保现金流。因为间隔恰好 365 天，两种教学现金流年化分别为 5% 与 10%。实现保留条款页来源，并在缺少必要日期或币种等条件时不输出有据可算的年化。",
+        "所有金额均为虚构示例，不是保险报价、真实保单收益、产品上线资格或保险建议。下次看到退保金额，先问：这是过去已付的钱、演示利益、当前确认的净额，还是未来尚未领取的保障？"
+      ]
+    ],
+    "en": [
+      [
+        "Fundlix · Wealth & life",
+        "I paid premiums for ten years. Why is my surrender value not equal to the premiums paid?",
+        "Separate premiums paid, surrender proceeds, projected benefits and ongoing protection instead of treating a life policy as a savings account."
+      ],
+      [
+        "Why can’t I recover the CNY 100,000 I paid?",
+        "Imagine a fictional long-term policy with CNY 10,000 in annual premiums paid for ten years, totaling CNY 100,000. At the end of year ten, its benefit illustration shows a guaranteed surrender value of CNY 70,000 and an illustrated total of CNY 85,000, including CNY 15,000 in non-guaranteed benefits.",
+        "Premiums are not a separate deposit balance. A policy may combine protection with savings benefits. Different contracts define different cash and surrender values; pure-protection term life insurance without savings components typically has no accumulated cash value. The Hong Kong Insurance Authority distinguishes guaranteed from non-guaranteed benefits and explains differences among life insurance products."
+      ],
+      [
+        "Can I receive the illustrated amount today?",
+        "Not necessarily. CNY 70,000 is the guaranteed surrender value at the stated date subject to the contractual conditions; CNY 85,000 is an illustrated total based on specific non-guaranteed assumptions. Neither is automatically the net surrender proceeds available today. Date, policy status, policy loans and applicable deductions can affect the amount. Ask the insurer to confirm the current net amount, conditions and payment arrangements in writing."
+      ],
+      [
+        "Keep amounts already paid and received separate",
+        "Further assume the fictional household has actually received CNY 5,000 in survival benefits, not left within the policy, and separately obtains written confirmation of net surrender proceeds of CNY 80,000 today. If surrender ultimately completes for that amount, total cash recovered equals 5,000 + 80,000 = CNY 85,000. Relative to CNY 100,000 in premiums paid, the nominal cash difference is 85,000 − 100,000 = −15,000. The total happens to equal the earlier illustration merely by coincidence in this example; do not add the illustrated amount again.",
+        "−15,000 is not an annualized return and does not mean past protection was worthless. The cumulative premium amount cannot determine an annualized return on its own; each dated payment or receipt must be known, and expected and actual receipts distinguished."
+      ],
+      [
+        "What belongs in the decision from today onward?",
+        "Past premiums have already been spent: reluctance to accept that cost alone should not determine whether to keep the policy. But existing contractual rights and future protection are not sunk costs. Compare remaining premiums, current net surrender proceeds, guaranteed and non-guaranteed benefits from retaining the policy, protection that may be lost, and whether replacement coverage is available. Age, health, underwriting and different terms may affect replacement options.",
+        "These are inputs for a decision, not recommendations to surrender or retain. Use the complete contract and written confirmation from the insurer, and seek an appropriate licensed professional if necessary."
+      ],
+      [
+        "A reproducible public example",
+        "The public Fundlix v2.3.0 synthetic reference tests model a CNY 10,000 premium paid on January 1, 2026, and, one year later on January 1, 2027, a guaranteed surrender amount of CNY 10,500 and illustrated surrender amount of CNY 11,000. A stated death benefit of CNY 30,000 is excluded from the surrender cash flows. Over exactly 365 days, these teaching cash flows imply annualized rates of 5% and 10%, respectively. The implementation retains source-page references and withholds a supported annualized calculation where required dates, currencies or other conditions are missing.",
+        "All amounts are fictional, not an insurance quote, actual policy return, production qualification or insurance advice. Next time you encounter a surrender amount, ask whether it is premiums previously paid, an illustration, currently confirmed net proceeds or future protection not yet received."
+      ]
+    ]
+  },
+  {
+    "slug": "encrypted-backup-recovery",
+    "nextSlug": "financial-data-handoff",
+    "references": [
+      {
+        "url": "https://www.cisa.gov/sites/default/files/2025-03/StopRansomware-Guide%20508.pdf#page=5",
+        "zh": "CISA · StopRansomware Guide：备份与恢复",
+        "en": "CISA · StopRansomware Guide: backup and recovery"
+      },
+      {
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-209.pdf#page=41",
+        "zh": "NIST SP 800-209 · 存储基础设施安全指南：恢复保障",
+        "en": "NIST SP 800-209 · Security Guidelines for Storage Infrastructure: restoration assurance"
+      },
+      {
+        "url": "https://github.com/hpoenixf/fundlix-pass/blob/5b36621cdce7ff041b5ce47fd119542344e18a10/docs/security.md",
+        "zh": "Fundlix Pass · 安全模型与合成验证边界",
+        "en": "Fundlix Pass · Security model and synthetic verification boundaries"
+      },
+      {
+        "url": "https://github.com/hpoenixf/fundlix-pass/blob/5b36621cdce7ff041b5ce47fd119542344e18a10/test/storage.test.mjs",
+        "zh": "Fundlix Pass · 合成恢复回归测试",
+        "en": "Fundlix Pass · Synthetic recovery regression tests"
+      }
+    ],
+    "zh": [
+      [
+        "Fundlix Pass · 财务资料与记忆",
+        "有一份加密备份，就等于能恢复家庭档案吗？",
+        "从虚构家庭档案理解保密、完整、恢复目标与实际可恢复性为什么是四件事。"
+      ],
+      [
+        "两份都完好的备份，哪份能恢复我想找的资料？",
+        "假设某个家庭使用纯虚构资料练习备份。3 月 1 日的加密备份有两份样例记录；3 月 31 日的另一份备份有三份，因为期间增加了一份样例。两份备份都能通过正常授权方式打开，各自内容也完好。",
+        "如果目标是恢复 3 月 31 日的三份记录，3 月 1 日那份尽管没有损坏，仍然不能满足目标。旧备份完整，不代表它是最新的，也不代表它包含全部需要的内容。"
+      ],
+      [
+        "加密之外，还需要回答三个问题",
+        "第一，保密性：资料是否只能经授权读取？第二，完整性：备份是否保持它应有的内容？第三，恢复目标：它是否对应需要的日期、版本与资料范围？第四，可恢复性：在需要时，能否实际通过获授权的正常流程取回并使用所需内容？",
+        "美国 CISA 强调保留离线加密备份并定期测试恢复；NIST 存储安全指南也把完整恢复试验作为恢复保障的组成。这些要求说明保存副本和确认可以恢复不是同一件事。"
+      ],
+      [
+        "一张独立记录让恢复结果有参照",
+        "例如把预期恢复日期和资料范围另行保存，并在有可信完整验证回执的系统中，独立保留该回执。未来恢复时可以据此核对是否达到预期。只看记录数量、文件名或版本标签，不能证明内容一致。即便恢复了指定日期的备份，也不能保证此后所有更新均已包含。",
+        "这里的参照必须来自原先可信状态，而不是仅凭当前待恢复副本自己声称的状态。出现不一致时，保留副本并请可信的服务支持人员协助确认，避免覆盖原始资料。"
+      ],
+      [
+        "先用假资料做一次恢复练习",
+        "选择自己控制的隔离练习环境与虚构样例，不使用真实账单、保单、口令或凭据。提前记下应该恢复的日期和资料范围，保留原件不覆盖，通过软件正常授权流程做一次恢复，核对预期记录和实际结果。记下测试日期、结果和仍未解决的问题。",
+        "在真实资料上依赖某种恢复方式之前，还应确认正常使用所需的恢复条件和兼容工具得到妥善保护；切勿把真实访问凭据或敏感原始材料交给任意智能助手。"
+      ],
+      [
+        "Pass 的公开实验证明了哪一部分？",
+        "Fundlix Pass 公开测试使用合成资料验证独立留存的完整回执：正确的恢复副本可与先前留存的完整回执一致；较旧而内部仍完好的副本，单独检查自身也可能通过，却不能满足该预期回执。实验说明独立参照和恢复目标的重要性，而非证明任何真实家庭档案已安全保护。",
+        "Pass 当前公开 alpha.1 属于早期合成验证阶段。本篇不是安全资格认证；不得据此将真实账单、保单、口令或凭据录入 Pass。拥有备份后仍要问：它能否恢复我需要的资料，而不只是一份能够打开的副本？"
+      ]
+    ],
+    "en": [
+      [
+        "Fundlix Pass · Financial records & memory",
+        "Does having an encrypted backup mean I can recover my family records?",
+        "Use a fictional family archive to distinguish confidentiality, integrity, recovery objectives and actual recoverability."
+      ],
+      [
+        "Two intact backups: which one restores the records I need?",
+        "Imagine a family practising backups entirely with fictional material. An encrypted backup on March 1 contains two sample records; another on March 31 contains three, because a sample was added during the month. Both backups open through normal authorized access, and their respective contents remain intact.",
+        "If the goal is to recover the three records as of March 31, the March 1 copy cannot meet it even though it is undamaged. An intact older backup does not establish that it is current or that it contains all required material."
+      ],
+      [
+        "Three more questions matter beyond encryption",
+        "First, confidentiality: can the records be read only with authorization? Second, integrity: has the backup retained its intended contents? Third, recovery objective: does it correspond to the required date, version and scope? Fourth, recoverability: can the required contents actually be retrieved and used through the normal authorized process when needed?",
+        "The US CISA guidance calls for offline encrypted backups and periodic recovery tests; the NIST storage guidelines similarly treat full restoration testing as part of restoration assurance. Preserving a copy and verifying recovery are distinct activities."
+      ],
+      [
+        "An independent record provides a point of comparison",
+        "For example, retain a record of the expected recovery date and scope separately. Where a system provides a trustworthy complete verification receipt, retain that receipt independently. Later, it can help confirm whether recovery meets the intended objective. Counts, filenames and version labels alone do not establish matching contents. Restoring a dated backup does not establish that updates after that date are present.",
+        "The comparison must originate from a previously trusted state, rather than relying only on what the copy being recovered says about itself. If something disagrees, preserve the copies and seek help from trusted support rather than overwriting original records."
+      ],
+      [
+        "Practise recovery with fictional material first",
+        "Choose an isolated practice environment you control and fictional sample files; do not use actual statements, policies, passwords or credentials. Note the expected recovery date and scope beforehand; preserve the originals without overwriting; perform a recovery using the software’s normal authorized process; compare expected and actual records. Record the test date, outcome and unresolved discrepancies.",
+        "Before relying on a recovery method with real records, establish that the conditions and compatible tools needed for normal authorized recovery are appropriately protected. Never provide actual access credentials or sensitive original documents to an arbitrary AI assistant."
+      ],
+      [
+        "What do the public Pass experiments establish?",
+        "The public Fundlix Pass tests use synthetic records to verify an independently retained complete receipt: a correct restored copy can agree with the previously retained receipt, while an older copy that remains internally intact can pass a check of itself without satisfying that expected receipt. The experiment illustrates the importance of an independent reference and recovery target, not proof that any actual family archive is securely protected.",
+        "The public Pass alpha.1 is at an early synthetic-validation stage. This article is not a security certification; do not put real statements, insurance policies, passwords or credentials into Pass on the basis of it. After making a backup, ask whether it can restore the records you need, rather than merely whether the copy can be opened."
+      ]
+    ]
   }
 ]
