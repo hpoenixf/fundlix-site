@@ -36,9 +36,9 @@ The locked Agent evidence commit and tree are independent of the product's
 source commit (this repository's own reviewed build commit). The lock tracks
 each product public file hash; after product source changes, regenerate the
 output, run the checks and review the matching lock hashes together.
-The article lock pins the tested [PR #314 source commit](https://github.com/hpoenixf/fundlix-article/commit/f21e9b54e9de4ef19a84329081ebd117681eab4f).
-The [brand checks](https://github.com/hpoenixf/fundlix-article/actions/runs/52654067636)
-and [legacy checks](https://github.com/hpoenixf/fundlix-article/actions/runs/52654067646)
+The article lock pins the tested [PR #315 source commit](https://github.com/hpoenixf/fundlix-article/commit/fdd9760c2347bc0854f90ee2dc673195b9e680b6), including the PR #314 SEO changes and the bilingual product article links.
+The [brand checks](https://github.com/hpoenixf/fundlix-article/actions/runs/52682559087)
+and [legacy checks](https://github.com/hpoenixf/fundlix-article/actions/runs/52682559038)
 verify the reader separately from this site's candidate build and deployment.
 
 ## Candidate-only build

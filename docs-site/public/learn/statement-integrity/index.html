@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What do matching statement hashes prove? | Fundlix</title>
+<meta name="description" content="A coffee costing 18 raises three questions. Did the file change? Who sent it? Who can read it?">
+<link rel="canonical" href="https://hpoenixf.com/fundlix/learn/statement-integrity/">
+<link rel="alternate" hreflang="en" href="https://hpoenixf.com/fundlix/learn/statement-integrity/">
+<link rel="alternate" hreflang="zh-CN" href="https://hpoenixf.com/fundlix/zh-CN/learn/statement-integrity/">
+<link rel="alternate" hreflang="x-default" href="https://hpoenixf.com/fundlix/learn/statement-integrity/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fundlix">
+<meta property="og:title" content="What do matching statement hashes prove? | Fundlix">
+<meta property="og:description" content="A coffee costing 18 raises three questions. Did the file change? Who sent it? Who can read it?">
+<meta property="og:url" content="https://hpoenixf.com/fundlix/learn/statement-integrity/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://hpoenixf.com/fundlix/assets/xiaoling.png">
+<meta property="og:image:width" content="1254">
+<meta property="og:image:height" content="1254">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Xiaoling, the Fundlix mascot">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What do matching statement hashes prove? | Fundlix">
+<meta name="twitter:description" content="A coffee costing 18 raises three questions. Did the file change? Who sent it? Who can read it?">
+<meta name="twitter:image" content="https://hpoenixf.com/fundlix/assets/xiaoling.png">
+<meta name="twitter:image:alt" content="Xiaoling, the Fundlix mascot">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://hpoenixf.com/fundlix/learn/statement-integrity/","name":"What do matching statement hashes prove? | Fundlix","description":"A coffee costing 18 raises three questions. Did the file change? Who sent it? Who can read it?","inLanguage":"en","isPartOf":{"@type":"WebSite","url":"https://hpoenixf.com/fundlix/","name":"Fundlix"}}</script>
+<script type="module" src="../../analytics.js"></script>
+<link rel="icon" type="image/png" href="../../assets/xiaoling-128.png">
+<link rel="stylesheet" href="../../docs.css">
+</head><body><a class="skip" href="#content">Skip to content</a>
+<header class="top"><div class="shell head"><a class="brand" href="../../"><img src="../../assets/fundlix-logo.svg" alt="Fundlix" width="405" height="120"></a>
+<label class="menu-toggle"><input type="checkbox" aria-controls="main-nav">Menu</label>
+<nav class="nav" id="main-nav" data-menu="user" aria-label="Product navigation"><a href="../../product/" id="products">Wealth &amp; life</a><a href="https://fundlix.net/pass/en/">Data &amp; memory</a><a href="../../learn/">Product articles</a><a href="../../try/#household-trial" class="button primary">Try now</a><a href="../../engineering/" id="developers">Engineering center</a></nav>
+<div class="utilities header-tools"><a class="locale-switch" href="../../zh-CN/learn/statement-integrity/" lang="zh-CN" hreflang="zh-CN" aria-label="切换至简体中文"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>简体中文</span></a><a class="site-star" href="https://github.com/hpoenixf/fundlix" aria-label="Star Fundlix Agent on GitHub"><span class="star-icon" aria-hidden="true">★</span><span class="star-wide">Star on GitHub</span><span class="star-compact">Star</span></a></div></div></header>
+<main id="content"><div class="shell lesson-path"><a href="../../learn/">Product articles</a> / <a href="../../learn/statement-integrity/" aria-current="page">What do matching statement hashes prove?</a></div><div class="intro"><div class="shell"><div class="eyebrow">Pass · Cryptography &amp; privacy</div><h1>What do matching statement hashes prove?</h1><p>A coffee costing 18 raises three questions. Did the file change? Who sent it? Who can read it?</p></div></div><div class="shell sections"><article class="lesson"><section class="section"><h2>One coffee, two files</h2><p>Export a fictional row reading “Tuesday, Coffee, 18.00”. Another export prints “18.0”. The amount is identical but the bytes changed. Even a trailing newline will usually change the SHA-256 digest.</p><p>A hash function maps data to a fixed-length digest. Using the same algorithm, a match against a trusted original digest is strong evidence of identical bytes. A mismatch tells you the inputs differ. You still have to look for the reason.</p></section><section class="section"><h2>Can identical rows be different purchases?</h2><p>Buy two coffees in separate payments. An export containing only date, merchant and amount may show identical rows with identical hashes. Check transaction IDs, account and source before merging records.</p></section><section class="section"><h2>The digest came in the same email</h2><p>If the sender is unknown, matching the attached file to the supplied digest only shows agreement. For a signed statement, verify the signature with a public key you have independently tied to the issuer. This checks the signed content and its origin. It cannot prove you bought the coffee.</p></section><section class="section"><h2>Who can read the statement?</h2><p>A digest or signature leaves plaintext readable. Confidentiality requires encryption and control over decryption keys. Decrypted exports need their own protection.</p><p>Pass is an early preview. Use fictional records only. Signing and encryption illustrate concepts here and do not describe shipped features.</p></section><p><a href="https://csrc.nist.gov/pubs/fips/186-5/final">NIST · Digital Signature Standard</a></p><p class="actions"><a href="../../learn/">Product articles</a><a href="https://fundlix.net/pass/en/">Fundlix Pass</a></p></article></div></main>
+<footer class="foot"><div class="shell"><span>Product site · not investment advice</span><span><a href="../../roadmap/">Roadmap</a> · <a href="../../reading/">Articles</a> · <a href="https://hpoenixf.com/fundlix-article/en/fundlix">Engineering articles</a> · <a href="https://github.com/hpoenixf/fundlix">GitHub</a></span></div></footer>
+</body></html>

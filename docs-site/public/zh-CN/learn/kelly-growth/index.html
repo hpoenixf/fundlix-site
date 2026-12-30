@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>胜率 60%，为什么投入越多反而可能剩得越少？ | Fundlix</title>
+<meta name="description" content="用同一条十期模拟路径比较三种投入比例，理解期望收益、长期复合增长与凯利公式的适用边界。">
+<link rel="canonical" href="https://hpoenixf.com/fundlix/zh-CN/learn/kelly-growth/">
+<link rel="alternate" hreflang="en" href="https://hpoenixf.com/fundlix/learn/kelly-growth/">
+<link rel="alternate" hreflang="zh-CN" href="https://hpoenixf.com/fundlix/zh-CN/learn/kelly-growth/">
+<link rel="alternate" hreflang="x-default" href="https://hpoenixf.com/fundlix/learn/kelly-growth/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fundlix">
+<meta property="og:title" content="胜率 60%，为什么投入越多反而可能剩得越少？ | Fundlix">
+<meta property="og:description" content="用同一条十期模拟路径比较三种投入比例，理解期望收益、长期复合增长与凯利公式的适用边界。">
+<meta property="og:url" content="https://hpoenixf.com/fundlix/zh-CN/learn/kelly-growth/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://hpoenixf.com/fundlix/assets/xiaoling.png">
+<meta property="og:image:width" content="1254">
+<meta property="og:image:height" content="1254">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Fundlix 吉祥物小翎">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="胜率 60%，为什么投入越多反而可能剩得越少？ | Fundlix">
+<meta name="twitter:description" content="用同一条十期模拟路径比较三种投入比例，理解期望收益、长期复合增长与凯利公式的适用边界。">
+<meta name="twitter:image" content="https://hpoenixf.com/fundlix/assets/xiaoling.png">
+<meta name="twitter:image:alt" content="Fundlix 吉祥物小翎">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://hpoenixf.com/fundlix/zh-CN/learn/kelly-growth/","name":"胜率 60%，为什么投入越多反而可能剩得越少？ | Fundlix","description":"用同一条十期模拟路径比较三种投入比例，理解期望收益、长期复合增长与凯利公式的适用边界。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","url":"https://hpoenixf.com/fundlix/","name":"Fundlix"}}</script>
+<script type="module" src="../../../analytics.js"></script>
+<link rel="icon" type="image/png" href="../../../assets/xiaoling-128.png">
+<link rel="stylesheet" href="../../../docs.css">
+</head><body><a class="skip" href="#content">跳到正文</a>
+<header class="top"><div class="shell head"><a class="brand" href="../../../zh-CN/"><img src="../../../assets/fundlix-logo.svg" alt="Fundlix" width="405" height="120"></a>
+<label class="menu-toggle"><input type="checkbox" aria-controls="main-nav">菜单</label>
+<nav class="nav" id="main-nav" data-menu="user" aria-label="产品导航"><a href="../../../zh-CN/product/" id="products">财富与人生</a><a href="https://fundlix.net/pass/">数据与记忆</a><a href="../../../zh-CN/learn/">产品文章</a><a href="../../../zh-CN/try/#household-trial" class="button primary">立即体验</a><a href="../../../zh-CN/engineering/" id="developers">研发中心</a></nav>
+<div class="utilities header-tools"><a class="locale-switch" href="../../../learn/kelly-growth/" lang="en" hreflang="en" aria-label="Switch to English"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>English</span></a><a class="site-star" href="https://github.com/hpoenixf/fundlix" aria-label="在 GitHub 给 Fundlix Agent 点亮 Star"><span class="star-icon" aria-hidden="true">★</span><span class="star-wide">GitHub 点亮 Star</span><span class="star-compact">Star</span></a></div></div></header>
+<main id="content"><div class="shell lesson-path"><a href="../../../zh-CN/learn/">产品文章</a> / <a href="../../../zh-CN/learn/kelly-growth/" aria-current="page">胜率 60%，为什么投入越多反而可能剩得越少？</a></div><div class="intro"><div class="shell"><div class="eyebrow">Fundlix · 金融知识</div><h1>胜率 60%，为什么投入越多反而可能剩得越少？</h1><p>用同一条十期模拟路径比较三种投入比例，理解期望收益、长期复合增长与凯利公式的适用边界。</p></div></div><div class="shell sections"><article class="lesson"><section class="section"><h2>一个每期都重新计算的数学实验</h2><p>假设有 100 元，每一期独立产生两个结果：有 60% 的概率，投入的部分翻倍；另外 40% 的概率，投入的部分损失殆尽。其余资金不变。每期都按当时总资金的同一比例 f 投入，不借钱、不增加本金，也不扣费税。这是人为设定的二元模型，概率并非来自市场数据。</p><p>若 f = 20%，第一期成功便从 100 元变成 120 元；若下一期失败，则剩下 96 元。每次投入的金额都会随账户余额变化。若 f = 50%，同样的两期结果为 100 → 150 → 75。</p></section><section class="section"><h2>赢了六次，为什么 50% 的方案还亏钱？</h2><p>固定一条十期路径，恰好六次成功、四次失败。由于没有外部现金流且每期都按当前余额的同一比例计算，终值为 100 × (1 + f)⁶ × (1 − f)⁴，成功与失败的排列顺序不影响这条路径的终值。</p><p>投入比例 20% 时，终值约为 122.31 元；50% 时约为 71.19 元；100% 时，只要出现一次失败，账户就归零。如第一期就失败，后九期再成功也无法恢复。这三个结果对应同一组成功次数和失败次数，并非各自的期望终值。</p></section><section class="section"><h2>我们究竟在优化什么？</h2><p>单期资金增长倍数的算术期望是 0.6 × (1 + f) + 0.4 × (1 − f) = 1 + 0.2f。在这个假设模型里，单期平均增长倍数随 f 增大，十期的期望终值也随之上升。但全仓时，十期内至少一次失败的概率为 1 − 0.6¹⁰，约为 99.40%。极少数一直成功的路径会把平均终值抬高。</p><p>换一种目标，观察多期复合增长。对每一期的资金增长倍数取自然对数，连乘就变成求和。这个模型中的单期期望对数增长为 g(f) = 0.6 ln(1 + f) + 0.4 ln(1 − f)。凯利准则在给定假设下最大化的是这个量。</p><p>如果用 p 代替 0.6，内部最优点满足 p/(1 + f) − (1 − p)/(1 − f) = 0，得到 f = 2p − 1。在只允许 0 到 100% 且不借钱的情况下，边界也要纳入，写成 max(0, 2p − 1)。这里的 20% 是数学模型内的结果，不是实际资产的建议仓位。</p></section><section class="section"><h2>只把概率改成 55%</h2><p>其余假设完全不变时，模型内的最优比例从 20% 降为 10%。如果无法可靠确定成功概率或盈亏分布，最优比例也无法由这个公式推出。例如，股票历史上涨天数占比可能是 60%，但涨跌幅度、相关性、交易成本和未来分布都与这个二元实验不同。单独给出 45% 的历史波动率，更无法推出 p。</p><p>在真实的财富规划中，还需要考虑家庭现金支出、负债、投资期限和风险承受能力。这个数学目标并未替你处理这些约束。</p></section><section class="section"><h2>用 Fundlix 复算，再改变一个条件</h2><p>在包含 #1035 的 Fundlix 版本中，可以在普通研究对话中输入：“用合成数据、100 元本金、独立等额输赢、成功概率 60%，固定六胜四负，比较 20%、50%、100% 的路径终值；不要联网，不推荐实际仓位。”随后追问：“把概率改成 55%，模型内的结果有什么变化？”</p><p>源代码通过本地 learn_return_math 计算器复算显式输入，研究对话负责组织解释。测试覆盖上述数值、全损边界及缺少分布的情形。公开测试使用模拟对话网关；本文没有重新调用真实模型，也不声称线上实例已经升级。</p></section><p><a href="https://doi.org/10.1002/j.1538-7305.1956.tb03809.x">Kelly（1956）· 信息率的一种新解释</a></p><p><a href="https://github.com/hpoenixf/fundlix/pull/1035">Fundlix #1035 · 确定性收益数学课程与测试</a></p><p class="actions"><a href="../../../zh-CN/learn/">产品文章</a><a href="../../../zh-CN/learn/compound-returns/">平均每年赚 5%，两年后怎么亏了 10%？</a></p></article></div></main>
+<footer class="foot"><div class="shell"><span>产品站 · 不提供投资建议</span><span><a href="../../../zh-CN/roadmap/">路线图</a> · <a href="../../../zh-CN/reading/">技术文章</a> · <a href="https://hpoenixf.com/fundlix-article/fundlix">技术文章站</a> · <a href="https://github.com/hpoenixf/fundlix">GitHub</a></span></div></footer>
+</body></html>

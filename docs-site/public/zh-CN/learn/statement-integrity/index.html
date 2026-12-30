@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两份账单的哈希值一样，能证明什么？ | Fundlix</title>
+<meta name="description" content="一杯 18 元的咖啡，牵出三个问题。文件变了吗？谁发的？谁能看？">
+<link rel="canonical" href="https://hpoenixf.com/fundlix/zh-CN/learn/statement-integrity/">
+<link rel="alternate" hreflang="en" href="https://hpoenixf.com/fundlix/learn/statement-integrity/">
+<link rel="alternate" hreflang="zh-CN" href="https://hpoenixf.com/fundlix/zh-CN/learn/statement-integrity/">
+<link rel="alternate" hreflang="x-default" href="https://hpoenixf.com/fundlix/learn/statement-integrity/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fundlix">
+<meta property="og:title" content="两份账单的哈希值一样，能证明什么？ | Fundlix">
+<meta property="og:description" content="一杯 18 元的咖啡，牵出三个问题。文件变了吗？谁发的？谁能看？">
+<meta property="og:url" content="https://hpoenixf.com/fundlix/zh-CN/learn/statement-integrity/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://hpoenixf.com/fundlix/assets/xiaoling.png">
+<meta property="og:image:width" content="1254">
+<meta property="og:image:height" content="1254">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Fundlix 吉祥物小翎">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="两份账单的哈希值一样，能证明什么？ | Fundlix">
+<meta name="twitter:description" content="一杯 18 元的咖啡，牵出三个问题。文件变了吗？谁发的？谁能看？">
+<meta name="twitter:image" content="https://hpoenixf.com/fundlix/assets/xiaoling.png">
+<meta name="twitter:image:alt" content="Fundlix 吉祥物小翎">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://hpoenixf.com/fundlix/zh-CN/learn/statement-integrity/","name":"两份账单的哈希值一样，能证明什么？ | Fundlix","description":"一杯 18 元的咖啡，牵出三个问题。文件变了吗？谁发的？谁能看？","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","url":"https://hpoenixf.com/fundlix/","name":"Fundlix"}}</script>
+<script type="module" src="../../../analytics.js"></script>
+<link rel="icon" type="image/png" href="../../../assets/xiaoling-128.png">
+<link rel="stylesheet" href="../../../docs.css">
+</head><body><a class="skip" href="#content">跳到正文</a>
+<header class="top"><div class="shell head"><a class="brand" href="../../../zh-CN/"><img src="../../../assets/fundlix-logo.svg" alt="Fundlix" width="405" height="120"></a>
+<label class="menu-toggle"><input type="checkbox" aria-controls="main-nav">菜单</label>
+<nav class="nav" id="main-nav" data-menu="user" aria-label="产品导航"><a href="../../../zh-CN/product/" id="products">财富与人生</a><a href="https://fundlix.net/pass/">数据与记忆</a><a href="../../../zh-CN/learn/">产品文章</a><a href="../../../zh-CN/try/#household-trial" class="button primary">立即体验</a><a href="../../../zh-CN/engineering/" id="developers">研发中心</a></nav>
+<div class="utilities header-tools"><a class="locale-switch" href="../../../learn/statement-integrity/" lang="en" hreflang="en" aria-label="Switch to English"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>English</span></a><a class="site-star" href="https://github.com/hpoenixf/fundlix" aria-label="在 GitHub 给 Fundlix Agent 点亮 Star"><span class="star-icon" aria-hidden="true">★</span><span class="star-wide">GitHub 点亮 Star</span><span class="star-compact">Star</span></a></div></div></header>
+<main id="content"><div class="shell lesson-path"><a href="../../../zh-CN/learn/">产品文章</a> / <a href="../../../zh-CN/learn/statement-integrity/" aria-current="page">两份账单的哈希值一样，能证明什么？</a></div><div class="intro"><div class="shell"><div class="eyebrow">Pass · 密码学与隐私</div><h1>两份账单的哈希值一样，能证明什么？</h1><p>一杯 18 元的咖啡，牵出三个问题。文件变了吗？谁发的？谁能看？</p></div></div><div class="shell sections"><article class="lesson"><section class="section"><h2>同一杯咖啡，两份文件</h2><p>假设你导出一份模拟账单，只有一行“周二，咖啡，18.00”。再次导出时软件把金额写成“18.0”。账面金额相同，文件字节已经变了。即便只多一个换行，整份文件的 SHA-256 摘要通常也会变。</p><p>哈希函数把一段数据映射成固定长度的摘要。用同一种算法对照一份可信原件的摘要，相同的结果是字节一致的有力证据。摘要不同，只能确定输入不同，具体差在哪还要看内容。</p></section><section class="section"><h2>反过来，两行一样就是重复扣款吗？</h2><p>你和同事各点一杯，分两次付款。若导出只有日期、商户和金额，两行会一模一样。即使逐行摘要相同，也可能有两笔真实交易。先核对交易流水号、账户和来源，再判断能否合并。</p></section><section class="section"><h2>文件和摘要来自同一封邮件</h2><p>如果你还不确定发件人是谁，附件与邮件中的摘要吻合，只说明两者对得上。若账单带数字签名，可以用已核实属于出具方的公钥验签，检查签名覆盖的内容有没有改变。签名有效也不能证明这杯咖啡是你买的。</p></section><section class="section"><h2>谁能读到这杯咖啡？</h2><p>给明文账单附上摘要或签名，收件人仍能直接读到消费记录。保密需要加密，并确认谁持有解密所需的密钥。已经解密并导出的副本还要单独管理。</p><p>这是理解 Pass 数据与记忆场景的模拟例子。Pass 目前处于早期预览，练习请用虚构记录。文中的签名与加密用于说明概念，不代表产品已经提供这些功能。</p></section><p><a href="https://csrc.nist.gov/pubs/fips/186-5/final">NIST · Digital Signature Standard</a></p><p class="actions"><a href="../../../zh-CN/learn/">产品文章</a><a href="https://fundlix.net/pass/">Fundlix Pass</a></p></article></div></main>
+<footer class="foot"><div class="shell"><span>产品站 · 不提供投资建议</span><span><a href="../../../zh-CN/roadmap/">路线图</a> · <a href="../../../zh-CN/reading/">技术文章</a> · <a href="https://hpoenixf.com/fundlix-article/fundlix">技术文章站</a> · <a href="https://github.com/hpoenixf/fundlix">GitHub</a></span></div></footer>
+</body></html>

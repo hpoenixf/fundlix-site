@@ -1,3 +1,4 @@
+import { articles } from './product-articles.mjs';
 import packages from './package-versions.json' with { type: 'json' };
 export { packages };
 
@@ -518,7 +519,24 @@ copy.en.pageTitles.push('Technology products | Fundlix');copy.zh.pageTitles.push
 copy.en.headings.push(['Technology products','Independent data, evaluation, engineering workflow, and deployment products for trustworthy agent engineering.','Engineering ecosystem']);
 copy.zh.headings.push(['技术产品','为可信 Agent 工程提供独立的数据、评测、研发工作流与部署能力。','研发体系']);
 export const slugs = ['', 'product/', 'try/', 'roadmap/', 'reading/', 'eval/', 'suite/', 'data/', 'developers/', 'engineering/'];
-export const navOrder = [0, 1, 9, 8, 7, 5, 6, 2, 4, 3];
+export const learnIndex = slugs.length;
+slugs.push('learn/', ...articles.map(a => 'learn/' + a.slug + '/'));
+for (const [lang, c] of Object.entries(copy)) {
+  const zh = lang === 'zh';
+  const heading = zh
+    ? ['产品文章', '从一笔投资、一段职业空档和一份账单出发，读懂 Fundlix 与 Pass 背后的知识。', 'Fundlix × Pass']
+    : ['Product articles', 'Explore the ideas behind Fundlix and Pass through an investment, a career break and a statement.', 'Fundlix × Pass'];
+  const entries = articles.map(a => {
+    const [topic, title, description] = a[lang][0];
+    return [title, description, topic];
+  });
+  for (const row of [heading, ...entries]) {
+    c.labels.push(row[0]);
+    c.pageTitles.push(row[0] + ' | Fundlix');
+    c.headings.push(row);
+  }
+}
+export const navOrder = [0, 1, learnIndex, ...articles.map((_, n) => learnIndex + n + 1), 9, 8, 7, 5, 6, 2, 4, 3];
 export const chapters = [
   'open-etf-agent-verify-and-reopen-research',
   'agent-independent-evolution-panorama',

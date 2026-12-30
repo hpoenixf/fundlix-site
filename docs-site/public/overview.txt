@@ -26,6 +26,11 @@ Developer docs: https://hpoenixf.com/fundlix/developers/
 
 Home: https://hpoenixf.com/fundlix/
 Fundlix Agent: https://hpoenixf.com/fundlix/product/
+Product articles: https://hpoenixf.com/fundlix/learn/
+How can a 5% average return leave you down 10%?: https://hpoenixf.com/fundlix/learn/compound-returns/
+Will six months of savings cover a six-month break?: https://hpoenixf.com/fundlix/learn/cash-calendar/
+What do matching statement hashes prove?: https://hpoenixf.com/fundlix/learn/statement-integrity/
+With a 60% success probability, why can allocating more leave you with less?: https://hpoenixf.com/fundlix/learn/kelly-growth/
 Engineering center: https://hpoenixf.com/fundlix/engineering/
 Developer documentation: https://hpoenixf.com/fundlix/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/data/
