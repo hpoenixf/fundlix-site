@@ -34,6 +34,8 @@ Fundlix Agent: https://hpoenixf.com/fundlix/zh-CN/product/
 胜率 60%，为什么投入越多反而可能剩得越少？: https://hpoenixf.com/fundlix/zh-CN/learn/kelly-growth/
 退休后，同样的投资收益为什么会提前花完本金？: https://hpoenixf.com/fundlix/zh-CN/learn/retirement-sequence/
 一张保单上的 600 元，够不够算出一年的保费？: https://hpoenixf.com/fundlix/zh-CN/learn/insurance-policy-records/
+基金分红了，为什么净值反而下降？: https://hpoenixf.com/fundlix/zh-CN/learn/fund-distributions/
+换 AI 做财务盘点，非得交出完整账单吗？: https://hpoenixf.com/fundlix/zh-CN/learn/financial-data-handoff/
 研发中心: https://hpoenixf.com/fundlix/zh-CN/engineering/
 开发者文档: https://hpoenixf.com/fundlix/zh-CN/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/zh-CN/data/

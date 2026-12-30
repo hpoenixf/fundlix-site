@@ -34,6 +34,8 @@ What do matching statement hashes prove?: https://hpoenixf.com/fundlix/learn/sta
 With a 60% success probability, why can allocating more leave you with less?: https://hpoenixf.com/fundlix/learn/kelly-growth/
 In retirement, why can the same investment returns run your money out sooner?: https://hpoenixf.com/fundlix/learn/retirement-sequence/
 A policy lists a premium of 600. Is that enough to budget for the year?: https://hpoenixf.com/fundlix/learn/insurance-policy-records/
+Why does a fund’s NAV fall when it pays a distribution?: https://hpoenixf.com/fundlix/learn/fund-distributions/
+Must I share a complete bank statement when switching AI assistants?: https://hpoenixf.com/fundlix/learn/financial-data-handoff/
 Engineering center: https://hpoenixf.com/fundlix/engineering/
 Developer documentation: https://hpoenixf.com/fundlix/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/data/
