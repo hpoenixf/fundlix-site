@@ -32,6 +32,8 @@ My portfolio fell 1%. Why was my annualized loss 7%?: https://hpoenixf.com/fundl
 Will six months of savings cover a six-month break?: https://hpoenixf.com/fundlix/learn/cash-calendar/
 What do matching statement hashes prove?: https://hpoenixf.com/fundlix/learn/statement-integrity/
 With a 60% success probability, why can allocating more leave you with less?: https://hpoenixf.com/fundlix/learn/kelly-growth/
+In retirement, why can the same investment returns run your money out sooner?: https://hpoenixf.com/fundlix/learn/retirement-sequence/
+A policy lists a premium of 600. Is that enough to budget for the year?: https://hpoenixf.com/fundlix/learn/insurance-policy-records/
 Engineering center: https://hpoenixf.com/fundlix/engineering/
 Developer documentation: https://hpoenixf.com/fundlix/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/data/
