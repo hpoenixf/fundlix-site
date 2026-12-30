@@ -195,5 +195,104 @@ export const articles = [
        'In a Fundlix version containing #1035, ask in ordinary research chat: “Use synthetic data, initial capital 100, independent even-money outcomes, 60% success probability and a specified six successes and four failures. Compare terminal values at 20%, 50% and 100%. Do not use the network or recommend a real allocation.” Then ask what changes at 55%.',
        'The local learn_return_math calculator recomputes explicit inputs and the research dialogue organizes the explanation. Tests cover the values, the zero-capital boundary and missing distributions. The public dialogue test uses a scripted gateway; this article does not rerun a real model or establish that an online instance has been upgraded.']
     ]
+  },
+  {
+    slug: 'retirement-sequence',
+    nextSlug: 'cash-calendar',
+    references: [
+      {url: 'https://www.dol.gov/sites/dolgov/files/EBSA/about-ebsa/about-us/erisa-advisory-council/2015-model-notices-and-disclosures-for-pension-risk-transfers-pfau-08-18.pdf', zh: '美国劳工部 ERISA 咨询委员会 · Wade Pfau 退休收入研究陈述（2015）', en: 'U.S. Department of Labor ERISA Advisory Council · Wade Pfau testimony on retirement income (2015)'},
+      {url: 'https://github.com/hpoenixf/fundlix/blob/e64886dffd607101b44da59d99fc56b2f84645ba/docs/plan/retirement-scenarios.zh-CN.md', zh: 'Fundlix v2.3.0 · 退休情景的收益顺序算例', en: 'Fundlix v2.3.0 · Retirement sequence example'}
+    ],
+    zh: [
+      ['Fundlix · 财富与人生', '退休后，同样的投资收益为什么会提前花完本金？', '从 100 万元出发，交换两个年份的涨跌，再逐笔检查退休提款能否支付。'],
+      ['两笔本金，一样的涨跌',
+       '假设甲和乙各有 100 万元可以用于退休，两人每年年初都从退休账户支取 10 万元用于开支。其余资产、养老金、税费和通胀暂不考虑。甲第一年跌 20%，第二年涨 25%；乙第一年涨 25%，第二年跌 20%。这只是虚构的教学路径，10 万元提款不是推荐额度。'],
+      ['如果不花钱，两个人有一样多的本金',
+       '先不提款。甲的 100 万元先变成 80 万元，再涨四分之一，恢复到 100 万元。乙先变成 125 万元，再跌五分之一，也剩 100 万元。',
+       '两种组合的两年累计收益率都是 0%，复合年收益率也是 0%，算术平均收益率都是 2.5%。仅交换收益出现的次序，并没有改变未提款资产的终值。'],
+      ['退休时，生活费不会等市场回升',
+       '恢复提款约定：每年先支取 10 万元，年底再结算投资收益。甲第一年末剩 (100 − 10) × 0.8 = 72 万元；第二年末剩 (72 − 10) × 1.25 = 77.5 万元。',
+       '乙第一年末剩 (100 − 10) × 1.25 = 112.5 万元；第二年末剩 (112.5 − 10) × 0.8 = 82 万元。',
+       '两人都取出了 20 万元，遇到了同样的涨跌，只是顺序不同，第二年末的本金已经相差 4.5 万元。早年的下跌迫使甲从较少的资产里继续支取，能够参加后续上涨的本金也少了。这就是退休规划中的收益顺序风险。'],
+      ['把计划延长八年，第一次缺钱在哪里？',
+       '再假设第三至第十年的收益都为零，两人继续每年年初支取 10 万元。第二年末的 77.5 万和 82 万元分别经过七次支取，第九年末剩 7.5 万元和 12 万元。',
+       '第十年第一天再支取 10 万元。甲只能取出余额 7.5 万元，第一次不足 2.5 万元；乙可以支付，仍剩 2 万元。十年总提款计划相同，投资收益路径也包含同样的年度收益率，结果却是一个出现缺口，一个没有。',
+       '这不代表任何真实退休年龄、实际投资组合或10年的收益预测。尤其不能从两组模拟推出一个通用的安全提款率。真实计划还要考虑收入、支出变化、费用、通胀、寿命、流动性与未来收益的不确定性。'],
+      ['退休规划应多问一个问题',
+       '假设你已经写下退休计划。除了预期收益，还应记录当期必须支出的金额、支出的日期、可靠的其他收入，以及哪笔开支要从投资账户取钱。用同样的假设交换收益顺序，标出首次无法支付的那一笔，而不是只看期末总额。',
+       '再把养老金起领日期推迟，或单独改变生活费、规划年限和收益假设，每次只改一项。不同的情景并不告诉你哪条路径一定会发生，而是揭示你的计划对什么条件敏感。'],
+      ['自己复算',
+       '在表格里写四列：年份、期初余额、计划提款、年收益率。若余额足够，期末余额 =（期初余额 − 提款）×（1 + 年收益率）；否则先记录提款缺口，再把剩余资产结算。分别填入 −20%、+25%、后八年 0%，再交换头两个年份。',
+       'Fundlix v2.3.0 的公开源码包含前两年的离线合成算例。在该版本源码安装锁定依赖后运行 node src/finance/planning/retirement-scenarios-cli.mts project fixtures/wealth-life/retirement-stress.json，可查看逐月支取和余额。本文延长八年的例子使用相同的明确规则，不表示真实用户收益、现有线上验收或个人退休建议。']
+    ],
+    en: [
+      ['Fundlix · Wealth & life', 'In retirement, why can the same investment returns run your money out sooner?', 'Start with CNY 1 million, reverse the first two annual returns and check every retirement withdrawal.'],
+      ['Two accounts, the same gains and losses',
+       'Imagine two retirees, each with CNY 1 million available for retirement. Both withdraw CNY 100,000 from that account at the start of every year to cover expenses. Ignore other assets, pensions, taxes, fees and inflation for now. A loses 20% in year one and gains 25% in year two. B gains 25% and then loses 20%. These are fictional teaching scenarios; CNY 100,000 is not a recommended withdrawal amount.'],
+      ['Without withdrawals, both portfolios end in the same place',
+       'First remove the withdrawals. A goes from 1 million to 800,000, then gains a quarter to return to 1 million. B reaches 1.25 million, then loses a fifth and also finishes at 1 million.',
+       'Both two-year cumulative returns are 0%, both compound annual returns are 0%, and both arithmetic average annual returns are 2.5%. Changing only the order does not affect final wealth without withdrawals.'],
+      ['Living expenses do not wait for the market to recover',
+       'Restore the withdrawal rule: take out 100,000 at the start of each year, then apply the investment return at year-end. A finishes year one at (1,000,000 − 100,000) × 0.8 = 720,000, and year two at (720,000 − 100,000) × 1.25 = 775,000.',
+       'B finishes year one at (1,000,000 − 100,000) × 1.25 = 1,125,000, and year two at (1,125,000 − 100,000) × 0.8 = 820,000.',
+       'Both have withdrawn 200,000 and experienced the same returns in a different order, yet the balances now differ by 45,000. A withdraws from a smaller account after an early loss, leaving less capital to participate in the recovery. This is sequence-of-returns risk in retirement.'],
+      ['Extend the plan by eight years: when is the first shortfall?',
+       'Assume returns are zero in years three through ten, while each retiree continues to plan a withdrawal of 100,000 at the start of each year. After seven more withdrawals, A and B finish year nine with 75,000 and 120,000 respectively.',
+       'On the first day of year ten, A can withdraw only the remaining 75,000 and is short 25,000; B can make the payment and retains 20,000. Both have the same planned ten-year withdrawals and the same set of annual returns, but only one has a shortfall.',
+       'This is not a forecast for any real retirement age or investment portfolio. Two scenarios cannot establish a universal safe withdrawal rate. A real plan also depends on income, changing expenses, costs, inflation, lifespan, liquidity and uncertain future returns.'],
+      ['Ask one more question in a retirement plan',
+       'After drafting a plan, record not just expected returns but also required spending, payment dates, dependable other income and which expenses need portfolio withdrawals. Reverse the order of returns with everything else held constant. Identify the first payment you cannot fund, rather than looking only at terminal wealth.',
+       'Then vary the pension start date, spending, planning horizon or return assumptions one at a time. These scenarios do not predict which path will happen; they identify the conditions to which your plan is sensitive.'],
+      ['Reproduce the result yourself',
+       'In a spreadsheet, use four columns: year, opening balance, planned withdrawal and annual return. When the balance is sufficient, closing balance = (opening balance − withdrawal) × (1 + annual return). Otherwise record the shortfall first, then apply returns to the remaining balance. Enter −20%, +25% and eight years of 0%, then reverse the first two years.',
+       'The published Fundlix v2.3.0 source includes the original two-year synthetic offline example. Install the locked dependencies at that source revision, then run node src/finance/planning/retirement-scenarios-cli.mts project fixtures/wealth-life/retirement-stress.json to see monthly withdrawals and balances. Our eight-year extension uses the same explicit rules; it is not real-user returns, live-system acceptance or personal retirement advice.']
+    ]
+  },
+  {
+    slug: 'insurance-policy-records',
+    nextSlug: 'statement-integrity',
+    references: [
+      {url: 'https://www.ia.org.hk/tc/medical_insurance/tips_on_applying_for_insurance.html', zh: '香港保监局 · 医疗保险投保注意事项', en: 'Hong Kong Insurance Authority · Tips on applying for medical insurance (Chinese)'},
+      {url: 'https://www.ia.org.hk/en/medical_insurance/tips_on_applying_for_insurance.html', zh: '香港保监局 · 医疗保险投保注意事项（英文）', en: 'Hong Kong Insurance Authority · Tips on applying for medical insurance'},
+      {url: 'https://github.com/hpoenixf/fundlix-pass/blob/5b36621cdce7ff041b5ce47fd119542344e18a10/docs/financial-document.md', zh: 'Fundlix Pass · 虚构财务文档人工核对合约', en: 'Fundlix Pass · Synthetic financial-document review'}
+    ],
+    zh: [
+      ['Pass · 家庭财务档案', '一张保单上的 600 元，够不够算出一年的保费？', '从币种、缴费频率、保障额度和续保日期，认识为什么 AI 整理保单需要回到原文核对。'],
+      ['同一个数字，两种家庭预算',
+       '假设你在一张虚构医疗保单上看到保费 HKD 600。整理保单时，AI 把它抄到了家庭账本。你准备把这一笔加入未来一年的保险预算。',
+       '如果 600 港元是年缴金额，且未来一年只有一笔同额保费，应留出 600 港元。如果它是月缴金额，且未来一年有 12 笔同额保费，就应留出 600 × 12 = 7,200 港元。只差一个缴费频率，预算相差 6,600 港元。这两个数字只是人为假设；实际还要核对具体账单、缴费时间、保费调整和附加收费。'],
+      ['保障额度不是账户余额',
+       '再假设这张保单写有 20,000 港元的某项保障额度。它不是现在可以支出的 20,000 元现金，不表示所有医疗费用都一定赔付 20,000 港元，也不能简单地与其他保单额度相加作为必然赔付。',
+       '先核对它是每次事故、年度还是某项保障上限，是否另有免赔额、等待期、除外责任或其他条件。香港保监局的医疗保险介绍也提醒，具体保障、赔偿方式、额度和保费应以相关合同为准。'],
+      ['三个日期不应该混成一个',
+       '把保单生效日写成 2026-01-01。如果没有找到保障期届满日或下一次续保日，先留空并标为“待核对”。不要因为按年缴费就推定保单必然于 2027-01-01 续保，也不要把一次缴费截止当成保障结束。',
+       '保证续保也不等于保费永远不变。香港保监局提醒，按保单条款续保时，费用仍可能因年龄及市场因素调整。若正在核对下一年的预算，应以实际续保文件或保险公司的确认信息为准。'],
+      ['让 AI 帮忙整理，而不是替你猜',
+       '在家庭资料清单中，逐项记录保单所属人员、币种、每期保费及频率、保障额度及适用条件、保障起止日、续保日期、核对日期，以及每个重要数字来自哪份文件的第几页或哪一行。已知和待核对的信息分别标记，不为方便填成零。',
+       'Pass 公开源码的合成文档实验展示了一个类似的审核方式：一条虚构医疗保单候选记录的保费存为 60000 个港元最小货币单位（即 600.00 港元）、保障额度为 2000000 个最小货币单位（20,000 港元），频率为年缴，生效日已填，保障截止及续保日期保留未知。它只是预先提供的候选提取结果，必须经人工选择；有页行来源和文件摘要，不等于已经验证保单签发方或候选数字正确。',
+       'Pass 已发布的 npm 仍是合成数据专用的早期预览；这里介绍的是固定公开源码中的合成实验，而非真实保单 OCR、实际 PDF 保存、生产隐私保障、自动续保提醒或自动同步已上线。练习请只用虚构资料。'],
+      ['拿一张虚构记录练习',
+       '在纸上写两条 600 港元的保费记录，先标注年缴与月缴，再算出未来 12 个月安排的金额。然后故意删掉频率、币种或续保日期，看看哪些结果应该停止计算或等待确认。',
+       '真正有用的保单清单不只是比原文短。它还应帮助你找到依据、知道哪些字段遗漏，并分清哪些金额进入家庭现金预算，哪些金额只描述合同保障。']
+    ],
+    en: [
+      ['Pass · Household financial records', 'A policy lists a premium of 600. Is that enough to budget for the year?', 'Currency, payment frequency, benefit limits and renewal dates explain why AI-assisted policy summaries need source review.'],
+      ['One number, two household budgets',
+       'Imagine a fictional medical insurance policy with a premium of HKD 600. An AI assistant has copied that amount into your household records. You want to include it in the insurance budget for the next year.',
+       'If it is an annual premium and one equal payment falls within the coming year, budget HKD 600. If it is a monthly premium and the coming year contains twelve equal payments, budget 600 × 12 = HKD 7,200. Payment frequency alone changes the budget by HKD 6,600. Both are stipulated examples; actual bills, payment dates, adjustments and surcharges need separate confirmation.'],
+      ['A benefit limit is not an account balance',
+       'Suppose the policy also shows a benefit limit of HKD 20,000. That is not HKD 20,000 of spendable cash. It does not guarantee that every medical claim pays that amount, and adding multiple policy limits does not produce a certain total payment.',
+       'Check whether the amount applies per incident, per year or to a specific benefit, and whether deductibles, waiting periods, exclusions or other conditions apply. The Hong Kong Insurance Authority reminds readers to consult the individual policy for coverage, compensation, limits and premiums.'],
+      ['Three dates should not become one',
+       'Record a policy inception date of 2026-01-01. If the coverage end or next renewal date cannot be found, mark it as unknown pending review. An annual payment frequency does not establish that the policy necessarily renews on 2027-01-01; a payment deadline is not automatically the end of coverage.',
+       'Guaranteed renewal is not a fixed future premium. The Hong Kong Insurance Authority notes that renewal premiums can change with age and other market factors under policy terms. Use the actual renewal document or insurer confirmation when budgeting for the coming year.'],
+      ['Let AI organize, not guess',
+       'For each household record, list the covered person, currency, premium per payment and payment frequency, benefit limit and its conditions, coverage start and end, renewal date, date reviewed, and the document page or line supporting each important amount. Mark known and pending information separately rather than filling unknown amounts with zero.',
+       'A synthetic document experiment in the public Pass source demonstrates a related review flow. Its fictional medical policy candidate records a premium of 60000 Hong Kong dollar minor units (HKD 600.00), a benefit limit of 2000000 minor units (HKD 20,000), annual payment frequency and a supplied inception date. The coverage end and renewal dates remain unknown. This is a separately supplied candidate extraction requiring explicit human selection. A page-and-line anchor and document digest do not authenticate the issuer or prove the candidate amounts correct.',
+       'The published npm Pass package is a synthetic-only early preview. This is an experiment in fixed public source, not a claim that real policy OCR, actual PDF retention, production privacy protection, automated renewal reminders or automatic synchronization are live. Use fictional records only for practice.'],
+      ['Try it with a fictional record',
+       'Write two HKD 600 premium records on paper, label one annual and the other monthly, and calculate the planned payments over twelve months. Then remove the frequency, currency or renewal date and ask which answers should be withheld or marked pending.',
+       'A useful household policy list is not simply shorter than the original. It helps you recover the evidence, spot missing fields, and distinguish household cash obligations from contractual protection.']
+    ]
   }
 ]
