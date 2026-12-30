@@ -547,12 +547,23 @@ function pageContent(lang, i) {
   const story = c.scenario;
 
   if (i === learnIndex) {
-    const cards = articles.map((article, n) => {
-      const [topic, title, detail] = article[lang][0];
-      return '<article class="card">' + tag(topic) + '<h3>' +
-        link(inner(learnIndex + n + 1), title) + '</h3>' + para(detail) + '</article>';
+    const groups = [
+      {id: 'finance', title: isZh ? '金融知识与计算' : 'Finance & calculations', topics: ['Fundlix · Finance']},
+      {id: 'wealth-life', title: isZh ? '财富与人生' : 'Wealth & life', topics: ['Fundlix · Wealth & life']},
+      {id: 'financial-records', title: isZh ? 'Pass · 财务资料与安全' : 'Pass · Financial records & safety',
+        topics: ['Pass · Cryptography & privacy', 'Pass · Household financial records', 'Fundlix Pass · Financial records & memory']}
+    ];
+    const grouped = groups.map(group => {
+      const cards = articles.flatMap((article, n) => {
+        if (!group.topics.includes(article.en[0][0])) return [];
+        const [topic, title, detail] = article[lang][0];
+        return ['<article class="card">' + tag(topic) + '<h3>' +
+          link(inner(learnIndex + n + 1), title) + '</h3>' + para(detail) + '</article>'];
+      });
+      return section(group.title, cols(cards), group.id);
     });
-    return [intro(c, i), section(isZh ? '从一个问题读起' : 'Start with a question', cols(cards))];
+    for (const article of articles) assert.equal(groups.filter(group => group.topics.includes(article.en[0][0])).length, 1, "Learning topic must have exactly one group: " + article.slug);
+    return [intro(c, i), grouped.join("")];
   }
   if (i > learnIndex) {
     const article = articles[i - learnIndex - 1];

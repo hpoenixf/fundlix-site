@@ -680,5 +680,169 @@ export const articles = [
         "The public Pass alpha.1 is at an early synthetic-validation stage. This article is not a security certification; do not put real statements, insurance policies, passwords or credentials into Pass on the basis of it. After making a backup, ask whether it can restore the records you need, rather than merely whether the copy can be opened."
       ]
     ]
+  },
+  {
+    "slug": "subscription-costs",
+    "nextSlug": "household-saving-rate",
+    "references": [
+      {
+        "url": "https://consumer.ftc.gov/articles/getting-and-out-free-trials-auto-renewals-and-negative-option-subscriptions",
+        "zh": "美国联邦贸易委员会 · 试用、自动续订与取消（英文）",
+        "en": "FTC · Getting In and Out of Free Trials, Auto-Renewals, and Negative Option Subscriptions"
+      },
+      {
+        "url": "https://github.com/hpoenixf/fundlix/blob/c59b1074deea8eb7adf93b7531a0baa98e780fdc/test/subscription-break-even.test.mjs",
+        "zh": "Fundlix · 订阅盈亏平衡合成测试",
+        "en": "Fundlix · Synthetic subscription break-even tests"
+      },
+      {
+        "url": "https://github.com/hpoenixf/fundlix/blob/c59b1074deea8eb7adf93b7531a0baa98e780fdc/test/recurring-bill-annual-total.test.mjs",
+        "zh": "Fundlix · 固定次数年度账单合成测试",
+        "en": "Fundlix · Synthetic recurring-bill tests"
+      }
+    ],
+    "zh": [
+      [
+        "Fundlix · 财富与人生",
+        "一笔月费和年费怎么判断哪个更省？",
+        "同样的服务，年费打七五折也不一定便宜。从实际需要几个月算起。"
+      ],
+      [
+        "省 300 元，还是多花 300 元？",
+        "假设一种虚构软件订阅，每月 100 元，预付一年 900 元。两种方案的服务范围、币种和其他费用相同，按月方案可以在月末停止，不收解约费，年费没有退款或抵扣。本篇仅比较首个 12 个月，不预测下年度续费价格。",
+        "使用整年，月付为 100 × 12 = 1,200 元，年付为 900 元，少花 300 元，等于月付整年支出的 25%。如果实际只使用六个月，月付是 600 元，年付还是 900 元；原来看似优惠的年付反而多花 300 元。"
+      ],
+      [
+        "临界点和“每月平均价”是两回事",
+        "将 900 元除以 100 元，得到九个月。使用九个月时，两种支付方式均花 900 元；少于九个月，月付较低；超过九个月而不超过 12 个月，年付较低。这里“月份”是实际被计费的完整月数，并非打开软件的日数。",
+        "假设另一项服务月付 20 元、年付 150 元，交叉点为 7.5 个月。只能整月收费时，七个月为 140 元，八个月为 160 元；不能因为四舍五入就把临界点当成八个月的平局。"
+      ],
+      [
+        "年度预算不等于一定会支付",
+        "一笔固定服务费 125 元，已确认计划一年支付 12 次，预算金额就是 125 × 12 = 1,500 元。如果只确认一次付款，其余月份续订未确定，就不应把 1,500 元记录为已经发生的支出。",
+        "再考虑预付款的现金压力：年付在第一天就支付 900 元，月付只支付 100 元；即使预计十个月使用使年付更便宜，眼前可用现金和未来支出安排仍可能改变选择。"
+      ],
+      [
+        "期限与取消条款可能改变结论",
+        "若年付合同明确允许提前取消并按剩余完整月份退款，或者月付实际需要提前一个月通知、存在最低承诺期，前面的比较便需要用合同确认的净支出重新计算。免费试用、续费涨价、自动续订日期和取消生效日期也可能改变实际计费次数。美国 FTC 消费指南提醒读者弄清试用到期和自动续订条件，留存取消记录；具体权利以所在地法律及合同为准。",
+        "写下相同服务的每次付款金额、确认的计费次数、最低期限、取消或退款规则、首笔扣款日和续订日。不要将营销文案当作退款承诺，也不要为了已经付出的不可退费用继续使用不需要的服务。"
+      ],
+      [
+        "可以自己复算的公开例子",
+        "Fundlix 当前公开源码的合成回归使用 100 元月费、900 元年费、六个月预期使用，得到 600.00 与 900.00；九个月平局，十二个月年付较低。另一个年度账单合成回归明确只乘输入金额与付款次数，以 125 元和十二次得出 1,500 元，不预测实际支付。这是公开源代码的教学证据，不能证明这些能力已经通过线上产品验收。"
+      ]
+    ],
+    "en": [
+      [
+        "Fundlix · Wealth & life",
+        "How can I tell whether a monthly or annual subscription is cheaper?",
+        "A 25% annual discount does not always save money. Start with how many months you actually need."
+      ],
+      [
+        "Save CNY 300 or spend CNY 300 more?",
+        "Imagine a fictional service costing CNY 100 per month or CNY 900 prepaid for one year. Assume equal service scope, currency and other fees, monthly cancellation effective at month-end without a penalty, and no annual refund or credit. Compare only the first 12 months, not next year’s renewal price.",
+        "For a full year the monthly plan costs 100 × 12 = CNY 1,200. Annual prepayment costs 900, saving 300, or 25% of the full-year monthly cost. If used for six months, monthly payments cost 600 and prepayment still costs 900: the initial discount instead costs an extra CNY 300."
+      ],
+      [
+        "Break-even is not the advertised average monthly price",
+        "Divide 900 by 100 and the break-even is nine months. At nine months both plans cost CNY 900. Monthly costs less below that duration; annual costs less above it within 12 months. Months here are whole billed months, not days spent using the service.",
+        "Another example costs CNY 20 per month or CNY 150 per year. The breakpoint is 7.5 months. When billed in whole months, seven cost 140 and eight cost 160. Rounding the breakpoint to eight months does not make eight a tie."
+      ],
+      [
+        "An annual budget is not a payment prediction",
+        "A fixed service fee of CNY 125 planned for 12 confirmed payments totals 125 × 12 = CNY 1,500. If only one payment is confirmed and subsequent renewals are uncertain, do not record 1,500 as spending already incurred.",
+        "Prepayment also uses cash earlier: the annual plan requires 900 immediately, while a monthly plan starts with 100. Even if ten months of expected use makes annual cheaper, available cash and future obligations may change the decision."
+      ],
+      [
+        "Term and cancellation conditions can change the answer",
+        "If the annual contract explicitly refunds remaining whole months on early cancellation, or the monthly contract requires a month of notice or a minimum commitment, recalculate using confirmed contractual net costs. Trial expiry, renewal prices, automatic renewals and the effective cancellation date may all change billed months. US FTC consumer guidance explains how to check trial and renewal terms and retain cancellation records; local rights depend on the applicable law and contract.",
+        "List equivalent services, each payment amount, confirmed billing frequency, minimum term, cancellation and refund rules, first charge date and renewal date. Marketing language is not a refund promise. A non-refundable past payment alone is not a reason to keep using something you no longer need."
+      ],
+      [
+        "A public example you can reproduce",
+        "The current public Fundlix source includes synthetic regressions with a 100 monthly price, 900 annual price and six months of expected use, returning 600.00 and 900.00; nine months tie and twelve favor annual. A separate recurring-bill regression multiplies only the supplied amount and count: 125 × 12 = 1,500, not a prediction of actual payments. These public source tests are educational evidence, not live-product qualification."
+      ]
+    ]
+  },
+  {
+    "slug": "household-saving-rate",
+    "nextSlug": "cash-calendar",
+    "references": [
+      {
+        "url": "https://www.bea.gov/data/income-saving/personal-saving-rate",
+        "zh": "美国经济分析局 · 个人储蓄率（宏观统计口径）",
+        "en": "U.S. Bureau of Economic Analysis · Personal Saving Rate (macroeconomic measure)"
+      },
+      {
+        "url": "https://github.com/hpoenixf/fundlix/blob/c59b1074deea8eb7adf93b7531a0baa98e780fdc/src/household/facts.mts",
+        "zh": "Fundlix · 家庭现金流单月统计口径",
+        "en": "Fundlix · Household monthly cash-flow definitions"
+      },
+      {
+        "url": "https://github.com/hpoenixf/fundlix/blob/c59b1074deea8eb7adf93b7531a0baa98e780fdc/src/household/cashflow-period.mts",
+        "zh": "Fundlix · 家庭期间现金流汇总",
+        "en": "Fundlix · Household cash-flow period aggregation"
+      }
+    ],
+    "zh": [
+      [
+        "Fundlix · 财富与人生",
+        "我每月还了贷款又转钱到理财账户，到底存下多少？",
+        "把收入、消费、利息、偿还本金和内部转账分开，再算家庭储蓄率。"
+      ],
+      [
+        "现金余额只增加五千，真的只存下五千吗？",
+        "虚构家庭一月份实际到账的税后收入 20,000 元，生活消费 12,000 元，另有贷款利息 1,000 元、偿还本金 2,000 元。假设没有其他现金流。收入扣除消费和利息后的储蓄 = 20,000 − 12,000 − 1,000 = 7,000 元，储蓄率为 7,000 ÷ 20,000 = 35%。",
+        "本金还款使现金减少 2,000 元，同时等额减少负债；它不是新增消费。在还本金以后，家庭当月现金净增加 5,000 元。忽略资产价格变化、费用等因素，偿还本金和剩余现金共同体现这 7,000 元储蓄。若将其中 3,000 元从自己的银行卡转到自己的理财现金账户，银行账户只增加 2,000 元，但合并两个账户后的现金仍增加 5,000 元。内部转账既不是新收入，也不是消费。"
+      ],
+      [
+        "二月份收入变了，期间储蓄率该怎么算？",
+        "二月税后收入 10,000 元，消费 7,000 元，贷款利息 1,000 元、偿还本金 2,000 元，忽略其他现金流。储蓄 2,000 元，储蓄率 20%，还本金后现金净增加为零。",
+        "两个月的储蓄率不能直接取 (35% + 20%) ÷ 2 = 27.5% 当作期间储蓄率。实际合计收入为 30,000 元、储蓄为 9,000 元，所以期间储蓄率 = 9,000 ÷ 30,000 = 30%。27.5% 是两个等权月度比率的平均，各个月收入不同，回答的是另一件事。"
+      ],
+      [
+        "分母没有收入时怎么办？",
+        "如果三月暂时没有收入，但支付 5,000 元消费，不计其他项目，储蓄为 −5,000 元。这个月的储蓄率没有可用的正收入分母，不应写作 0% 或 −100%。完整已确认的零收入月份可以纳入更长期间金额汇总，只要期间总收入为正。若整个期间缺少必要收入或消费资料，应明确缺口，不能把未记录的金额当作零。"
+      ],
+      [
+        "给自己做一张两种口径的表",
+        "每月分别列税后实际收入、消费、利息、偿还本金、合并账户内的内部划转和仍缺的资料。计算储蓄金额 = 收入 − 消费 − 利息，偿还本金后现金净变化 = 储蓄 − 本金。本篇简化示例不计其他外部现金流、投资估值变动及税务调整；若实际有这些项目，要根据一致的定义另行核算。",
+        "美国经济分析局公布的宏观个人储蓄率也以可支配收入为分母，不过其统计项目、权责发生制与家庭现金账并不完全相同。本篇不是把统计局指标直接套用到个人账单，也不提供普适的理想储蓄率。"
+      ],
+      [
+        "公开产品代码如何处理？",
+        "Fundlix 当前公开源码将收入、消费、利息、本金与内部转账列为不同项目，并分别计算储蓄与偿还本金后的余额；期间统计先汇总金额，再用正的合计收入作为分母，缺必要信息会标出未知。上述是独立家庭记录口径的可复算教学案例，不代表真实家庭的完整资产负债账或线上能力已经验收。"
+      ]
+    ],
+    "en": [
+      [
+        "Fundlix · Wealth & life",
+        "I repay debt and transfer money to an investment account. How much did I actually save?",
+        "Separate income, spending, interest, principal payments and internal transfers before calculating household saving."
+      ],
+      [
+        "If the cash balance grew by CNY 5,000, did I save only that much?",
+        "A fictional household receives CNY 20,000 after tax in January, spends 12,000 on living costs, and pays 1,000 in loan interest and 2,000 in principal. Assume no other cash flows. Saving after consumption and interest is 20,000 − 12,000 − 1,000 = CNY 7,000. Its saving rate is 7,000 ÷ 20,000 = 35%.",
+        "Repaying 2,000 in principal reduces cash but also reduces debt by the same amount; it is not new consumption. Cash increases by 5,000 after principal. Ignoring valuation changes and other charges, both principal reduction and the remaining cash reflect the 7,000 saved. If 3,000 is transferred from a bank account to the household’s own investment cash account, the bank balance increases by only 2,000, but consolidated cash still rises by 5,000. Internal transfers are neither new income nor consumption."
+      ],
+      [
+        "How do we average the saving rate when income changes?",
+        "February has after-tax income of 10,000, consumption of 7,000, interest of 1,000 and principal payment of 2,000, with no other cash flows. Saving is 2,000, the saving rate is 20%, and the cash increase after principal is zero.",
+        "Do not treat (35% + 20%) ÷ 2 = 27.5% as the combined period saving rate. Total income across the two months is 30,000 and saving is 9,000, so the period saving rate is 9,000 ÷ 30,000 = 30%. The 27.5% is an equal-weight average of two monthly ratios; because monthly incomes differ, it answers a different question."
+      ],
+      [
+        "What if there is no income?",
+        "If March has no income and CNY 5,000 in consumption with no other items, saving is −5,000. The saving rate for that month has no positive income denominator; do not report 0% or −100%. A complete, confirmed zero-income month may be included in longer-period amount totals provided total period income is positive. If the necessary income or spending evidence is missing, disclose the gaps instead of treating unrecorded amounts as zero."
+      ],
+      [
+        "Make a monthly table with both measures",
+        "List actual after-tax income, consumption, interest, principal repayments, transfers within the consolidated household and missing evidence. Saving = income − consumption − interest; cash change after principal = saving − principal. These simplified examples omit other external cash flows, investment valuation changes and tax adjustments; where present, reconcile them separately with consistent definitions.",
+        "The US Bureau of Economic Analysis uses disposable income as the denominator for its macroeconomic personal saving rate, but its statistical components and accrual-based conventions differ from a household cash ledger. This lesson does not apply that aggregate statistic directly to individual bank statements or prescribe a universal ideal saving rate."
+      ],
+      [
+        "How does the public product code approach this?",
+        "Current public Fundlix source records income, spending, interest, principal and internal transfers separately and calculates saving and balances after principal. Period aggregation sums amounts before dividing by positive total income and marks missing required information as unknown. These synthetic calculations illustrate a consistent household-record measure, not a full household balance sheet or proof of live-product qualification."
+      ]
+    ]
   }
 ]
