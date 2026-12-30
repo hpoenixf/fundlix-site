@@ -43,9 +43,12 @@ verify the reader separately from this site's candidate build and deployment.
 
 ## Candidate-only build
 
-Manually run **Build independent Fundlix Pages candidate** in Actions. It has
-read-only repository permission, no automatic trigger, deployment job, Pages
-configuration, domain settings or secrets. It checks both exact source pins
+Pull requests to main that change the source lock, mount, public product files,
+Pass site or build workflow run the same read-only build and local verification.
+PR jobs never upload a Pages artifact. To produce a release candidate, manually
+run **Build independent Fundlix Pages candidate** on main in Actions. It has
+read-only repository permission and no deployment job, Pages configuration,
+domain settings or secrets. It checks both exact source pins
 before executing scripts. It tests the product's generated public outputs and
 site-specific regressions, builds the actual article artifact because the
 source-side QA run retained receipts not complete publishable output, and

@@ -2,6 +2,14 @@ name: Build independent Fundlix Pages candidate
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - source-lock.json
+      - mount.mjs
+      - pass-site/**
+      - docs-site/public/**
+      - .github/workflows/build-candidate.yml
 
 permissions:
   contents: read
@@ -94,6 +102,7 @@ jobs:
       - name: Assemble and verify one static artifact
         run: node mount.mjs source-lock.json . article-source article-source/.vitepress/dist out "${GITHUB_SHA}"
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: github-pages
           path: out/
