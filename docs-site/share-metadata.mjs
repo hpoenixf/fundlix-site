@@ -1,7 +1,7 @@
 // Pure metadata for the public website surfaces. Keep share previews and WebPage
 // identity tied to the actual localized page title, description, and canonical.
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-export function shareMetadata({siteBase, canonicalUrl, title, description, language,
+export function shareMetadata({siteBase, canonicalUrl, title, description, language, calculator = false,
   mascotAlt = language === 'zh-CN' ? 'Fundlix 吉祥物小翎' : 'Xiaoling, the Fundlix mascot'}) {
   const image = siteBase + 'assets/xiaoling.png';
   const property = (p, value) => '<meta property="' + p + '" content="' + esc(value) + '">';
@@ -14,6 +14,11 @@ export function shareMetadata({siteBase, canonicalUrl, title, description, langu
     description,
     inLanguage: language,
     isPartOf: { '@type': 'WebSite', url: siteBase, name: 'Fundlix' }
+  };
+  if (calculator) schema.mainEntity = {
+    '@type': 'WebApplication', name: title, url: canonicalUrl, inLanguage: language,
+    applicationCategory: 'FinanceApplication', operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' }
   };
   return [
     property('og:type', 'website'),

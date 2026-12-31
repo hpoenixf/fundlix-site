@@ -20,6 +20,11 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 - [Home](https://hpoenixf.com/fundlix/): How long can your cash last if you stop saving? Try your own numbers, compare funds and explore retirement plans with checkable results.
 - [Fundlix Agent](https://hpoenixf.com/fundlix/product/): Inspect fund disclosures and a synthetic financial-report example, then explore cash buffer and retirement exercises. No account or API key is needed for the examples.
 - [Product articles](https://hpoenixf.com/fundlix/learn/): Explore the ideas behind Fundlix and Pass through an investment, a career break and a statement.
+- [Free financial calculators](https://hpoenixf.com/fundlix/calculators/): Estimate your emergency fund and retirement gap, compare fund fees or check portfolio overlap. No sign-in needed. Your inputs stay in your browser.
+- [Emergency fund calculator](https://hpoenixf.com/fundlix/calculators/emergency-fund/): Set aside committed cash, then use monthly net expenses to find how many full months you can cover and how much more you need.
+- [Class A vs. Class C fund fee calculator](https://hpoenixf.com/fundlix/calculators/fund-fees/): Compare a one-time purchase fee with an annual service charge. Include redemption fees for your holding period to estimate the cost difference.
+- [Fund holdings overlap calculator](https://hpoenixf.com/fundlix/calculators/fund-overlap/): Paste two lists of tickers and weights to measure portfolio overlap. With only the top holdings, the result is a lower bound on shared exposure.
+- [Retirement savings gap calculator](https://hpoenixf.com/fundlix/calculators/retirement-gap/): Estimate how much more you need after pension income, using current savings, monthly contributions and the number of retirement years you want to cover.
 - [How can a 5% average return leave you down 10%?](https://hpoenixf.com/fundlix/learn/compound-returns/): Follow the same 100 through two years to separate the arithmetic mean, geometric mean and volatility.
 - [My portfolio fell 1%. Why was my annualized loss 7%?](https://hpoenixf.com/fundlix/learn/account-returns/): Place the same contribution into two sequences of returns to distinguish portfolio performance from your own investment return.
 - [Will six months of savings cover a six-month break?](https://hpoenixf.com/fundlix/learn/cash-calendar/): Put tuition and payday on a calendar to find the first bill that cannot be paid.
@@ -73,6 +78,11 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 - [首页](https://hpoenixf.com/fundlix/zh-CN/): 暂停储蓄几个月，备用金还够吗？用自己的数字试算，也能核对基金重叠与退休方案。每个结果都有可核对的依据。
 - [Fundlix Agent](https://hpoenixf.com/fundlix/zh-CN/product/): 核对公开基金披露与合成财报算例，继续体验备用金和退休试算。浏览示例无需登录或配置密钥。
 - [产品文章](https://hpoenixf.com/fundlix/zh-CN/learn/): 从一笔投资、一段职业空档和一份账单出发，读懂 Fundlix 与 Pass 背后的知识。
+- [在线理财计算器](https://hpoenixf.com/fundlix/zh-CN/calculators/): 想知道存款能撑几个月、退休还差多少钱，或两只基金买重了多少？选择一个问题，用自己的数字试算。无需登录，输入只在浏览器中处理。
+- [家庭应急备用金计算器](https://hpoenixf.com/fundlix/zh-CN/calculators/emergency-fund/): 从存款中扣除已经有用途的钱，再按每月净支出计算能维持几个整月，以及离目标还差多少钱。
+- [基金 A 类和 C 类费用计算器](https://hpoenixf.com/fundlix/zh-CN/calculators/fund-fees/): 输入实际申购费、销售服务费率、赎回费和持有月数，比较同一只基金 A 类与 C 类的估算费用差额。
+- [基金持仓重合度计算器](https://hpoenixf.com/fundlix/zh-CN/calculators/fund-overlap/): 粘贴两份证券代码和持仓权重，按共同持仓中较小的权重计算重合度。只填前十大持仓时，可以看到已知的重合下限。
+- [退休资金缺口计算器](https://hpoenixf.com/fundlix/zh-CN/calculators/retirement-gap/): 用现有本金、每月储蓄、预计退休支出和养老金，估算指定退休年限内还差多少钱。可以调整退休时间，比较两种方案。
 - [平均每年赚 5%，两年后怎么亏了 10%？](https://hpoenixf.com/fundlix/zh-CN/learn/compound-returns/): 拿同一笔 100 元算两遍，看看算术平均、几何平均和波动率分别告诉你什么。
 - [组合跌了 1%，为什么我的资金年化亏了 7%？](https://hpoenixf.com/fundlix/zh-CN/learn/account-returns/): 把同一笔追加投资放进两种涨跌顺序，分清组合收益率和个人资金收益率。
 - [手里有六个月生活费，能安心休息半年吗？](https://hpoenixf.com/fundlix/zh-CN/learn/cash-calendar/): 把学费和第一笔工资放回日历，看看账户第一次不够用是哪一天。

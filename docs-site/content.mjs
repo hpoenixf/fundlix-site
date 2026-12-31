@@ -1,3 +1,4 @@
+import { tools } from './calculator-pages.mjs';
 import { articles } from './product-articles.mjs';
 import packages from './package-versions.json' with { type: 'json' };
 export { packages };
@@ -521,6 +522,10 @@ copy.zh.headings.push(['技术产品','为可信 Agent 工程提供独立的数�
 export const slugs = ['', 'product/', 'try/', 'roadmap/', 'reading/', 'eval/', 'suite/', 'data/', 'developers/', 'engineering/'];
 export const learnIndex = slugs.length;
 slugs.push('learn/', ...articles.map(a => 'learn/' + a.slug + '/'));
+export const toolIndex = slugs.length;
+slugs.push('calculators/');
+export const toolStart = slugs.length;
+slugs.push(...tools.map(t => 'calculators/' + t.slug + '/'));
 for (const [lang, c] of Object.entries(copy)) {
   const zh = lang === 'zh';
   const heading = zh
@@ -530,13 +535,17 @@ for (const [lang, c] of Object.entries(copy)) {
     const [topic, title, description] = a[lang][0];
     return [title, description, topic];
   });
-  for (const row of [heading, ...entries]) {
+  const hub = zh
+    ? ['在线理财计算器', '想知道存款能撑几个月、退休还差多少钱，或两只基金买重了多少？选择一个问题，用自己的数字试算。无需登录，输入只在浏览器中处理。', '家庭财务与基金']
+    : ['Free financial calculators', 'Estimate your emergency fund and retirement gap, compare fund fees or check portfolio overlap. No sign-in needed. Your inputs stay in your browser.', 'Household finances and funds'];
+  const calculators = tools.map(t => [t[lang].title, t[lang].description, zh ? '在线试算' : 'Free calculator']);
+  for (const row of [heading, ...entries, hub, ...calculators]) {
     c.labels.push(row[0]);
     c.pageTitles.push(row[0] + ' | Fundlix');
     c.headings.push(row);
   }
 }
-export const navOrder = [0, 1, learnIndex, ...articles.map((_, n) => learnIndex + n + 1), 9, 8, 7, 5, 6, 2, 4, 3];
+export const navOrder = [0, 1, learnIndex, toolIndex, ...tools.map((_, n) => toolStart + n), ...articles.map((_, n) => learnIndex + n + 1), 9, 8, 7, 5, 6, 2, 4, 3];
 export const chapters = [
   'open-etf-agent-verify-and-reopen-research',
   'agent-independent-evolution-panorama',

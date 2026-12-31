@@ -27,6 +27,11 @@ Developer docs: https://hpoenixf.com/fundlix/developers/
 Home: https://hpoenixf.com/fundlix/
 Fundlix Agent: https://hpoenixf.com/fundlix/product/
 Product articles: https://hpoenixf.com/fundlix/learn/
+Free financial calculators: https://hpoenixf.com/fundlix/calculators/
+Emergency fund calculator: https://hpoenixf.com/fundlix/calculators/emergency-fund/
+Class A vs. Class C fund fee calculator: https://hpoenixf.com/fundlix/calculators/fund-fees/
+Fund holdings overlap calculator: https://hpoenixf.com/fundlix/calculators/fund-overlap/
+Retirement savings gap calculator: https://hpoenixf.com/fundlix/calculators/retirement-gap/
 How can a 5% average return leave you down 10%?: https://hpoenixf.com/fundlix/learn/compound-returns/
 My portfolio fell 1%. Why was my annualized loss 7%?: https://hpoenixf.com/fundlix/learn/account-returns/
 Will six months of savings cover a six-month break?: https://hpoenixf.com/fundlix/learn/cash-calendar/

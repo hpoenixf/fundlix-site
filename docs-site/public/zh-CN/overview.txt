@@ -27,6 +27,11 @@ Fundlix Pass · 让记忆、家庭账本和保单记录跟着你，而不是跟�
 首页: https://hpoenixf.com/fundlix/zh-CN/
 Fundlix Agent: https://hpoenixf.com/fundlix/zh-CN/product/
 产品文章: https://hpoenixf.com/fundlix/zh-CN/learn/
+在线理财计算器: https://hpoenixf.com/fundlix/zh-CN/calculators/
+家庭应急备用金计算器: https://hpoenixf.com/fundlix/zh-CN/calculators/emergency-fund/
+基金 A 类和 C 类费用计算器: https://hpoenixf.com/fundlix/zh-CN/calculators/fund-fees/
+基金持仓重合度计算器: https://hpoenixf.com/fundlix/zh-CN/calculators/fund-overlap/
+退休资金缺口计算器: https://hpoenixf.com/fundlix/zh-CN/calculators/retirement-gap/
 平均每年赚 5%，两年后怎么亏了 10%？: https://hpoenixf.com/fundlix/zh-CN/learn/compound-returns/
 组合跌了 1%，为什么我的资金年化亏了 7%？: https://hpoenixf.com/fundlix/zh-CN/learn/account-returns/
 手里有六个月生活费，能安心休息半年吗？: https://hpoenixf.com/fundlix/zh-CN/learn/cash-calendar/

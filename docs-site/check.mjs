@@ -17,7 +17,7 @@ execFileSync(process.execPath, [build, '--check'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--test', ...['sync-package-versions.test.mjs', 'local-address.test.mjs', 'household-trial.test.mjs', 'analytics.test.mjs'].map(name => fileURLToPath(new URL(name, import.meta.url)))], { stdio: 'inherit' });
 const base = 'https://hpoenixf.com/fundlix/';
 const zh = 'zh-CN/';
-const files = [...developerPublicFiles.filter(path=>!path.endsWith('index.html')), 'llms.txt', 'analytics.js', 'local-address.js', 'assets/fundlix-logo.svg', 'assets/xiaoling.png', 'assets/xiaoling-128.png', 'docs.css', 'sitemap.xml', 'overview.txt', zh + 'overview.txt'];
+const files = [...developerPublicFiles.filter(path=>!path.endsWith('index.html')), 'llms.txt', 'analytics.js', 'calculators.js', 'local-address.js', 'assets/fundlix-logo.svg', 'assets/xiaoling.png', 'assets/xiaoling-128.png', 'docs.css', 'sitemap.xml', 'overview.txt', zh + 'overview.txt'];
 const pages = [...slugs,...developerRoutes].flatMap((slug) => [slug, zh + slug]);
 const expectedFiles = [...files, ...pages.map((p) => p + 'index.html')].sort();
 function actualFiles(path = '') {
@@ -135,7 +135,7 @@ for (const [page, html] of docs) {
   }
   const scripts = [...html.matchAll(/<script type="module" src="([^"]+)"><\/script>/g)];
   assert.deepEqual(scripts.map(([, src]) => new URL(src, label).href),
-    [base + 'analytics.js', ...(route === 'try/' ? [base + 'local-address.js'] : [])], label);
+    [base + 'analytics.js', ...(route.startsWith('calculators/') && route !== 'calculators/' ? [base + 'calculators.js'] : []), ...(route === 'try/' ? [base + 'local-address.js'] : [])], label);
   for (const [, target] of html.matchAll(/(?:href|src|action|data)="([^"]+)"/g)) {
     assert.doesNotMatch(new URL(target, label).hostname, /^(?:localhost|127\.|\[::1\])/i, label + ' must not navigate or send requests to a visitor’s local machine');
   }

@@ -14,7 +14,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { articles } from './product-articles.mjs';
-import { learnIndex, chapters, copy, matrix, navOrder, packages, slugs } from './content.mjs';
+import { tools, calculatorMarkup } from './calculator-pages.mjs';
+import { toolIndex, toolStart, learnIndex, chapters, copy, matrix, navOrder, packages, slugs } from './content.mjs';
 import { checkedIvvDisclosure, feePercentage, ivvEvidenceId, ivvRoute } from './ivv-disclosure.mjs';
 import { cases, csi300Fees, examples, feeRoute, indexSources, samplePathMetrics, trialRoute } from './trial-cases.mjs';
 
@@ -342,10 +343,10 @@ function ivvExample(lang) {
   );
 }
 
-function intro(c, i) {
+function intro(c, i, compact = false) {
   const [title, description, label] = c.headings[i];
   return (
-    '<div class="intro"><div class="shell"><div class="eyebrow' + (i === 7 ? ' package-name' : '') + '">' +
+    '<div class="intro' + (compact ? ' tool-intro' : '') + '"><div class="shell"><div class="eyebrow' + (i === 7 ? ' package-name' : '') + '">' +
     text(label) +
     '</div><h1>' +
     text(title) +
@@ -546,6 +547,28 @@ function pageContent(lang, i) {
   const issues = repository + '/issues/new/choose';
   const story = c.scenario;
 
+  const toolLinks = () => '<section class="section tool-links" id="calculators">' +
+    (i === toolIndex ? heading(isZh ? '选择要算的问题' : 'Choose a question') :
+      '<h2>' + link(inner(toolIndex), c.labels[toolIndex]) + '</h2>') +
+    '<div>' + tools.map((tool, n) => i === toolStart + n ? '' :
+      '<a href="' + esc(inner(toolStart + n)) + '"><strong>' + text(tool[lang].title) +
+      '</strong><span>' + text(tool[lang].question) + '</span></a>').join('') + '</div></section>';
+  if (i === toolIndex) {
+    const guides = tools.map((tool, n) => '<section class="section"><h3>' +
+      text(tool[lang].question) + '</h3>' + para(tool[lang].hint) +
+      link(inner(toolStart + n), tool[lang].title + ' →') + '</section>').join('');
+    return [intro(c, i, true), toolLinks() + '<article class="lesson section">' +
+      heading(isZh ? '试算前，先准备哪些数字？' : 'What numbers do you need?') +
+      guides + '</article>'];
+  }
+  if (i >= toolStart) {
+    const tool = tools[i - toolStart];
+    const reading = tool.lesson ? link(inner(slugs.indexOf('learn/' + tool.lesson + '/')), tool[lang].reading) : '';
+    const example = cases[lang].find(([id]) => id === tool.example);
+    return [intro(c, i, true),
+      calculatorMarkup(tool, lang, esc) + '<p class="lesson actions">' +
+      link(inner(2) + '#' + tool.example, example[1]) + reading + '</p>' + toolLinks()];
+  }
   if (i === learnIndex) {
     const groups = [
       {id: 'finance', title: isZh ? '金融知识与计算' : 'Finance & calculations', topics: ['Fundlix · Finance']},
@@ -563,12 +586,15 @@ function pageContent(lang, i) {
       return section(group.title, cols(cards), group.id);
     });
     for (const article of articles) assert.equal(groups.filter(group => group.topics.includes(article.en[0][0])).length, 1, "Learning topic must have exactly one group: " + article.slug);
-    return [intro(c, i), grouped.join("")];
+    return [intro(c, i), toolLinks() + grouped.join("")];
   }
   if (i > learnIndex) {
     const article = articles[i - learnIndex - 1];
     const content = article[lang].slice(1).map(([title, ...paragraphs]) =>
       section(title, paragraphs.map(para).join(''))).join('');
+    const tool = tools.findIndex(t => t.lesson === article.slug);
+    const action = tool < 0 ? '' : '<p class="actions">' +
+      link(inner(toolStart + tool), tools[tool][lang].title + ' →', 'button primary') + '</p>';
     const references = (article.references ?? []).map(ref => '<p>' + link(ref.url, ref[lang]) + '</p>').join('');
     const reference = article.source ? '<p>' + link(article.source,
       new URL(article.source).hostname === 'csrc.nist.gov' ? 'NIST · Digital Signature Standard' :
@@ -578,7 +604,7 @@ function pageContent(lang, i) {
       ? link(inner(2) + '#' + householdRoute, isZh ? '试算家庭现金' : 'Try the household calculator')
       : article.slug === 'statement-integrity' ? link(passUrl(lang), 'Fundlix Pass')
       : link(inner(slugs.indexOf('learn/cash-calendar/')), c.labels[slugs.indexOf('learn/cash-calendar/')]);
-    return [intro(c, i), '<article class="lesson">' + content + reference + references +
+    return [intro(c, i), '<article class="lesson">' + action + content + reference + references +
       '<p class="actions">' + link(inner(learnIndex), c.labels[learnIndex]) + next + '</p></article>'];
   }
   if (i === 7) return dataPage(lang, inner);
@@ -592,7 +618,7 @@ function pageContent(lang, i) {
       link(tech(lang), c.techSite + ' ↗') + '</div></section>';
     return [
       welcome(lang, c, inner, parentPrefix(lang, i), link),
-      scenarios(lang, inner(2)) + '<section class="section" id="availability">' +
+      scenarios(lang, inner(2)) + toolLinks() + '<section class="section" id="availability">' +
         heading(isZh ? '现在能做什么，下一步做什么？' : 'What works now, and what comes next?') +
         cols([
           card(isZh ? '现在就能用' : 'Available now', isZh ? '在浏览器试算现金、核对基金与养老样例。无需安装、账号或模型 Key。' : 'Calculate your cash buffer and inspect fund and retirement examples. No install, account or model key.', link(inner(2) + '#' + householdRoute, isZh ? '试算自己的数字 →' : 'Calculate your own numbers →')),
@@ -694,7 +720,7 @@ function pageContent(lang, i) {
     return [
       intro(c, i),
       links +
-        householdTrial(lang) +
+        householdTrial(lang) + toolLinks() +
         browserTrials(lang) +
         retirementExample(lang, local(lang, i, isZh ? 'en' : 'zh', i)) +
         section(
@@ -942,7 +968,7 @@ function metadata(lang, i) {
         esc(url(l === 'x-default' ? 'en' : l, i)) +
         '">'
     ),
-    ...shareMetadata({siteBase: canonical, canonicalUrl, title: label, description, language: c.language, mascotAlt: c.mascot})
+    ...shareMetadata({siteBase: canonical, canonicalUrl, title: label, description, language: c.language, mascotAlt: c.mascot, calculator: i >= toolStart})
   ].join('\n');
 }
 
@@ -979,6 +1005,7 @@ function render(lang, i) {
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
     metadata(lang, i),
     '<script type="module" src="' + p + 'analytics.js"></script>',
+    ...(i >= toolStart ? ['<script type="module" src="' + p + 'calculators.js"></script>'] : []),
     ...(i === 2 ? ['<script type="module" src="' + p + 'local-address.js"></script>'] : []),
     '<link rel="icon" type="image/png" href="' + p + 'assets/xiaoling-128.png">',
     '<link rel="stylesheet" href="' + p + 'docs.css">',
@@ -993,7 +1020,7 @@ function render(lang, i) {
     '<nav class="nav" id="main-nav" data-menu="' + (technical ? 'technical' : 'user') + '" aria-label="' + esc(c.nav) + '">' + menu + '</nav>',
     headerUtilities(lang, local(lang, i, other, i), techKey ?? 'agent') + '</div></header>',
     '<main id="content">' + (i > learnIndex ? '<div class="shell lesson-path">' +
-      tab(learnIndex) + ' / ' + tab(i) + '</div>' : '') + hero + '<div class="shell sections">' +
+      tab(i >= toolStart ? toolIndex : i === toolIndex ? 0 : learnIndex) + ' / ' + tab(i) + '</div>' : '') + hero + '<div class="shell sections">' +
       ((i === 1 || techKey) ? updateNote(lang, techKey ?? 'agent', {version:true}) : '') + body + '</div></main>',
     '<footer class="foot"><div class="shell"><span>' +
       text(c.footer) +
