@@ -241,7 +241,19 @@ def verify_tar(tar_path, candidate):
                 body = stream.read().decode("utf-8")
             require("https://fundlix.net/article/" in body and "noindex,follow" in body and
                     "location.search+location.hash" in body, "Wrong legacy alias target")
-        allowed = product_paths | pass_paths | roots | {".nojekyll", "publication-receipt.json"}
+        # Only the exact reader editions and six known section routes may
+        # also exist without the mount. Require byte-identical redirect pages.
+        reader_aliases = {entry["htmlPath"] for entry in ar["files"]} | {
+            "fundlix.html", "fintech.html", "en/index.html",
+            "financial-research-backlog.html", "panorama.html", "en/catalog.html",
+        }
+        require(receipt["readerAliases"] == len(reader_aliases), "Incomplete reader aliases")
+        for path in reader_aliases:
+            alias = "fundlix-article/" + path
+            require(alias in aliases and "article/" + path in files, "Missing reader target")
+            with archive.extractfile(files[alias]) as stream:
+                check_hash(path, digest(stream))
+        allowed = product_paths | pass_paths | roots | reader_aliases | {".nojekyll", "publication-receipt.json"}
         require(files[".nojekyll"].size == 0, "Unexpected Pages marker")
         require(all(name in allowed or name.startswith(("article/", "fundlix-article/"))
                     for name in files), "Unexpected root file")

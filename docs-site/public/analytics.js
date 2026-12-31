@@ -1,4 +1,4 @@
-/** GA4 web stream: hpoenixf.com. History-based enhanced pageviews are OFF.
+/** Shared GA4 stream for Fundlix and hpoenixf.com. History-based enhanced pageviews are OFF.
  * Keep that stream setting off: this module is the single page_view owner.
  * Do not enable search/form/outbound automatic measurement (unfiltered input).
  */
@@ -7,18 +7,18 @@ export const CONSENT_KEY = 'hpoenixf:analytics-consent:v1'
 const MAX_AGE = 180 * 24 * 60 * 60 * 1000
 const SINGLETON = '__hpoenixfAnalyticsV1'
 
+const publicOrigins = new Set(['https://fundlix.net', 'https://hpoenixf.com'])
 export function cleanLocation(value) {
   try {
     const url = new URL(value)
-    return url.protocol === 'https:' && url.hostname === 'hpoenixf.com'
-      ? `https://hpoenixf.com${url.pathname}` : null
+    return publicOrigins.has(url.origin) ? url.origin + url.pathname : null
   } catch { return null }
 }
-export function cleanReferrer(value) {
+export function cleanReferrer(value, origin = 'https://hpoenixf.com') {
   try {
     const url = new URL(value)
     if (!['https:', 'http:'].includes(url.protocol)) return ''
-    return url.hostname === 'hpoenixf.com' ? cleanLocation(value) || '' : url.origin
+    return url.origin === origin ? cleanLocation(value) || '' : url.origin
   } catch { return '' }
 }
 export function readConsent(storage, now = Date.now()) {
@@ -31,7 +31,8 @@ export function readConsent(storage, now = Date.now()) {
 }
 
 export function createAnalytics(win, doc) {
-  if (!win || !doc || win.location.hostname !== 'hpoenixf.com' || win.location.protocol !== 'https:') return null
+  if (!win || !doc || !cleanLocation(win.location.href)) return null
+  const { origin, hostname } = new URL(win.location.href)
   if (win[SINGLETON]) return win[SINGLETON]
   // Another tag owner must be reviewed, not layered over or silently replaced.
   if (typeof win.gtag === 'function' || doc.querySelector('script[src*="googletagmanager.com/gtag/js"],script[src*="googletagmanager.com/gtm.js"]')) return null
@@ -43,7 +44,7 @@ export function createAnalytics(win, doc) {
   try { if (choice) expiresAt = JSON.parse(storage.getItem(CONSENT_KEY)).time + MAX_AGE } catch { choice = null }
   let expiryTimer
   let started = false
-  let previous = cleanReferrer(doc.referrer)
+  let previous = cleanReferrer(doc.referrer, origin)
   let lastPage = ''
   const listeners = new Set()
   win[disabled] = true
@@ -96,7 +97,7 @@ export function createAnalytics(win, doc) {
     context()
     gtag('js', new Date())
     gtag('config', MEASUREMENT_ID, { send_page_view: false, allow_google_signals: false,
-      allow_ad_personalization_signals: false, cookie_domain: 'hpoenixf.com', cookie_path: '/',
+      allow_ad_personalization_signals: false, cookie_domain: hostname, cookie_path: '/',
       cookie_flags: 'SameSite=Lax;Secure', cookie_expires: MAX_AGE / 1000 })
     const script = doc.createElement('script')
     script.async = true

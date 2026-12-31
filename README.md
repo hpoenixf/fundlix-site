@@ -23,6 +23,9 @@ application, financial algorithms, fixtures, account and runtime remain in
 - `mount.mjs` assembles one verified artifact: product at `/`,
   `/home/` redirects to it, technical library at `/article/`, HTML-only
   aliases at `/fundlix-article/` for historical relative portable links.
+  Published article editions and six known section paths also get static
+  redirects for old links missing the `/article/` prefix. Unknown paths keep
+  returning 404. These aliases are excluded from the canonical sitemap.
   App origins and the existing personal blog remain independent.
 - Pass is published as a separate bilingual product presentation at `/pass/` and `/pass/en/`.
   Only the eight exact public presentation files are included. Public MIT source,

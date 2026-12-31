@@ -164,9 +164,10 @@ For the reader prompt, bilingual reproduction steps and a blank offline observat
 
 ## Optional page analytics
 
-The public analytics.js module mirrors the reader's site-analytics.mjs at
-1831a7da4be2231bbebcdc14696a42341f92006a with a static page bootstrap.
-Keep the consent contract stable. The retained legacy analytics guard will not send tracking on the new domain until a separately authorized brand configuration exists. Declining keeps all content available.
+The static analytics.js bootstrap and the article reader use the existing GA4
+stream `G-TPTFGQ4C1H` on https://fundlix.net. Consent and cookies stay on
+the current host. Visits from the legacy hpoenixf.com site require a fresh
+choice on fundlix.net. Declining keeps all content available.
 The footer privacy control reopens the choice. Test changes with
 `node --test docs-site/analytics.test.mjs`. Leave automatic history, outbound,
 form and search tracking disabled. Page views do not establish installations.

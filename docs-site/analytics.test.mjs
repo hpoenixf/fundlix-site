@@ -133,3 +133,33 @@ test('first choice has equal actions then collapses without forcing scroll', () 
   assert.equal(f.doc.activeElement,host.children[0])
   assert.deepEqual(host.children[0].focusOptions,{preventScroll:true})
 })
+
+test('Fundlix uses its own HTTPS origin and consent, with one sanitized view per route', () => {
+  const f = fixture({hostname:'fundlix.net'})
+  f.doc.referrer = 'https://fundlix.net/try/?amount=private#secret'
+  const api = createAnalytics(f.win, f.doc)
+  assert.ok(api)
+  api.pageView()
+  assert.equal(f.win.dataLayer, undefined)
+  assert.equal(f.doc.head.children.length, 0)
+  api.setConsent('granted')
+  api.pageView()
+  f.win.location.href = 'https://fundlix.net/article/catalog?q=secret#private'
+  api.pageView()
+  assert.equal(f.doc.head.children.length, 1)
+  assert.equal(f.win.dataLayer.find(x => x[0] === 'config')[2].cookie_domain, 'fundlix.net')
+  assert.deepEqual(views(f).map(x => [x[2].page_location, x[2].page_referrer]), [
+    ['https://fundlix.net/a', 'https://fundlix.net/try/'],
+    ['https://fundlix.net/article/catalog', 'https://fundlix.net/a']
+  ])
+  assert.doesNotMatch(JSON.stringify(f.win.dataLayer), /private|secret/)
+  api.setConsent('denied')
+  assert.equal(f.win[`ga-disable-${MEASUREMENT_ID}`], true)
+  assert.equal(f.reloads(), 1)
+  for (const hostname of ['fundlix.net.example.org', 'preview.fundlix.net', 'www.fundlix.net']) {
+    const preview = fixture({hostname, consent:'granted'})
+    assert.equal(createAnalytics(preview.win, preview.doc), null)
+  }
+  assert.equal(cleanLocation('http://fundlix.net/'), null)
+  assert.equal(cleanLocation('https://fundlix.net:8080/'), null)
+})

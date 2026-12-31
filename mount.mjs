@@ -54,6 +54,16 @@ export function projectProductLinks(text,canonicalUrl){
   return canonical+url.search+url.hash
  })
 }
+// Google discovered reader routes without the /article/ mount. Publish only
+// exact edition paths and observed section aliases, never a catch-all 404.
+export function readerAliasPaths(editions){
+ const paths=editions.map(({htmlPath})=>{
+   assert.match(htmlPath,/^(?:en\/)?articles\/[a-z0-9][a-z0-9-]*\.html$/)
+   return htmlPath
+ })
+ return [...paths,'fundlix.html','fintech.html','en/index.html',
+   'financial-research-backlog.html','panorama.html','en/catalog.html']
+}
 function redirectHome(){
  return '<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://fundlix.net/"><title>Fundlix — Home</title><script>location.replace("/"+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0;url=/"></noscript></head><body><a href="/">Fundlix</a></body></html>'
 }
@@ -139,10 +149,17 @@ export async function mount({lock,productRoot,articleRoot,articleOutput,output,p
  // bytes. An HTML-only alias on the new host routes them to the new article
  // mount; old public hpoenixf.com services are not changed here.
  const aliases=await buildRedirects(builtArticle,resolve(output,'fundlix-article'),{targetBase:newArticle})
+ // Reuse the reader's own redirect-only pages, including its no-script
+ // fallback. Exclusive writes prevent a future alias from replacing a product.
+ const readerAliases=readerAliasPaths(articleReceipt.files)
+ for(const path of readerAliases){
+   assert.ok((await lstat(resolve(builtArticle,path))).isFile(),'Missing reader destination: '+path)
+   await put(output,path,await readFile(resolve(output,'fundlix-article',path)))
+ }
  const rootFiles=[]
  for(const [path,body] of roots){await put(output,path,body);rootFiles.push({path,sha256:sha(Buffer.from(body))})}
  await writeFile(resolve(output,'.nojekyll'),'',{flag:'wx'})
- const receipt={schemaVersion:1,profile:'brand',publisherCommit,product:{...product,files:productFiles},agentEvidence:lock.agentEvidence,article:{sourceCommit:articleReceipt.sourceCommit,sourceTree:articleReceipt.sourceTree,receiptSha256:sha(await readFile(resolve(builtArticle,'reader-release.json'))),editions:articleReceipt.files.length},aliases,rootFiles,passPreview:lock.passPreview,...(passFiles.length?{pass:{repository:lock.pass.repository,files:passFiles.map(({bytes,...file})=>file)}}:{})}
+ const receipt={schemaVersion:1,profile:'brand',publisherCommit,product:{...product,files:productFiles},agentEvidence:lock.agentEvidence,article:{sourceCommit:articleReceipt.sourceCommit,sourceTree:articleReceipt.sourceTree,receiptSha256:sha(await readFile(resolve(builtArticle,'reader-release.json'))),editions:articleReceipt.files.length},aliases,readerAliases:readerAliases.length,rootFiles,passPreview:lock.passPreview,...(passFiles.length?{pass:{repository:lock.pass.repository,files:passFiles.map(({bytes,...file})=>file)}}:{})}
  await put(output,'publication-receipt.json',JSON.stringify(receipt,null,2)+'\n')
  return receipt
 }
@@ -199,6 +216,13 @@ export async function verifySite({lock,productRoot,articleRoot,publisherCommit,f
  const articleLock=await preparePublicationLock()
  const verified=await verifyPublication(articleLock,{publisherCommit,fetcher})
  assert.equal(receipt.article.editions,verified.files.length)
+ const paths=readerAliasPaths(verified.files)
+ assert.equal(receipt.readerAliases,paths.length)
+ for(const path of paths){
+   const url=newProduct+publicPath(path).replace(/\.html$/,'')
+   const expected=Buffer.from(redirectPage(path,{targetBase:newArticle}))
+   assert.ok((await get(url)).equals(expected),'Wrong reader redirect: '+url)
+ }
  assert.ok(receipt.aliases>0)
  for(const p of ['index.html','en/index.html','catalog.html','visuals/owner-architecture/index.html']){
    const oldUrl=p.startsWith('visuals/')?p:publicPath(p).replace(/\.html$/,'')
