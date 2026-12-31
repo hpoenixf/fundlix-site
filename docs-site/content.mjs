@@ -536,8 +536,8 @@ for (const [lang, c] of Object.entries(copy)) {
     return [title, description, topic];
   });
   const hub = zh
-    ? ['在线理财计算器', '想知道存款能撑几个月、退休还差多少钱，或两只基金买重了多少？选择一个问题，用自己的数字试算。无需登录，输入只在浏览器中处理。', '家庭财务与基金']
-    : ['Free financial calculators', 'Estimate your emergency fund and retirement gap, compare fund fees or check portfolio overlap. No sign-in needed. Your inputs stay in your browser.', 'Household finances and funds'];
+    ? ['在线理财计算器', '计算定投、复利、XIRR、亏损回本、基金费用与持仓重合度，估算备用金、退休缺口和财务自由目标。每个工具都有算例和使用指南。无需登录，输入只在浏览器中处理。', '家庭财务与基金']
+    : ['Free financial calculators', 'Calculate XIRR, compound returns, monthly investments, recovery, fund costs and overlap, emergency savings, retirement needs and financial independence. No sign-in needed. Your inputs stay in your browser.', 'Household finances and funds'];
   const calculators = tools.map(t => [t[lang].title, t[lang].description, zh ? '在线试算' : 'Free calculator']);
   for (const row of [heading, ...entries, hub, ...calculators]) {
     c.labels.push(row[0]);

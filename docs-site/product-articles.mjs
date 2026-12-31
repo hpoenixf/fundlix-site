@@ -1,5 +1,8 @@
+import { calculatorLessons } from './calculator-lessons.mjs'
+
 // Each translation starts with [topic, headline, standfirst], then [heading, ...paragraphs].
 export const articles = [
+  ...calculatorLessons,
   {
     slug: 'compound-returns',
     nextSlug: 'account-returns',
@@ -879,8 +882,8 @@ export const articles = [
       [
         "持有半年与两年，哪一类的差异成本更低？",
         "持有半年，A 类已支付 30 元；C 类的额外持续费用估算为 10,000 × 0.20% × 0.5 = 10 元。在这些假设下，C 类少支付约 20 元。",
-        "持有两年，C 类这项费用约为 10,000 × 0.20% × 2 = 40 元，A 类反而少支付约 10 元。两类差异成本的近似交叉点为 30 ÷ 20 = 1.5 年。",
-        "这个交叉点只适用于上述教学金额与近似平均计费资产假设，并非适用于所有基金的经验规则。实际前端申购费如果从申购金额中扣除，会减少投资本金；持续费用按照真实基金资产、净值变化及合同规则计提。精确比较需要考虑市场回报以及两类份额实际净值路径。"
+        "仅在假设连续计费两年的模型中，C 类这项费用约为 10,000 × 0.20% × 2 = 40 元，A 类反而少支付约 10 元。两类差异成本的近似交叉点为 30 ÷ 20 = 1.5 年。",
+        "若第二年已停止计费，就不会出现这个交叉点。上述交叉点只适用于连续收费的教学假设，并非适用于所有基金的经验规则。实际前端申购费如果从申购金额中扣除，会减少投资本金；持续费用按照真实基金资产、净值变化及合同规则计提。精确比较需要考虑市场回报以及两类份额实际净值路径。"
       ],
       [
         "如果赎回也要收费呢？",
@@ -912,8 +915,8 @@ export const articles = [
       [
         "How do the differential costs change over six months and two years?",
         "Over six months, Class A pays CNY 30; Class C’s additional ongoing charge is approximately 10,000 × 0.20% × 0.5 = CNY 10. Under these assumptions, Class C incurs approximately CNY 20 less.",
-        "Over two years, the additional charge becomes approximately 10,000 × 0.20% × 2 = CNY 40, and Class A incurs about CNY 10 less. The approximate crossover is 30 ÷ 20 = 1.5 years.",
-        "This crossover applies only to the fictional fees and approximate average assessment base used here. It is not a universal rule for choosing share classes. If an upfront fee is deducted from the subscription amount, it reduces investment principal; ongoing fees depend on actual fund assets, NAV changes and contractual rules. A precise comparison must account for market returns and each class’s actual NAV path."
+        "Only if the fee accrues for both full years does it reach approximately 10,000 × 0.20% × 2 = CNY 40, and Class A incurs about CNY 10 less. The approximate crossover is 30 ÷ 20 = 1.5 years.",
+        "If charging stops after year one there is no crossover. This crossover applies only to the fictional fees and approximate average assessment base used here. It is not a universal rule for choosing share classes. If an upfront fee is deducted from the subscription amount, it reduces investment principal; ongoing fees depend on actual fund assets, NAV changes and contractual rules. A precise comparison must account for market returns and each class’s actual NAV path."
       ],
       [
         "What if redemption also incurs a charge?",

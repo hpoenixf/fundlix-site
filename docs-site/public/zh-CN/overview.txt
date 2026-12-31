@@ -32,6 +32,15 @@ Fundlix Agent: https://hpoenixf.com/fundlix/zh-CN/product/
 基金 A 类和 C 类费用计算器: https://hpoenixf.com/fundlix/zh-CN/calculators/fund-fees/
 基金持仓重合度计算器: https://hpoenixf.com/fundlix/zh-CN/calculators/fund-overlap/
 退休资金缺口计算器: https://hpoenixf.com/fundlix/zh-CN/calculators/retirement-gap/
+XIRR 年化收益率计算器: https://hpoenixf.com/fundlix/zh-CN/calculators/xirr/
+基金定投收益计算器: https://hpoenixf.com/fundlix/zh-CN/calculators/monthly-investment/
+复利计算器: https://hpoenixf.com/fundlix/zh-CN/calculators/compound-interest/
+财务自由目标计算器: https://hpoenixf.com/fundlix/zh-CN/calculators/financial-independence/
+基金亏损回本计算器: https://hpoenixf.com/fundlix/zh-CN/calculators/drawdown-recovery/
+两只基金都买了同一只股票，重合度怎么算？: https://hpoenixf.com/fundlix/zh-CN/learn/fund-overlap/
+每月定投 1,000 元，十年后的钱有多少是收益？: https://hpoenixf.com/fundlix/zh-CN/learn/monthly-investment/
+每月花一万元，财务自由一定需要 300 万元吗？: https://hpoenixf.com/fundlix/zh-CN/learn/financial-independence/
+基金亏了 30%，为什么涨 30% 还差 900 元？: https://hpoenixf.com/fundlix/zh-CN/learn/drawdown-recovery/
 平均每年赚 5%，两年后怎么亏了 10%？: https://hpoenixf.com/fundlix/zh-CN/learn/compound-returns/
 组合跌了 1%，为什么我的资金年化亏了 7%？: https://hpoenixf.com/fundlix/zh-CN/learn/account-returns/
 手里有六个月生活费，能安心休息半年吗？: https://hpoenixf.com/fundlix/zh-CN/learn/cash-calendar/

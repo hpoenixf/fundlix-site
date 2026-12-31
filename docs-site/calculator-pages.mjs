@@ -1,3 +1,4 @@
+import { investmentTools } from './investment-tools.mjs'
 import { calculate } from './public/calculators.js'
 
 // The same defaults and calculation drive the static example and the live controls.
@@ -30,32 +31,32 @@ export const tools = [
   },
   {
     slug: 'fund-fees', lesson: 'fund-share-class-costs', example: 'csi300-etf-fees',
-    defaults: {principal:'10000', months:'6', upfront:'30', rate:'0.20', exitA:'0', exitC:'0'},
+    defaults: {principal:'10000', months:'6', charged:'', upfront:'30', rate:'0.20', exitA:'0', exitC:'0'},
     zh: {
       title: '基金 A 类和 C 类费用计算器', question: '持有多久，哪类份额更省钱？',
       description: '输入实际申购费、销售服务费率、赎回费和持有月数，比较同一只基金 A 类与 C 类的估算费用差额。',
-      fields: ['估算计费资产（元）','持有月数','A 类申购费（元）','C 类额外年费率（%）','A 类赎回费（元）','C 类赎回费（元）'],
+      fields: ['估算计费资产（元）','持有月数','C 类计费月数（可选）','A 类申购费（元）','C 类额外年费率（%）','A 类赎回费（元）','C 类赎回费（元）'],
       results: ['估算费用较低的份额','费用相差','A 类费用','C 类费用'],
-      error: '资产须大于零，持有期为 1 至 600 个整月。金额和费率非负，最多两位小数，年费率不超过 100%。',
-      hint: 'C 类服务费按计费资产 × 额外年费率 × 持有月数 ÷ 12 估算。年费率 0.20% 请填 0.20。其他费用填实际金额。改变持有期时，请按对应费率档位重填两项赎回费。结果为等号时，两类费用相同。',
-      example: '以 1 万元为例，A 类一次付 30 元。C 类每年多收 0.20%，半年约 10 元。若两类都免赎回费，持有 18 个月费用相同。如果半年时 C 类还要付 30 元赎回费，半年总费用就变成 40 元。',
+      error: '资产须大于零，持有期为 1 至 600 个整月，计费月数为 0 至持有月数之间的整数。金额和费率非负，最多两位小数，年费率不超过 100%。',
+      hint: '计费月数留空时，按持有期与 12 个月中的较短者估算。请按份额合同调整。C 类服务费按计费资产 × 额外年费率 × 实际计费月数 ÷ 12 估算。年费率 0.20% 请填 0.20。其他费用填实际金额。改变持有期时，请按对应费率档位重填两项赎回费。结果为等号时，两类费用相同。',
+      example: '以 1 万元为例，A 类一次付 30 元。C 类每年多收 0.20%，半年约 10 元。若持有 18 个月但只计费 12 个月，C 类服务费约 20 元。如果半年时 C 类还要付 30 元赎回费，半年总费用就变成 40 元。',
       limit: '估算假设 C 类免申购费，两类共同费用相同，计费资产保持不变。实际销售服务费按基金合同逐日计提，净值、折扣和赎回档位都会影响结果。',
       reading: '了解不同持有期限下的 A/C 类成本'
     },
     en: {
       title: 'Class A vs. Class C fund fee calculator', question: 'Which share class costs less?',
       description: 'Compare a one-time purchase fee with an annual service charge. Include redemption fees for your holding period to estimate the cost difference.',
-      fields: ['Assumed balance (CNY)','Months held','A purchase fee (CNY)','Extra annual C fee (%)','A exit fee (CNY)','C exit fee (CNY)'],
+      fields: ['Assumed balance (CNY)','Months held','Months charged on C (optional)','A purchase fee (CNY)','Extra annual C fee (%)','A exit fee (CNY)','C exit fee (CNY)'],
       results: ['Lower estimated cost','Cost difference','Class A fees','Class C fees'],
-      error: 'Use a positive balance and 1 to 600 whole months. Enter nonnegative fees and a rate up to 100%, with at most two decimals.',
-      hint: 'Multiply the balance by the extra annual rate and months held, then divide by 12. Enter 0.20 for 0.20%. Enter other fees in CNY. Update both exit fees when you change the holding period. An equals sign means the costs match.',
-      example: 'On ¥10,000, Class A costs ¥30 up front. An extra 0.20% a year for C costs about ¥10 for six months. With no exit fees the costs match at 18 months. A ¥30 exit fee on C would bring its six-month total to ¥40.',
+      error: 'Use a positive balance and 1 to 600 whole months. Billed months must be whole, between zero and months held. Enter nonnegative fees and a rate up to 100%, with at most two decimals.',
+      hint: 'Leave billed months blank to use the shorter of the holding period and 12 months. Adjust to your contract. Multiply the balance by the extra annual rate and months charged, then divide by 12. Enter 0.20 for 0.20%. Enter other fees in CNY. Update both exit fees when you change the holding period. An equals sign means the costs match.',
+      example: 'On ¥10,000, Class A costs ¥30 up front. An extra 0.20% a year for C costs about ¥10 for six months. If only 12 of 18 months are billed, C costs about ¥20 before exit fees. A ¥30 exit fee on C would bring its six-month total to ¥40.',
       limit: 'This assumes no purchase fee on C, a constant balance and identical shared costs. Actual daily charges depend on the fund prospectus, asset values, discounts and redemption schedule.',
       reading: 'See how the holding period changes fund costs'
     }
   },
   {
-    slug: 'fund-overlap', example: 'fund-holdings-overlap',
+    slug: 'fund-overlap', lesson: 'fund-overlap', example: 'fund-holdings-overlap',
     defaults: {left:'AAA 60\nBBB 40',right:'AAA 40\nBBB 60'},
     zh: {
       title: '基金持仓重合度计算器', question: '两只基金买重了多少？',
@@ -65,6 +66,7 @@ export const tools = [
       error: '每行填写一个代码和一个正百分数，最多两位小数。代码请用英文字母或数字，可含点、横线、下划线或冒号。每份清单内代码不能重复，权重合计不得超过 100%。',
       hint: '每行一个代码和权重，例如 600000.SH 3.25。支持空格、逗号或制表符分隔。请使用同一报告日、同一代码格式和占基金净资产的百分比。',
       example: '两只基金都持有 AAA 和 BBB。AAA 的权重分别为 60% 和 40%，重合 40%。BBB 的权重分别为 40% 和 60%，也重合 40%。两项相加，重合度为 80%。',
+      reading: '看懂部分持仓的重合下限',
       limit: '只填前十大持仓时，未披露部分也可能重合。工具不会把已填权重放大到 100%。它按代码匹配多头持仓，不能识别同一公司的不同证券，也不衡量收益相关性。'
     },
     en: {
@@ -75,6 +77,7 @@ export const tools = [
       error: 'Enter a ticker and positive percentage per line, up to two decimals. Use letters, numbers, dots, hyphens, underscores or colons. Each list needs unique tickers totaling at most 100%.',
       hint: 'One security per line, for example 600000.SH 3.25. Separate with a space, comma or tab. Match reporting dates, ticker formats and percentages of net assets.',
       example: 'Both funds hold AAA and BBB. AAA has weights of 60% and 40%, contributing 40% overlap. BBB has weights of 40% and 60%, contributing another 40%. The total is 80%.',
+      reading: 'Interpret incomplete holdings lists',
       limit: 'The rest of a top-ten list may hide more overlap. Entered weights are never scaled to 100%. This matches long holdings by ticker only. It cannot group different securities from one issuer or measure return correlation.'
     }
   },
@@ -103,7 +106,8 @@ export const tools = [
       limit: 'This assumes constant cash flows and immediate pension payments. It excludes investment returns, inflation, taxes and unexpected costs. A zero gap covers only the years entered.',
       reading: 'Decide what counts as retirement savings'
     }
-  }
+  },
+  ...investmentTools
 ]
 export function calculatorMarkup(tool, lang, esc) {
   const copy = tool[lang]
@@ -111,9 +115,11 @@ export function calculatorMarkup(tool, lang, esc) {
   const values = calculate(tool.slug, tool.defaults)
   const controls = Object.entries(tool.defaults).map(([key, value], i) => {
     const attrs = `id="calc-${key}" data-field="${key}" autocomplete="off" spellcheck="false"`
-    const field = tool.slug === 'fund-overlap'
+    const mode = ['months','charged','years','span'].includes(key) ? 'numeric'
+      : key === 'rate' && ['monthly-investment','compound-interest'].includes(tool.slug) ? 'text' : 'decimal'
+    const field = tool.slug === 'fund-overlap' || tool.slug === 'xirr'
       ? `<textarea ${attrs} rows="6" maxlength="100000">${esc(value)}</textarea>`
-      : `<input ${attrs} type="text" inputmode="${['months','years','span'].includes(key) ? 'numeric' : 'decimal'}" maxlength="24" value="${esc(value)}">`
+      : `<input ${attrs} type="text" inputmode="${mode}" maxlength="24" value="${esc(value)}">`
     return `<div><label for="calc-${key}">${esc(copy.fields[i])}</label>${field}</div>`
   }).join('')
   return `<section class="money-tool" data-calculator="${tool.slug}" aria-label="${esc(copy.title)}">

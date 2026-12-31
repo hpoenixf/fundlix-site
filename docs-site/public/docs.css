@@ -426,3 +426,9 @@ thead th{font-size:.88rem}
   .tool-summary dl>div:first-child{padding:.85rem 1rem;display:flex;align-items:center}
   .tool-summary dl>div:first-child dd{font-size:1.85rem;text-align:right}
 }
+.money-tool[data-calculator="xirr"] .household-fields{grid-template-columns:1fr}
+.money-tool[data-calculator="xirr"] textarea{min-height:11rem}
+.money-tool textarea:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+@media(max-width:600px){.money-tool[data-calculator="fund-overlap"] .household-fields{grid-template-columns:1fr}}
+.guide-link{font-size:.96rem;margin-top:1rem;line-height:1.5}
+.guide-link a{font-weight:600}

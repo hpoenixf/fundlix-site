@@ -14,6 +14,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { articles } from './product-articles.mjs';
+import { walkthroughs } from './calculator-lessons.mjs';
 import { tools, calculatorMarkup } from './calculator-pages.mjs';
 import { toolIndex, toolStart, learnIndex, chapters, copy, matrix, navOrder, packages, slugs } from './content.mjs';
 import { checkedIvvDisclosure, feePercentage, ivvEvidenceId, ivvRoute } from './ivv-disclosure.mjs';
@@ -556,18 +557,22 @@ function pageContent(lang, i) {
   if (i === toolIndex) {
     const guides = tools.map((tool, n) => '<section class="section"><h3>' +
       text(tool[lang].question) + '</h3>' + para(tool[lang].hint) +
-      link(inner(toolStart + n), tool[lang].title + ' →') + '</section>').join('');
+      link(inner(toolStart + n), tool[lang].title + ' →') + ' · ' +
+      link(inner(slugs.indexOf('learn/' + tool.lesson + '/')), tool[lang].reading) + '</section>').join('');
     return [intro(c, i, true), toolLinks() + '<article class="lesson section">' +
       heading(isZh ? '试算前，先准备哪些数字？' : 'What numbers do you need?') +
       guides + '</article>'];
   }
   if (i >= toolStart) {
     const tool = tools[i - toolStart];
-    const reading = tool.lesson ? link(inner(slugs.indexOf('learn/' + tool.lesson + '/')), tool[lang].reading) : '';
+    const lessonIndex = slugs.indexOf('learn/' + tool.lesson + '/');
+    assert.ok(lessonIndex > learnIndex, 'Missing calculator lesson: ' + tool.slug);
+    const reading = link(inner(lessonIndex), (isZh ? '产品文章 · ' : 'Guide · ') + tool[lang].reading);
     const example = cases[lang].find(([id]) => id === tool.example);
     return [intro(c, i, true),
-      calculatorMarkup(tool, lang, esc) + '<p class="lesson actions">' +
-      link(inner(2) + '#' + tool.example, example[1]) + reading + '</p>' + toolLinks()];
+      '<div class="guide-link">' + reading + '</div>' + calculatorMarkup(tool, lang, esc) +
+      '<p class="lesson actions">' + link(inner(lessonIndex), c.labels[lessonIndex]) +
+      (example ? link(inner(2) + '#' + tool.example, example[1]) : '') + '</p>' + toolLinks()];
   }
   if (i === learnIndex) {
     const groups = [
@@ -590,12 +595,20 @@ function pageContent(lang, i) {
   }
   if (i > learnIndex) {
     const article = articles[i - learnIndex - 1];
-    const content = article[lang].slice(1).map(([title, ...paragraphs]) =>
+    const tutorial = walkthroughs[article.slug]?.[lang];
+    const sections = article[lang].slice(1);
+    if (tutorial) sections.splice(1, 0, tutorial);
+    const content = sections.map(([title, ...paragraphs]) =>
       section(title, paragraphs.map(para).join(''))).join('');
     const tool = tools.findIndex(t => t.lesson === article.slug);
     const action = tool < 0 ? '' : '<p class="actions">' +
       link(inner(toolStart + tool), tools[tool][lang].title + ' →', 'button primary') + '</p>';
-    const references = (article.references ?? []).map(ref => '<p>' + link(ref.url, ref[lang]) + '</p>').join('');
+    const sources = [...(article.references ?? [])];
+    if (article.slug === 'fund-share-class-costs') sources.unshift({
+      url: 'https://www.csrc.gov.cn/csrc/c100028/c7606047/content.shtml',
+      zh: '中国证监会 · 公募基金销售费用新规', en: 'CSRC · Public fund sales fees (Chinese)'
+    });
+    const references = sources.map(ref => '<p>' + link(ref.url, ref[lang]) + '</p>').join('');
     const reference = article.source ? '<p>' + link(article.source,
       new URL(article.source).hostname === 'csrc.nist.gov' ? 'NIST · Digital Signature Standard' :
       (isZh ? '天津证监局 · 如何衡量基金投资风险' : 'CSRC Tianjin · Measuring fund risk')) + '</p>' : '';
@@ -604,8 +617,9 @@ function pageContent(lang, i) {
       ? link(inner(2) + '#' + householdRoute, isZh ? '试算家庭现金' : 'Try the household calculator')
       : article.slug === 'statement-integrity' ? link(passUrl(lang), 'Fundlix Pass')
       : link(inner(slugs.indexOf('learn/cash-calendar/')), c.labels[slugs.indexOf('learn/cash-calendar/')]);
-    return [intro(c, i), '<article class="lesson">' + action + content + reference + references +
-      '<p class="actions">' + link(inner(learnIndex), c.labels[learnIndex]) + next + '</p></article>'];
+    const byline = tool < 0 ? '' : '<p class="fine">' + (isZh ? 'Fundlix 产品文章 · 教学算例，金额以人民币计' : 'Fundlix product guide · Educational examples in CNY') + '</p>';
+    return [intro(c, i), '<article class="lesson">' + byline + action + content + reference + references +
+      '<p class="actions">' + (tool < 0 ? '' : link(inner(toolStart + tool), isZh ? '自己算一遍 →' : 'Try the calculation →')) + link(inner(learnIndex), c.labels[learnIndex]) + next + '</p></article>'];
   }
   if (i === 7) return dataPage(lang, inner);
   if (i === 0) {
@@ -968,7 +982,7 @@ function metadata(lang, i) {
         esc(url(l === 'x-default' ? 'en' : l, i)) +
         '">'
     ),
-    ...shareMetadata({siteBase: canonical, canonicalUrl, title: label, description, language: c.language, mascotAlt: c.mascot, calculator: i >= toolStart})
+    ...shareMetadata({siteBase: canonical, canonicalUrl, title: label, description, language: c.language, mascotAlt: c.mascot, calculator: i >= toolStart, guide: i > learnIndex && i < toolIndex && tools.some(t => t.lesson === articles[i - learnIndex - 1].slug)})
   ].join('\n');
 }
 

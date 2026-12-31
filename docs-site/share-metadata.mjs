@@ -1,7 +1,7 @@
 // Pure metadata for the public website surfaces. Keep share previews and WebPage
 // identity tied to the actual localized page title, description, and canonical.
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-export function shareMetadata({siteBase, canonicalUrl, title, description, language, calculator = false,
+export function shareMetadata({siteBase, canonicalUrl, title, description, language, calculator = false, guide = false,
   mascotAlt = language === 'zh-CN' ? 'Fundlix 吉祥物小翎' : 'Xiaoling, the Fundlix mascot'}) {
   const image = siteBase + 'assets/xiaoling.png';
   const property = (p, value) => '<meta property="' + p + '" content="' + esc(value) + '">';
@@ -15,13 +15,17 @@ export function shareMetadata({siteBase, canonicalUrl, title, description, langu
     inLanguage: language,
     isPartOf: { '@type': 'WebSite', url: siteBase, name: 'Fundlix' }
   };
+  if (guide) schema.mainEntity = {
+    '@type': 'Article', headline: title.replace(/ \| Fundlix$/, ''), url: canonicalUrl, description,
+    inLanguage: language, author: { '@type': 'Organization', name: 'Fundlix', url: siteBase }
+  };
   if (calculator) schema.mainEntity = {
     '@type': 'WebApplication', name: title, url: canonicalUrl, inLanguage: language,
     applicationCategory: 'FinanceApplication', operatingSystem: 'Any',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' }
   };
   return [
-    property('og:type', 'website'),
+    property('og:type', guide ? 'article' : 'website'),
     property('og:site_name', 'Fundlix'),
     property('og:title', title),
     property('og:description', description),
