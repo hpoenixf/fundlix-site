@@ -395,6 +395,36 @@ def source_record(cfg, commit, get, version=None):
             "excerpts": source_excerpts(cfg,bodies), "guides":source_guides(cfg,bodies,version)}, bodies
 
 
+def cli_consumer_ok(cfg, tag, release, get):
+    """Reuse the publisher's anonymous install for this exact CLI tag, never a branch preview."""
+    repo = cfg["repository"]
+    result = api(repo, f"actions/runs?event=push&head_sha={release}&per_page=30", get)
+    runs = [r for r in result["workflow_runs"] if r["path"] == ".github/workflows/publish-cli.yml"
+            and r["event"] == "push" and r["head_branch"] == tag and r["head_sha"] == release]
+    if result["total_count"] != len(result["workflow_runs"]) or len(runs) != 1:
+        return False
+    run = runs[0]
+    if not (type(run["id"]) is int and run["id"] > 0
+            and run["repository"]["id"] == run["head_repository"]["id"] == cfg["repositoryId"]
+            and run["status"] == "completed" and run["conclusion"] == "success" and run["run_attempt"] == 1):
+        return False
+    result = api(repo, f"actions/runs/{run['id']}/attempts/1/jobs?per_page=10", get)
+    jobs = result["jobs"]
+    if result["total_count"] != len(jobs):
+        return False
+    required = ("verify", "publish", "consumer")
+    relevant = [j for j in jobs if j["name"] in required]
+    if sorted(j["name"] for j in relevant) != sorted(required):
+        return False
+    for job in relevant:
+        if not (job["run_id"] == run["id"] and job["run_attempt"] == 1 and job["head_sha"] == release
+                and job["status"] == "completed" and job["conclusion"] == "success"):
+            return False
+    consumer = next(j for j in relevant if j["name"] == "consumer")
+    return [s["conclusion"] for s in consumer["steps"]
+            if s["name"] == "Verify registry bytes and install anonymously"] == ["success"]
+
+
 def qualify_npm(key, cfg, before, get, run_example=None):
     latest = npm_metadata(key, "latest", get)
     version, tar, integrity = package_identity(key, cfg, latest, before)
@@ -407,6 +437,9 @@ def qualify_npm(key, cfg, before, get, run_example=None):
         pkg = before["package"]
         require(tar == pkg["tarball"] and integrity == pkg["integrity"] and
                 all(pkg[k] == v for k, v in fields.items()), "Published version mutated")
+        if key == "cli":
+            require(pkg["evidence"] == "verified-tarball" and before["candidateArtifactSha256"] == pkg["sha256"],
+                    "CLI pin and archive differ")
         # Unchanged pins never download a package or rewrite output.
         return before
     payload = get(tar)
@@ -421,9 +454,16 @@ def qualify_npm(key, cfg, before, get, run_example=None):
         _, raw = document(cfg["repository"], release, ".github/cli-candidate.json", get)
         candidate = json.loads(raw)
         require(candidate["version"] == version and PIN.fullmatch(candidate["source"]) and
-                re.fullmatch(r"[0-9a-f]{64}", candidate["sha256"]) and
-                isinstance(candidate["artifact"], int) and candidate["artifact"] > 0,
+                type(candidate["artifact"]) is int and candidate["artifact"] > 0,
                 "CLI release does not name an exact qualified source")
+        require(candidate["sha256"] == artifact["sha256"], "CLI candidate and npm archive differ")
+        try:
+            confirmed = cli_consumer_ok(cfg, tag, release, get)
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+            confirmed = False
+        if not confirmed:
+            print(f"Keeping CLI {before['version']}: no confirmed anonymous install for {tag}")
+            return before
         commit, candidate_sha = candidate["source"], candidate["sha256"]
     row, bodies = source_record(cfg, commit, get,version)
     if key == "cli":
@@ -630,7 +670,7 @@ def main():
     catalog = json.loads(CATALOG.read_text())
     next_ = discover(catalog,current)
     if current == next_:
-        print("All developer contracts are current; no candidate write.")
+        print("No qualified developer contract changes. No candidate write.")
         return
     keys = [k for k in current["products"] if current["products"][k] != next_["products"][k]]
     print("Qualified changed contracts: " + ", ".join(keys))

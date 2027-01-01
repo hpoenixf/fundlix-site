@@ -25,6 +25,8 @@ test('release channels retain exact stable / source-preview identities',()=>{
 });
 test('contract validation rejects unsupported package, guide, code and immutable identities',()=>{
   const alter=fn=>{const x=structuredClone(contracts);fn(x.products);assert.throws(()=>validateContracts(x));};
+  alter(p=>p.cli.candidateArtifactSha256='0'.repeat(64));
+  alter(p=>p.cli.package.evidence='published-registry-manifest');
   alter(p=>p.eval.commit='main');alter(p=>p.eval.package.integrity='unknown');alter(p=>p.eval.package.tarball='https://other.invalid/eval.tgz');
   alter(p=>p.pass.package={name:'@fundlix/pass'});alter(p=>p.pass.previewPackage.version='1.0.0');alter(p=>p.pass.previewPackage.channel='latest');alter(p=>p.pass.previewPackage.sha256='not-a-sha256');alter(p=>delete p.data.documents['API.md']);alter(p=>p.data.version='unknown');
   // The first preview has an additional immutable historical pin; later
