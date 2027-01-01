@@ -190,7 +190,7 @@ function channelContent(lang,key,row,cfg,multi){
       'npm install --save-exact --ignore-scripts @fundlix/pass@'+packageVersion,
       './node_modules/.bin/fundlix-pass --help'].join('\n'))+'</code></pre>'+briefingGuide):'';
   const guide=heading(prefix+'-start',t('Quick start & initialization','快速开始与初始化'),
-    plugins+previewInstall+checkout+row.guides.map((g,n)=>card(cfg.guides[n].label[Number(zh)],
+    plugins+(previewInstall?'<div id="pass-sdk-quick-start">'+previewInstall+'</div>':'')+checkout+row.guides.map((g,n)=>card(cfg.guides[n].label[Number(zh)],
       p(cfg.guides[n].note[Number(zh)])+'<pre><code>'+esc(g.commands.join('\n'))+'</code></pre>'+
       '<p>'+a(blob+g.path,t('Full versioned tutorial ↗','完整版本教程 ↗'))+'</p>')).join(''));
   const packageAPI=pkg?card(pkg.name,
@@ -218,6 +218,39 @@ function channelContent(lang,key,row,cfg,multi){
   return '<article class="doc-channel" id="'+prefix+'" aria-label="'+esc(cfg.title)+'">'+channelHeading+detail+guide+api+architecture+'</article>';
 }
 
+// Reuse the package owner's guides rather than maintaining a second set of
+// install commands. These labels describe first results, not ecosystem layers.
+function packageShelf(lang,data) {
+  const zh=lang==='zh', t=(en,cn)=>zh?cn:en, rows=data.products;
+  const pluginVersion=catalog.pass.pluginVersion;
+  const passDocs='https://github.com/'+catalog.pass.repository+'/blob/dsh-v'+pluginVersion+'/';
+  const entries=[
+    ['cli', rows.cli.version, t('Run a first local demo','在本机跑通第一个示例'),
+      t('Try the Fundlix CLI without deploying the Agent server.','先用 CLI 看一份演示结果，不必部署 Agent 服务端。'), 'agent/#developer-cli-start'],
+    ['data', rows.data.version, t('Trace a financial observation','查一个数字的出处'),
+      t('Read a value with its source, date and unit before using it in your application.','把数值、来源、日期和单位一起取回，再接进自己的应用。'), 'data/#developer-data-start'],
+    ['eval', rows.eval.version, t('Score saved answers','给已有回答重新打分'),
+      t('Run an offline example and see which answers passed, failed or still need review.','先跑离线样例，看哪些回答通过、失败或仍待复核，不必重新调用模型。'), 'eval/#developer-eval-start'],
+    ['suite', rows.suite.version, t('Try an engineering review workflow','试用一套工程评审流程'),
+      t('Inspect the demo before choosing which workflow modules belong in your repository.','先看演示，再决定自己的仓库需要哪些工作流模块。'), 'suite/#developer-suite-start'],
+    ['dsh-pass', pluginVersion, t('Recall a preference in DeepSeek Harness','让 DSH 会话记住一条偏好'),
+      t('Save an invented preference locally. Pick one record to share with the current DSH Web session.','用虚构偏好试一次：先存在本机，再选一条交给当前 DSH Web 会话。'), 'https://fundlix.net/pass/'+(zh?'':'en/')+'dsh/'],
+    ['pass-plugins', pluginVersion, t('Share one record with Codex or OpenCode','给 Codex 或 OpenCode 分享一条记录'),
+      t('Choose the adapter for your local host and approve one read. The guide begins with the Linux installation.','按本地宿主选适配器，批准一次读取。指南从 Linux 安装开始。'), passDocs+'docs/private-hosts.md'],
+    ['pass', rows.pass.previewPackage.version, t('Prototype a memory handoff','试做一份记忆交接'),
+      t('Use the SDK preview with invented records to prepare a JSON or Markdown briefing. Not for real personal records.','用 SDK 预览和虚构记录准备一份 JSON 或 Markdown 简报，不使用真实个人资料。'), 'pass/#pass-sdk-quick-start']
+  ];
+  const cells=entries.map(([key,version,title,summary,guide])=>{
+    const name='@fundlix/'+key;
+    return '<article class="doc-card" id="npm-'+esc(key)+'"><h3>'+esc(title)+'</h3><div class="symbols"><code>'+esc(name)+'</code> <span class="pill">'+esc((key==='pass'?t('Preview · ','预览 · '):'')+version)+'</span></div>'+p(summary)+
+      '<div class="intro-links">'+a(guide,t('Getting started →','查看上手指南 →'))+
+      a('https://www.npmjs.com/package/'+name+'/v/'+version,'npm ↗')+'</div></article>';
+  });
+  return '<section id="npm-packages" class="doc-section" aria-labelledby="npm-packages-title"><h2 id="npm-packages-title">'+t('Choose an npm package by task','按要做的事选 npm 包')+'</h2>'+
+    p(t('Start with one guide. You do not need to install the full Fundlix stack.','只选当前任务所需的包，无须安装整套 Fundlix。'))+
+    '<div class="product-grid">'+cells.join('')+'</div></section>';
+}
+
 function getProductLink(lang,key){
   if(key==='pass')return 'https://fundlix.net/pass/'+(lang==='zh'?'':'en/');
   if(key==='agent')return (lang==='zh'?'zh-CN/':'')+'product/';
@@ -238,7 +271,7 @@ export function renderDeveloperCenter(lang,product='',data=contracts){
   let content;
   if(!product){
     content='<div class="intro"><div class="eyebrow">'+t('Developer center','开发者中心')+'</div><h1>'+t('Build with Fundlix','开发者文档')+'</h1>'+p(description)+'</div>'+
-      '<div class="product-grid">'+developerProducts.map(key=>{
+      packageShelf(lang,data)+'<h2>'+t('Product and architecture reference','产品与架构参考')+'</h2><div class="product-grid">'+developerProducts.map(key=>{
         const cfg=catalog[key],row=data.products[key];
         return '<a class="product-card" id="developer-'+key+'" href="'+esc(rel(developerPath(lang,key)))+'">'+(key==='agent'?'<span id="developer-cli"></span>':'')+
           '<span class="pill">'+esc(state(row,lang))+(key==='agent'?' · CLI '+esc(data.products.cli.version):'')+'</span><h2>'+esc(cfg.title)+'</h2>'+p(cfg.summary[Number(zh)])+'<span class="go">'+t('Open documentation →','查看开发文档 →')+'</span></a>';

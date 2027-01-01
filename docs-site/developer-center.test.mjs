@@ -47,7 +47,7 @@ test('six static tabs; compact index never concatenates APIs; old anchors retain
     const html=renderDeveloperCenter(lang);
     for(const key of developerProducts)assert.ok(html.includes('id="developer-'+key+'"'));
     assert.ok(html.includes('id="developer-cli"'));
-    assert.doesNotMatch(html,/<pre>|class="doc-channel"|@fundlix\//);
+    assert.doesNotMatch(html,/<pre>|class="doc-channel"/);
     const tabs=html.split('class="product-tabs"')[1].split('</nav>')[0];
     assert.equal((tabs.match(/<a /g)??[]).length,6);
     for(const key of developerProducts)assert.ok(tabs.includes('href="'+key+'/"'));
@@ -250,5 +250,32 @@ test('developer language link preserves only existing reciprocal declared sectio
       // A matching navigation string without a corresponding section must not be copied.
       document.getElementById=()=>null;window.location.hash=anchors[0];update();assert.equal(href,original);
     }
+  }
+});
+
+test('seven distinct package guides reachable from engineering in both languages',()=>{
+  for(const lang of ['en','zh']){
+    assert.ok(renderEngineeringCenter(lang).includes('href="../developers/#npm-packages"'));
+    const html=renderDeveloperCenter(lang);
+    const shelf=html.match(/<section id="npm-packages"[^>]*>([\s\S]*?)<\/section>/)[1], links=new Set();
+    for(const key of ['cli','data','eval','suite','dsh-pass','pass-plugins','pass']){
+      const item=shelf.match(new RegExp('<article class="doc-card" id="npm-'+key+'">([\\s\\S]*?)</article>'))[1];
+      const [guide,npm]=[...item.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]);
+      const version=contracts.products[key]?.version??contracts.products[key]?.previewPackage?.version??catalog.pass.pluginVersion;
+      assert.equal(npm,'https://www.npmjs.com/package/@fundlix/'+key+'/v/'+version);
+      if(!guide.startsWith('https:')){
+        const [page,anchor]=guide.split('/#');
+        assert.ok(renderDeveloperCenter(lang,page).includes('id="'+anchor+'"'),guide);
+      }else{
+        if(key==='dsh-pass'){
+          const path=(lang==='zh'?'':'en/')+'dsh/';
+          assert.equal(guide,'https://fundlix.net/pass/'+path);
+          assert.ok(readFileSync(new URL('../pass-site/public/'+path+'index.html',import.meta.url),'utf8').includes('@fundlix/dsh-pass'));
+        }else assert.equal(guide,'https://github.com/'+catalog.pass.repository+'/blob/dsh-v'+version+'/docs/private-hosts.md');
+      }
+      links.add(guide);
+    }
+    assert.equal(links.size,7);
+    assert.ok(!shelf.includes('@fundlix/devops'));
   }
 });
