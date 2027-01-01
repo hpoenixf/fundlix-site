@@ -5,14 +5,14 @@
       "repository": "hpoenixf/fundlix",
       "repositoryId": 1434437757,
       "kind": "release",
-      "commit": "e64886dffd607101b44da59d99fc56b2f84645ba",
-      "tree": "ed7bbca34767979156b5fdbf66057beffb35b626",
+      "commit": "9cbf2137308c24e94372832ccf6863f05dc2e1f2",
+      "tree": "f584009ed101b8aa11693e59a4484f785148b51d",
       "documents": {
-        "docs/module-status.json": "5ed80ee9fb74034da39382fcdcf952da70cec987",
+        "docs/module-status.json": "466efd3d580be981ab22d63ff687c4f3a099c88c",
         "docs/composition.md": "d013f3fd80372b29c3bf2242847b6333e38cd966",
         "docs/research-project.md": "0336d49a30eb0b132b58b26311b3d6a8c1338f08",
         "docs/local-gui.md": "8492226668bcf9c480bc6c0ac7f9070899db2865",
-        "src/research-project/project.mts": "afdb2659173fafcd56b8cf6cd0ea9bbc2cad058c",
+        "src/research-project/project.mts": "30350a521bc74231f7a622c7a85ea182787fb99f",
         "src/research-project/sources.mts": "accc4b294b4aaaf710754933a3867d77886ce102"
       },
       "excerpts": [
@@ -46,9 +46,9 @@
           ]
         }
       ],
-      "version": "2.3.0",
-      "tag": "v2.3.0",
-      "releaseCommit": "e64886dffd607101b44da59d99fc56b2f84645ba",
+      "version": "2.3.2",
+      "tag": "v2.3.2",
+      "releaseCommit": "9cbf2137308c24e94372832ccf6863f05dc2e1f2",
       "layers": [
         {
           "en": "Inputs & triggers",
@@ -80,13 +80,13 @@
       "repository": "hpoenixf/fundlix",
       "repositoryId": 1434437757,
       "kind": "npm",
-      "commit": "dbe3e24b1a7210645a55e1a7fc53ed9d59e7a2bf",
-      "tree": "ae9602880749f78d64e50f6fbae1940c66954070",
+      "commit": "4b827ff880f94812ff20943fbb7d1ad2b3386f3c",
+      "tree": "4d6cac373893c9ddde8eb480253408d0875463cc",
       "documents": {
         "packages/cli/build.mjs": "53a07f475b5dc41e4be5925f5b5f89c8547dfc1b",
-        "packages/cli/fundlix.mjs": "b624ba22172b23d02bae22dd36549add7ce20592",
-        "packages/cli/version.mjs": "8d0cf54e2f95442a47dd207c9e8fbb42030f1085",
-        "packages/cli/README.md": "80c93073d881a861e51535fbbfcd94cd77399932"
+        "packages/cli/fundlix.mjs": "9ec9c06b661eb274e72a5edebc16498a66852038",
+        "packages/cli/version.mjs": "1aabb1a6aa373ba941b75e9f680015b539e8d60b",
+        "packages/cli/README.md": "9a38176a0719c3490fb4aacdf03cb1736ae3a623"
       },
       "excerpts": [
         {
@@ -102,13 +102,13 @@
         {
           "path": "packages/cli/README.md",
           "commands": [
-            "npm exec --yes --ignore-scripts --package=\"@fundlix/cli@2.3.0\" -- fundlix demo"
+            "npm exec --yes --ignore-scripts --package=\"@fundlix/cli@2.3.2\" -- fundlix demo"
           ]
         },
         {
           "path": "packages/cli/README.md",
           "commands": [
-            "npm install -g --ignore-scripts \"@fundlix/cli@2.3.0\"",
+            "npm install -g --ignore-scripts \"@fundlix/cli@2.3.2\"",
             "fundlix --version",
             "fundlix doctor"
           ]
@@ -120,13 +120,13 @@
           ]
         }
       ],
-      "version": "2.3.0",
-      "tag": "npm-cli-v2.3.0",
-      "releaseCommit": "43e660e5357a808e7ad7e31eee28912fe67eee35",
+      "version": "2.3.2",
+      "tag": "npm-cli-v2.3.2",
+      "releaseCommit": "a73fc6ada76060b11455808a77d179c51ba11b7c",
       "package": {
         "name": "@fundlix/cli",
-        "tarball": "https://registry.npmjs.org/@fundlix/cli/-/cli-2.3.0.tgz",
-        "integrity": "sha512-VJIXBhQLKnYfXW7ykCg1M035TROq7knL6yxyoFuOB6B3aSiXKQi6YrOeWJ4EWO+vcoA8VDjYRJajP8IraxwTYA==",
+        "tarball": "https://registry.npmjs.org/@fundlix/cli/-/cli-2.3.2.tgz",
+        "integrity": "sha512-5fFZDtiP2W4+3wdW+4PbWlwH7QdjZMrRWl0phI+balmrFZip+y3ZEY+qsv1evvPuPLr5cz7VLrTDyk+xFgrkvQ==",
         "exports": [],
         "bins": [
           "fundlix"
@@ -134,71 +134,26 @@
         "declarations": [],
         "apiDeclarations": [],
         "evidence": "verified-tarball",
-        "sha256": "4710959feb86d2cedd98b3e3a188f318b7835e3b02c57df80bdb6b2680e9fd90",
-        "manifestSha256": "37eeb6b00da6d19c2642ce7a2c12cc5a7493463da788d737354af42f4ea3338b"
+        "sha256": "25df50da8da3713e3a4289d9ac5c95a66b612bfcba1273719cf6721298931624",
+        "manifestSha256": "90d4ca1b7f3dd30fa2601aef8b8a10914b3aab434e12506515b75abaea9e289f"
       },
-      "candidateArtifactSha256": "4710959feb86d2cedd98b3e3a188f318b7835e3b02c57df80bdb6b2680e9fd90"
+      "candidateArtifactSha256": "25df50da8da3713e3a4289d9ac5c95a66b612bfcba1273719cf6721298931624"
     },
     "data": {
       "repository": "hpoenixf/fundlix-data",
-      "kind": "npm",
-      "commit": "3f6ccd4a9b0959c0973c78366ce5046c3db4ba81",
-      "tree": "bbea908c65c23dea52f2b7180327d1a36dce9ce4",
-      "documents": {
-        "API.md": "9f554a0dfa95d1a0372f1df8c11a3361c9dae3ca",
-        "MCP.md": "ecfa6c35068acbc8138f69f70c8e517b3e38e420",
-        "PROVIDERS.md": "fb62321be9fa8977d22dfd4ecc43ae4df26563b4",
-        "CONNECT.md": "87297f224fe10b2bcb6061342fce382e4bbdb998",
-        "package.json": "559b1e6119bc66c24905d12f4615ee873305526a",
-        "README.md": "90a99362ac7d92c85f0cc4bea5cba35cad0a7834",
-        "src/mcp-server.mts": "0b326c39d17d16757766ed89133387ceada0631f"
-      },
-      "version": "1.7.0",
-      "tag": "v1.7.0",
-      "releaseCommit": "3f6ccd4a9b0959c0973c78366ce5046c3db4ba81",
-      "package": {
-        "name": "@fundlix/data",
-        "tarball": "https://registry.npmjs.org/@fundlix/data/-/data-1.7.0.tgz",
-        "integrity": "sha512-v70x6fWGotEJuehJNsOAlquyJMNI+ptWzq/qexa4HExOYlZemTUShJVcvhMmtDWtGH2LnRFuaOKI+586XHB3WA==",
-        "exports": [
-          "."
-        ],
-        "bins": [
-          "fundlix-data",
-          "fundlix-data-mcp"
-        ],
-        "declarations": [
-          "dist/index.d.mts"
-        ],
-        "evidence": "verified-tarball",
-        "sha256": "ea91290b896cf83496e785b11f7d364e57d9fd89f48a205a781f869233efd91b",
-        "manifestSha256": "edaffcce159f881ebcc7a27500f0f7ffc55693106de3c132ad28bb916aa1195e",
-        "apiDeclarations": [
-          {
-            "path": "dist/index.d.mts",
-            "sha256": "dd568a68a7e3983b096b65569b832b52b2dd32b52d33a6b9fd9789a179be6ef2",
-            "names": [
-              "FundDataError",
-              "fundIdentity",
-              "fundObservation",
-              "fundQuery",
-              "selectFundHistory",
-              "selectFundObservation",
-              "readHiThinkUnitNav",
-              "readHiThinkNavMonth",
-              "createSecEdgarReader",
-              "SecEdgarError",
-              "readBankOfCanadaUsdCad",
-              "readHiThinkHoldings",
-              "checkEuroReferenceRate",
-              "readFund",
-              "compareFundObservations",
-              "readFredDgs10"
-            ]
-          }
-        ]
-      },
       "repositoryId": 1502908557,
+      "kind": "npm",
+      "commit": "b21066699cac285d89209e6f7ffa09ed8b0a1f95",
+      "tree": "b6d8b238658d68e4bbdebe8cd4cfccbb6ab876fc",
+      "documents": {
+        "API.md": "c8de1108b575f11114efd9b1adb969ab80a751bb",
+        "MCP.md": "149ed155aa910e82b1aee4caf1b486ef1dcbf7f0",
+        "PROVIDERS.md": "a2bbdfaa686b035ab3d95ec9ff1645cdff82a1f6",
+        "CONNECT.md": "a19f32f22c979fce3da96e6ba2cd3f5db7611327",
+        "package.json": "30da7627ad4e002d5325ba442a551992fd66f2d0",
+        "README.md": "445cd76e3ce1826a415925f32372d4e74f5d548c",
+        "src/mcp-server.mts": "fa3f2a39b934a83825e05b2b22ec7450086c8468"
+      },
       "excerpts": [
         {
           "path": "API.md",
@@ -227,53 +182,78 @@
           "path": "CONNECT.md",
           "commands": [
             "npm init -y",
-            "npm install --save-exact --ignore-scripts @fundlix/data@1.7.0",
+            "npm install --save-exact --ignore-scripts @fundlix/data@1.8.0",
             "./node_modules/.bin/fundlix-data"
           ]
         },
         {
           "path": "README.md",
           "commands": [
-            "npm install --save-exact --ignore-scripts @fundlix/data@1.7.0",
+            "npm install --save-exact --ignore-scripts @fundlix/data@1.8.0",
             "npx fundlix-data --example > sample.json"
           ]
         }
-      ]
+      ],
+      "version": "1.8.0",
+      "tag": "v1.8.0",
+      "releaseCommit": "b21066699cac285d89209e6f7ffa09ed8b0a1f95",
+      "package": {
+        "name": "@fundlix/data",
+        "tarball": "https://registry.npmjs.org/@fundlix/data/-/data-1.8.0.tgz",
+        "integrity": "sha512-Y0Z+ZOvGNKzh7Tma92m2B8etre06n5YELMeLJy9iCSgcHfLOH8F05sh5sKtX2aV1cjFxwqM/RobrEjdjQl6O3Q==",
+        "exports": [
+          "."
+        ],
+        "bins": [
+          "fundlix-data",
+          "fundlix-data-mcp"
+        ],
+        "declarations": [
+          "dist/index.d.mts"
+        ],
+        "apiDeclarations": [
+          {
+            "path": "dist/index.d.mts",
+            "sha256": "d844b9ea80a9a757fcb685026efc70d507ce48e86b9b33cbf2a58aece52f8c82",
+            "names": [
+              "FundDataError",
+              "fundIdentity",
+              "fundObservation",
+              "fundQuery",
+              "selectFundHistory",
+              "selectFundObservation",
+              "readHiThinkUnitNav",
+              "readHiThinkNavMonth",
+              "createSecEdgarReader",
+              "SecEdgarError",
+              "readBankOfCanadaUsdCad",
+              "readHiThinkHoldings",
+              "checkEuroReferenceRate",
+              "readFund",
+              "compareFundObservations",
+              "readFredDgs10"
+            ]
+          }
+        ],
+        "evidence": "verified-tarball",
+        "sha256": "ac2dfbfbcbe416885478d713d8f59b6ac0e40ce96f8f654ac0972228adf3c885",
+        "manifestSha256": "67e155149ccc5ba50145d33008e0e898f586c55ff02652a5400ee604b1ebd64d"
+      }
     },
     "eval": {
       "repository": "hpoenixf/fundlix-eval",
+      "repositoryId": 1501940093,
       "kind": "npm",
-      "commit": "ea378d1355a9d727f5ce71fb85686ae198931b0a",
-      "tree": "74b87e04d8ee00f8333ea942a3510b750e5bfc33",
+      "commit": "42b1b95ce434d5f6741f8fd05ab8f97f1f17a261",
+      "tree": "64e0c9eb983aa15db76cb3609fa7504300649547",
       "documents": {
         "index.d.ts": "99c5cefeb49b35d11b575587c810d2f8240592bc",
-        "core.d.ts": "ba717b887965c3e9d84b929150d9ada1426bbfa5",
-        "docs/cli.md": "d7d0210c78d3c62365904e61a7584ba0f76d8290",
-        "README.md": "6bbff8f867ab90b61bedf0587b6320601817e930",
-        "package.json": "dbbb46ac2bb3f763254869a1e35e3ed9ddd4a931",
-        "bin/fundlix-eval.mjs": "13d20e2e73a62728221c48aacbbecd75c4d01db6"
+        "core.d.ts": "a8ecb7708ffb0f4b3b077abbbd60704730aa5ab1",
+        "docs/cli.md": "d2f5fbdaa885a94a6fd7a372c25501180c11fb61",
+        "README.md": "933e4e83087b4f2896fe0b39d458a97968d7e177",
+        "package.json": "5ae4f0c5a3ea7e645ffa0451b0d1be76c4d3780a",
+        "bin/fundlix-eval.mjs": "6656f4e5ceca19f7cd992fbd519012444a68a1ab"
       },
-      "version": "0.8.0",
-      "tag": "v0.8.0",
-      "releaseCommit": "ea378d1355a9d727f5ce71fb85686ae198931b0a",
-      "package": {
-        "name": "@fundlix/eval",
-        "tarball": "https://registry.npmjs.org/@fundlix/eval/-/eval-0.8.0.tgz",
-        "integrity": "sha512-boRLrkYPsT4cHSThmf0vNuk2WCzryxK/Sc3/Fke84eYsHDO7P0h1W3Zh5wuGw8C7Pef3ToZFLmyulSR1YABX9w==",
-        "exports": [
-          ".",
-          "./core"
-        ],
-        "bins": [
-          "fundlix-eval"
-        ],
-        "declarations": [
-          "core.d.ts",
-          "index.d.ts"
-        ],
-        "evidence": "published-registry-manifest"
-      },
-      "repositoryId": 1501940093,
       "excerpts": [
         {
           "path": "core.d.ts",
@@ -289,11 +269,11 @@
             "offline",
             "--example",
             "questions",
+            "judge",
+            "receipt",
             "agents",
             "candidate",
-            "observe",
-            "pilot",
-            "memory"
+            "observe"
           ]
         }
       ],
@@ -301,48 +281,95 @@
         {
           "path": "README.md",
           "commands": [
-            "npx --yes --ignore-scripts @fundlix/eval@0.8.0"
+            "npx --yes --ignore-scripts @fundlix/eval@0.9.0"
           ]
         },
         {
           "path": "README.md",
           "commands": [
-            "npm install --save-exact --ignore-scripts @fundlix/eval@0.8.0",
+            "npm install --save-exact --ignore-scripts @fundlix/eval@0.9.0",
             "cli=./node_modules/.bin/fundlix-eval",
             "\"$cli\" --example cases > cases.json",
             "\"$cli\" --example answers > answers.json",
             "\"$cli\" evaluate cases.json answers.json reports"
           ]
         }
-      ]
+      ],
+      "version": "0.9.0",
+      "tag": "v0.9.0",
+      "releaseCommit": "42b1b95ce434d5f6741f8fd05ab8f97f1f17a261",
+      "package": {
+        "name": "@fundlix/eval",
+        "tarball": "https://registry.npmjs.org/@fundlix/eval/-/eval-0.9.0.tgz",
+        "integrity": "sha512-+A16e8nb4CpDvJSeiKLLVWV7bLySzkDvGm6GM6qyoytoC9OJPZSwo/olCoERuA0tf+AGCtlFTzQxa1mnMwJNxw==",
+        "exports": [
+          ".",
+          "./core",
+          "./ordinary",
+          "./receipt"
+        ],
+        "bins": [
+          "fundlix-eval"
+        ],
+        "declarations": [
+          "core.d.ts",
+          "custody/release-receipt.d.ts",
+          "index.d.ts"
+        ],
+        "apiDeclarations": [
+          {
+            "path": "core.d.ts",
+            "sha256": "d9b2b1510ce04b08da6810266fb963c5dd0da4e26576bebde1a1c506a5ed0a23",
+            "names": [
+              "evaluate",
+              "toMarkdown",
+              "questions",
+              "runEvaluation",
+              "reviewRequirements"
+            ]
+          },
+          {
+            "path": "custody/release-receipt.d.ts",
+            "sha256": "76790dd874b1dd8aa885ea407c9eb785b60d7e57afbaeff90f3dc9437dc8648a",
+            "names": [
+              "canonicalReleaseReceipt",
+              "buildReleaseReceipt",
+              "signReleaseReceipt",
+              "verifyReleaseReceipt",
+              "releaseReceiptFixture",
+              "preactivationPlanSha256",
+              "verifyDeliveryReceipt",
+              "releaseRowsDigest",
+              "rebuildNativeReceiptBindings",
+              "reconcileUsageEvidence"
+            ]
+          },
+          {
+            "path": "index.d.ts",
+            "sha256": "9103514fb953e3b7cc2955cf0098d0576f4dab5de1604fb4f24910988bda6d15",
+            "names": [
+              "scoreFundlix"
+            ]
+          }
+        ],
+        "evidence": "verified-tarball",
+        "sha256": "267f615f5616d0dc47915bbd048de4599fe53c0fd9322e7496457874aad88ef8",
+        "manifestSha256": "7680b42544f71d8f516acf6d2c52db308d7cd7965e1b5a9dc941f32b59155857"
+      }
     },
     "suite": {
       "repository": "hpoenixf/fundlix-suite",
-      "kind": "npm",
-      "commit": "0ca9e7f3fbac64a2cdc30e3b8d70ec1b2356cd55",
-      "tree": "baa3afe3ba3e50bee0c3bde797563fafea654904",
-      "documents": {
-        "catalog.json": "f9252af95a1e70f547a61f5e9af578f8d0924886",
-        "packaging/npm/README.md": "2ec2aa02297cbc0ffb7111b867f5f02c1013aff0",
-        "docs/installation.md": "a3c76fcfe8bab5d76c9a62b74b8dcd6d74ee9f76",
-        "package.json": "afc50fb33408ae8874180eb49c9209d34ca49d0f",
-        "bin/agent-engineering-suite.mjs": "679fae02ea66e5f033631abc89238ad50060ff0c"
-      },
-      "version": "0.5.1",
-      "tag": "npm-v0.5.1",
-      "releaseCommit": "0ca9e7f3fbac64a2cdc30e3b8d70ec1b2356cd55",
-      "package": {
-        "name": "@fundlix/suite",
-        "tarball": "https://registry.npmjs.org/@fundlix/suite/-/suite-0.5.1.tgz",
-        "integrity": "sha512-tgvcyRIOBguVcpeVwgexiwTdttJD0l5jjw3ajngWoLRTB2kPba9UuhJK1TJwUp5VBy1fgXGaBXmnq9WsV1yyVA==",
-        "exports": [],
-        "bins": [
-          "agent-engineering-suite"
-        ],
-        "declarations": [],
-        "evidence": "published-registry-manifest"
-      },
       "repositoryId": 1436819866,
+      "kind": "npm",
+      "commit": "d47223cfdf0493be6b1b48a4c065bedb8a4015a1",
+      "tree": "6500c552b1752ba3aba351995f926f230fc08ddc",
+      "documents": {
+        "catalog.json": "c0e2a00ae69cd2a9f3de8274fa1218cc10559487",
+        "packaging/npm/README.md": "4e3b77eb09c0d73bed1d8f0fb9ad7910106167e0",
+        "docs/installation.md": "d9622cfe8269fbaef28dea2ebfd91024ad8e95c2",
+        "package.json": "5ae658594a1db516501e9539dcece0b96d50d257",
+        "bin/agent-engineering-suite.mjs": "9aca97a969f676c965c768970f3b0e59b81be93d"
+      },
       "excerpts": [
         {
           "path": "catalog.json",
@@ -371,39 +398,57 @@
         {
           "path": "packaging/npm/README.md",
           "commands": [
-            "npx @fundlix/suite@0.5.1 demo",
-            "npx @fundlix/suite@0.5.1 init --help",
-            "npx @fundlix/suite@0.5.1 init"
+            "npx @fundlix/suite@0.6.1 demo",
+            "npx @fundlix/suite@0.6.1 init --help",
+            "npx @fundlix/suite@0.6.1 init"
           ]
         },
         {
           "path": "packaging/npm/README.md",
           "commands": [
-            "npm install -D --save-exact @fundlix/suite@0.5.1"
+            "npm install -D --save-exact @fundlix/suite@0.6.1"
           ]
         }
-      ]
+      ],
+      "version": "0.6.1",
+      "tag": "npm-v0.6.1",
+      "releaseCommit": "d47223cfdf0493be6b1b48a4c065bedb8a4015a1",
+      "package": {
+        "name": "@fundlix/suite",
+        "tarball": "https://registry.npmjs.org/@fundlix/suite/-/suite-0.6.1.tgz",
+        "integrity": "sha512-gP8gOWDIje3PWHRvMA9yo9xV+0WA1emVdI4rnjN59KLv0hiUUo19UE4qbaIvdfFtYwYBz9QjVMwqoHnYUoC0kw==",
+        "exports": [],
+        "bins": [
+          "agent-engineering-suite"
+        ],
+        "declarations": [],
+        "apiDeclarations": [],
+        "evidence": "verified-tarball",
+        "sha256": "6dcc41ffb514caf5df7904e271b7d290ea37d52a9ec565f025a8bb9bd63c3f60",
+        "manifestSha256": "3fbe40766f860b46645308b696f1843f0fddb67e426c58dce6b9ac0379b05e79"
+      }
     },
     "pass": {
       "repository": "hpoenixf/fundlix-pass",
       "repositoryId": 1511303979,
       "kind": "preview",
-      "commit": "2c320cdd7a56cdcd81a7a646569d3e14dd6a0823",
-      "tree": "30a1a7642a483b18fdc8a4c1573a8242f08b25c9",
+      "commit": "b16a3d6525518576024c9469ed80ffb46e23237d",
+      "tree": "2e2598731fa204589d0eb3f30b8e756b307aa034",
       "documents": {
-        "README.md": "4f4526faf1492e55b3b6e262b13e847cdb5c0a0a",
-        "docs/records-and-sync.md": "82c5823b88e5b3487a21f5fee8f38f90093ed089",
-        "docs/conversation-import.md": "2f15835bcf6ea9fcb40767ceed792dfcf6004a8d",
+        "README.md": "948069352afc6e669d95a6a85e7b103d8aaf4929",
+        "docs/records-and-sync.md": "309fd225c8ea40f6cc1475d355b8119d9d2aff8f",
+        "docs/conversation-import.md": "445e3a9c9e4ddcc41c4d2e07289d93438b2d3469",
         "docs/mcp-stdio.md": "176c1ad99177b84882e3392801f1906402075727",
-        "docs/security.md": "36c8c743df8776993184217b1fde78732c2e4a5a",
-        "package.json": "c3a09dbc73124177f374b7b4b27c4125925fa494",
-        "src/service/pass.mjs": "318a14a89037dc4c2166cbc726ab9f5bad27d865",
+        "docs/security.md": "0b35123c66ee2d8f7104c82e1c8dcd97a3e83fa8",
+        "package.json": "8d4667a612e2852be7651c75e109c2c3b345dac3",
+        "src/service/pass.mjs": "2bb10de3e9d5e817359be612481976127ea07847",
         "src/mcp/stdio.mjs": "0d762c01bd63aac3bf34b9ed5831c492c09a361c"
       },
       "excerpts": [
         {
           "path": "src/service/pass.mjs",
           "items": [
+            "export function parseBriefingCopy(bytes)",
             "export function initPass(options, input)",
             "export function openPass(options)"
           ]
@@ -419,12 +464,7 @@
         {
           "path": "README.md",
           "commands": [
-            "npm test",
-            "node src/cli.mjs --help",
-            "node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo init \\\n  < examples/fixture-members.json",
-            "node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo create \\\n  < examples/fixture-memory.json",
-            "node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo list \\\n  < examples/fixture-list.json",
-            "node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo verify"
+            "node examples/demo-startup-briefing.mjs"
           ]
         }
       ],
@@ -433,46 +473,54 @@
           ".",
           "./conversation-import",
           "./financial-document",
+          "./private",
           "./references",
-          "./synthetic"
+          "./synthetic",
+          "./task-handoff"
         ],
         "bins": [
           "fundlix-pass",
-          "fundlix-pass-mcp"
+          "fundlix-pass-mcp",
+          "fundlix-pass-memory",
+          "fundlix-pass-plugins"
         ]
       },
       "previewPackage": {
         "name": "@fundlix/pass",
-        "version": "0.1.0-alpha.1",
+        "version": "0.1.0-alpha.2",
         "channel": "next",
-        "tarball": "https://registry.npmjs.org/@fundlix/pass/-/pass-0.1.0-alpha.1.tgz",
-        "integrity": "sha512-jvkcgtbYr1wvDzT252/fmqmfcSNoFauCW9Vo/zOTCkZhMj+8lg4DMr0s+JQ7LWBx/QCU/hbuireZVFlq2DEA1A==",
+        "tarball": "https://registry.npmjs.org/@fundlix/pass/-/pass-0.1.0-alpha.2.tgz",
+        "integrity": "sha512-tSSllLeZQjp6X1Ylne3zkB8+bCkXSgUpuBjaX3to4yMKBUot4f0nDLLXPmt4zeQ0QlgODL/BkO1UVJU95soEhA==",
         "exports": [
           ".",
           "./conversation-import",
           "./financial-document",
+          "./private",
           "./references",
-          "./synthetic"
+          "./synthetic",
+          "./task-handoff"
         ],
         "bins": [
           "fundlix-pass",
-          "fundlix-pass-mcp"
+          "fundlix-pass-mcp",
+          "fundlix-pass-memory",
+          "fundlix-pass-plugins"
         ],
         "declarations": [],
         "apiDeclarations": [],
         "evidence": "verified-tarball",
-        "sha256": "c5cd5b2130e10f32184c222d7fb1bbb41e2a36526bad55cf39c5a38f5cdc8cc6",
-        "manifestSha256": "c9d3b7ea44d3693968b346f1646ce623fd89bdcffa1c4a0a3f4dc8ac7172e95a"
+        "sha256": "845c243c483ee09901276c44c99230520c0d191ce30df6ad75264e6ea4b14150",
+        "manifestSha256": "70f12bf69d3709f24a99b9554f2baaf4cf02017bb544e3cfa7ecfb71a2af853f"
       }
     },
     "devops": {
       "repository": "hpoenixf/fundlix-devops",
       "repositoryId": 1508717599,
       "kind": "preview",
-      "commit": "474aa3d07c866b0bbc163cedee4c5c2779e87ffb",
-      "tree": "af4afd0b8b67e6b910ebcbb5c0b73cd80b42a766",
+      "commit": "b3f1664cb555f8b1919644b6cabd010b75d74f61",
+      "tree": "a8aaecc8a61ad897a9d517bb123d6aa08c662035",
       "documents": {
-        "README.md": "3946abde5958044c9eff53b2199b8798eba8fd54",
+        "README.md": "4f88f29ef604725fe2999f718ca4a854aab44c61",
         "protocol/PROTOCOL.md": "1a8f641e6b3f69767b480fee9cc9e197f18b8586",
         "artifacts/README.md": "94a8d118032e6034fa8548bc0b6f6d410c0ec699",
         "host/README.md": "5ddddd3aeb2e88ec3723ebed0dbcac342e92babd",
