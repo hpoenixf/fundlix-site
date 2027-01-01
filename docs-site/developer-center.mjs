@@ -114,10 +114,8 @@ const a = (target, label) => '<a href="' + esc(target) + '">' + esc(label) + '</
 const p = value => '<p>' + esc(value) + '</p>';
 const codes = values => values.map(v => '<code>' + esc(v) + '</code>').join(' · ');
 
-// The public documentation navigation is a static information architecture, not
-// a separate product or a JS tab widget. CLI is a distinct release channel
-// inside Agent, not a seventh product.
-export const developerProducts = Object.freeze(Object.keys(catalog).filter(key=>key!=='cli'));
+// The CLI has its own release/documentation route, not a second product.
+export const developerProducts = Object.freeze(Object.keys(catalog));
 export const developerRoutes = Object.freeze(developerProducts.map(key=>'developers/'+key+'/'));
 export const developerPublicFiles = Object.freeze(['developers/contracts.json','developers/site.css',...developerRoutes.flatMap(route=>[route+'index.html','zh-CN/'+route+'index.html'])]);
 const channelKeys = product => product==='agent'?['agent','cli']:[product];
@@ -226,7 +224,7 @@ function packageShelf(lang,data) {
   const passDocs='https://github.com/'+catalog.pass.repository+'/blob/dsh-v'+pluginVersion+'/';
   const entries=[
     ['cli', rows.cli.version, t('Run a first local demo','在本机跑通第一个示例'),
-      t('Try the Fundlix CLI without deploying the Agent server.','先用 CLI 看一份演示结果，不必部署 Agent 服务端。'), 'agent/#developer-cli-start'],
+      t('Try the Fundlix CLI without deploying the Agent server.','先用 CLI 看一份演示结果，不必部署 Agent 服务端。'), 'cli/#developer-cli-start'],
     ['data', rows.data.version, t('Trace a financial observation','查一个数字的出处'),
       t('Read a value with its source, date and unit before using it in your application.','把数值、来源、日期和单位一起取回，再接进自己的应用。'), 'data/#developer-data-start'],
     ['eval', rows.eval.version, t('Score saved answers','给已有回答重新打分'),
@@ -253,7 +251,7 @@ function packageShelf(lang,data) {
 
 function getProductLink(lang,key){
   if(key==='pass')return 'https://fundlix.net/pass/'+(lang==='zh'?'':'en/');
-  if(key==='agent')return (lang==='zh'?'zh-CN/':'')+'product/';
+  if(key==='agent'||key==='cli')return (lang==='zh'?'zh-CN/':'')+'product/';
   if(key==='data'||key==='eval'||key==='suite')return (lang==='zh'?'zh-CN/':'')+key+'/';
   if(key==='devops')return (lang==='zh'?'zh-CN/':'')+'engineering/#devops';
 }
@@ -264,7 +262,7 @@ export function renderDeveloperCenter(lang,product='',data=contracts){
   const rel=to=>relative(from,to),home=zh?'zh-CN/':'';
   const canonical=origin+from;
   const title=product?catalog[product].title+' · '+t('Developer docs','开发者文档'):t('Developer documentation','开发者文档')+' · Fundlix';
-  const description=product?catalog[product].summary[Number(zh)]:t('Independent, versioned technical reference for the six Fundlix products.','先选产品，再按手头的版本查安装方法、命令和接口。');
+  const description=product?catalog[product].summary[Number(zh)]:t('Independent, versioned technical reference for Fundlix products and npm packages.','先选产品，再按手头的版本查安装方法、命令和接口。');
   const tab=(key)=>'<a href="'+esc(rel(developerPath(lang,key)))+'"'+(product===key?' aria-current="page"':'')+'>'+esc(shortName(key))+'</a>';
   const tabs='<nav class="product-tabs" aria-label="'+t('Product documentation','产品文档')+'">'+developerProducts.map(tab).join('')+'</nav>';
   const note=t('Published contracts are release-bound. Source previews are labeled; examples are documentation, not a live service.','发行契约绑定确切版本；源码预览单独标识。示例是文档，不是线上服务。');
@@ -273,23 +271,24 @@ export function renderDeveloperCenter(lang,product='',data=contracts){
     content='<div class="intro"><div class="eyebrow">'+t('Developer center','开发者中心')+'</div><h1>'+t('Build with Fundlix','开发者文档')+'</h1>'+p(description)+'</div>'+
       packageShelf(lang,data)+'<h2>'+t('Product and architecture reference','产品与架构参考')+'</h2><div class="product-grid">'+developerProducts.map(key=>{
         const cfg=catalog[key],row=data.products[key];
-        return '<a class="product-card" id="developer-'+key+'" href="'+esc(rel(developerPath(lang,key)))+'">'+(key==='agent'?'<span id="developer-cli"></span>':'')+
+        return '<a class="product-card" id="developer-'+key+'" href="'+esc(rel(developerPath(lang,key)))+'">'+
           '<span class="pill">'+esc(state(row,lang))+(key==='agent'?' · CLI '+esc(data.products.cli.version):'')+'</span><h2>'+esc(cfg.title)+'</h2>'+p(cfg.summary[Number(zh)])+'<span class="go">'+t('Open documentation →','查看开发文档 →')+'</span></a>';
       }).join('')+'</div><p class="evidence">'+esc(note)+'</p>';
   } else {
     const keys=channelKeys(product),repo='https://github.com/'+catalog[product].repository,productLink=getProductLink(lang,product);
     const back=productLink.startsWith('https://')?productLink:rel(productLink);
-    const multi=keys.length>1;
+    const multi=keys.length>1, repoProduct=product==='cli'?'agent':product;
+    const legacyCli=product==='agent'?'<section id="developer-cli" class="doc-section"><h2>'+t('Fundlix CLI has its own documentation','Fundlix CLI 已有独立文档')+'</h2>'+p(t('The npm CLI has a distinct release and installation path. Use the exact version in the CLI guide.','npm CLI 独立发行，请根据 CLI 指南中的确切版本安装。'))+[['start',t('Quick start','快速开始')],['api','API / CLI / MCP'],['architecture',t('Architecture','架构与源码')]].map(([part,label])=>'<p id="developer-cli-'+part+'">'+a(rel(developerPath(lang,'cli')+'#developer-cli-'+part),label+' →')+'</p>').join('')+'</section>':'';
     const nav='<aside class="on-page"><strong>'+t('On this page','本文目录')+'</strong><nav aria-label="'+t('Section navigation','章节导航')+'">'+keys.map(k=>(multi?'<span class="on-label">'+esc(catalog[k].title)+'</span>':'')+
       a('#developer-'+k+'-start',t('Quick start','快速开始'))+a('#developer-'+k+'-api',t('API / CLI / MCP','API / CLI / MCP'))+a('#developer-'+k+'-architecture',t('Architecture','架构与源码'))).join('')+'</nav></aside>';
     content='<div class="intro product-intro"><a class="breadcrumb" href="'+esc(rel(developerPath(lang)))+'">'+t('Developer docs','开发者文档')+'</a><h1>'+esc(catalog[product].title)+'</h1>'+p(description)+
-      '<div class="intro-links">'+(!multi?'<span class="pill">'+esc(state(data.products[product],lang))+'</span>':'')+a(back,t('Product overview ↗','产品介绍 ↗'))+'</div>'+updateNote(lang,product)+'</div><div class="doc-layout">'+nav+'<div class="doc-content">'+keys.map(key=>channelContent(lang,key,data.products[key],catalog[key],multi)).join('')+'</div></div>';
+      '<div class="intro-links">'+'<span class="pill">'+esc(state(data.products[product],lang))+'</span>'+a(back,t('Product overview ↗','产品介绍 ↗'))+'</div>'+updateNote(lang,repoProduct)+'</div><div class="doc-layout">'+nav+'<div class="doc-content">'+channelContent(lang,product,data.products[product],catalog[product],false)+legacyCli+'</div></div>';
   }
   return '<!doctype html><html lang="'+locale(lang)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+esc(canonical)+'">'+
     ['en','zh','x-default'].map(l=>'<link rel="alternate" hreflang="'+(l==='x-default'?'x-default':locale(l))+'" href="'+esc(origin+developerPath(l==='x-default'?'en':l,product))+'">').join('')+
     shareMetadata({siteBase: origin, canonicalUrl: canonical, title, description, language: locale(lang)}).join('')+
     '<link rel="icon" href="'+esc(rel('assets/xiaoling-128.png'))+'"><link rel="stylesheet" href="'+esc(rel('developers/site.css'))+'"><script type="module" src="'+esc(rel('analytics.js'))+'"></script></head><body><a class="skip" href="#content">'+t('Skip to content','跳到正文')+'</a>'+
     '<header class="docs-header"><div class="docs-wrap"><a class="docs-brand" href="'+esc(rel(developerPath(lang)))+'"><img src="'+esc(rel('assets/fundlix-logo.svg'))+'" alt="Fundlix" width="405" height="120"><span>'+t('Developer docs','开发者文档')+'</span></a>'+
-    '<nav class="surface-links" aria-label="'+t('Fundlix surfaces','Fundlix 入口')+'">'+a(rel(home),t('User products','用户产品'))+a(rel(home+'engineering/'),t('Engineering center','研发中心'))+'</nav>'+headerUtilities(lang,rel(peer),product||'site')+'</div><div class="docs-wrap tabs-wrap">'+tabs+'</div></header>'+
+    '<nav class="surface-links" aria-label="'+t('Fundlix surfaces','Fundlix 入口')+'">'+a(rel(home),t('User products','用户产品'))+a(rel(home+'engineering/'),t('Engineering center','研发中心'))+'</nav>'+headerUtilities(lang,rel(peer),(product==='cli'?'agent':product)||'site')+'</div><div class="docs-wrap tabs-wrap">'+tabs+'</div></header>'+
     '<main class="docs-wrap" id="content">'+content+'</main><footer class="docs-footer"><div class="docs-wrap">'+a(rel(developerPath(lang)),t('Documentation index','文档索引'))+' · '+a(rel('developers/contracts.json'),t('Machine-readable contracts','机器可读契约'))+' · '+a(rel(home+'engineering/'),t('Engineering center','研发中心'))+'</div></footer>'+(product?localeSectionScript:'')+'</body></html>\n';
 }

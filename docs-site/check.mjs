@@ -58,7 +58,7 @@ for (const [page, html] of docs) {
   const special=page.replace(/^zh-CN\//,'');
   const header=html.split('</header>')[0];
   const productKey = special.startsWith('developers/')
-    ? special.split('/')[1] || 'site'
+    ? (special==='developers/cli/'?'agent':special.split('/')[1]) || 'site'
     : ['data/','eval/','suite/'].includes(special) ? special.slice(0,-1) : 'agent';
   const stars=[...header.matchAll(/<a class="site-star" href="([^"]+)" aria-label="([^"]+)"/g)];
   assert.equal(stars.length,1,page+' one prominent header Star');
