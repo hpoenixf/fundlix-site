@@ -104,6 +104,9 @@ export function retirementExample(lang, peer) {
     '<h2>' +
     label('第一年停存，退休时还差多少？', 'What if you pause saving for a year?') +
     '</h2>' +
+    '<p class="fine">' +
+    label('历史合成算例 · Fundlix v1.5.1。固定输入与结果用于复算，不代表当前版本的功能验收或收益预测。', 'Historical synthetic reproduction · Fundlix v1.5.1. The fixed inputs and results are for reproduction, not current-version qualification or a return forecast.') +
+    '</p>' +
     '<p>' +
     label('退休目标为 ', 'The retirement target is ') +
     money(a.requiredPrincipalCents) +
@@ -169,7 +172,7 @@ export function retirementExample(lang, peer) {
     peerLink('saving-months') +
     '</p>' +
     '<details><summary>' +
-    label('查看版本与复算命令', 'Source and reproduction commands') +
+    label('查看历史版本与复算命令', 'Historical source and reproduction commands') +
     '</summary><a href="https://github.com/hpoenixf/fundlix/tree/' +
     base +
     '">Fundlix v1.5.1 · ' +

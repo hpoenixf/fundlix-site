@@ -59,12 +59,13 @@ for (const [page, html] of docs) {
   const header=html.split('</header>')[0];
   const productKey = special.startsWith('developers/')
     ? special.split('/')[1] || 'site'
-    : special==='engineering/' ? 'site' : ['data/','eval/','suite/'].includes(special) ? special.slice(0,-1) : 'agent';
+    : ['data/','eval/','suite/'].includes(special) ? special.slice(0,-1) : 'agent';
   const stars=[...header.matchAll(/<a class="site-star" href="([^"]+)" aria-label="([^"]+)"/g)];
   assert.equal(stars.length,1,page+' one prominent header Star');
   assert.equal(stars[0][1],repositories[productKey],page+' Star targets correct product');
   assert.match(stars[0][2],/Star/);
   if(special==='engineering/'){
+    assert.equal(stars[0][2],page.startsWith(zh)?'在 GitHub 给 Fundlix Agent 点亮 Star':'Star Fundlix Agent on GitHub',page+' main product Star label');
     for(const key of ['data','eval','suite','devops']){
       assert.ok(html.includes('class="site-star site-star-small" href="'+repositories[key]+'"'),page+' product Star '+key);
       assert.ok(html.includes(repositories[key]+'/commit/'+sourceActivity[key].commit),page+' source-only change '+key);

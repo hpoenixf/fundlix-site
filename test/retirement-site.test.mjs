@@ -34,6 +34,8 @@ test('both public pages link to the peer month detail and display twelve monthly
   for (const prefix of ['', 'zh-CN/']) {
     const html = readFileSync('docs-site/public/' + prefix + 'try/index.html', 'utf8');
     const savings = html.split('id="retirement"')[1].split('</section>')[0];
+    assert.ok(savings.includes(prefix ? '历史合成算例 · Fundlix v1.5.1。固定输入与结果用于复算，不代表当前版本的功能验收或收益预测。' : 'Historical synthetic reproduction · Fundlix v1.5.1. The fixed inputs and results are for reproduction, not current-version qualification or a return forecast.'));
+    assert.ok(savings.includes('https://github.com/hpoenixf/fundlix/tree/747220e9a8a5171ab86480f6ece90a55a1ce7eb8'));
     assert.ok(savings.includes('<code>' + fingerprint + '</code>'));
     const details = html.split('id="saving-months"')[1].split('</table>')[0];
     assert.equal(details.match(/scope="row"/g)?.length, 12);
