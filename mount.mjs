@@ -14,7 +14,7 @@ const oldProduct='https://hpoenixf.com/fundlix/'
 const oldArticle='https://hpoenixf.com/fundlix-article/'
 const newProduct='https://fundlix.net/'
 const newArticle=newProduct+'article/'
-const passPaths=['assets/architecture-en.svg','assets/architecture-zh.svg','assets/icons.svg','assets/pass-mark.svg','assets/pass.css','demo/index.html','en/index.html','first-share/index.html','index.html','sitemap.xml'].sort()
+const passPaths=['assets/architecture-en.svg','assets/architecture-zh.svg','assets/icons.svg','assets/pass-mark.svg','assets/pass.css','demo/index.html','dsh/index.html','en/dsh/index.html','en/index.html','first-share/index.html','index.html','sitemap.xml'].sort()
 function git(root,...args){return execFileSync('git',['-C',root,...args])}
 function assertSource(root,expected){
  assert.match(expected.commit,pin)

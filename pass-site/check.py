@@ -26,7 +26,7 @@ PACKAGE_LINKS = {
 }
 PATHS = {"index.html", "en/index.html", "demo/index.html", "first-share/index.html", "assets/architecture-en.svg",
          "assets/architecture-zh.svg", "assets/icons.svg", "assets/pass-mark.svg",
-         "assets/pass.css", "sitemap.xml"}
+         "assets/pass.css", "sitemap.xml", "dsh/index.html", "en/dsh/index.html"}
 
 
 class Page(HTMLParser):
@@ -116,6 +116,7 @@ def check():
         walkthrough = "https://fundlix.net/article/" + ("" if lang == "zh-CN" else "en/") + "articles/pass-shared-memory-three-hosts"
         assert links.count(walkthrough) == 1
         assert links.count("#integrations") == 2
+        assert links.count("dsh/") == 2, (relative, "DSH landing entry")
         assert links.count("demo/" if lang == "zh-CN" else "../demo/?lang=en") == 1
         visible = " ".join(parsed.texts)
         for phrase in (["MIT", "仅合成数据", "npm 实验预览已发布", "尚无稳定生产版", "凭证功能尚未支持", "不要输入真实个人资料", "演示密钥公开可推导", "不能保护真实资料"] if lang == "zh-CN"
@@ -143,6 +144,62 @@ def check():
                 elif not part.path:
                     if part.fragment:
                         assert part.fragment in parsed.ids
+                else:
+                    target = (p.parent / unquote(part.path)).resolve()
+                    assert target.is_relative_to(PUBLIC.resolve())
+                    if target.is_dir():
+                        target /= "index.html"
+                    assert target.is_file(), (relative, value)
+    dsh_locales = {"zh-CN": BASE+"dsh/", "en": BASE+"en/dsh/", "x-default": BASE+"dsh/"}
+    for relative, lang in (("dsh/index.html", "zh-CN"), ("en/dsh/index.html", "en")):
+        p = PUBLIC / relative
+        page = Page()
+        page.feed(p.read_text())
+        assert [a["lang"] for t, a in page.tags if t == "html"] == [lang]
+        assert [a["href"] for t, a in page.tags if a.get("rel") == "canonical"] == [dsh_locales[lang]]
+        assert {a["hreflang"]: a["href"] for t, a in page.tags if a.get("rel") == "alternate"} == dsh_locales
+        title, = re.findall(r"<title>([^<]+)</title>", p.read_text())
+        description, = [a["content"] for t, a in page.tags if t == "meta" and a.get("name") == "description"]
+        image = "https://fundlix.net/assets/xiaoling.png"
+        assert page.structured == [{"@context": "https://schema.org", "@type": "WebPage",
+                                    "url": dsh_locales[lang], "inLanguage": lang, "name": title,
+                                    "description": description, "image": image}]
+        expected = {"og:type": "website", "og:site_name": "Fundlix Pass", "og:title": title,
+                    "og:description": description, "og:url": dsh_locales[lang], "og:image": image}
+        og = [(a["property"], a["content"]) for t, a in page.tags
+              if t == "meta" and a.get("property", "").startswith("og:")]
+        assert len(og) == len(expected) and dict(og) == expected
+        assert [a["content"] for t, a in page.tags if t == "meta" and a.get("name") == "robots"] == ["index,follow"]
+        assert {"main", "hero-title", "cases", "features", "start", "start-title"}.issubset(page.ids)
+        assert sum(t == "h1" for t, _ in page.tags) == 1
+        assert sum(t == "script" for t, _ in page.tags) == 1 and not page.in_script
+        assert not any(t in {"pre", "code"} for t, _ in page.tags)
+        links = [a["href"] for t, a in page.tags if t == "a"]
+        base = "../" if lang == "zh-CN" else "../../"
+        other = "../en/dsh/" if lang == "zh-CN" else "../../dsh/"
+        demo = base+"demo/"+("" if lang == "zh-CN" else "?lang=en")
+        assert other in links and "../" in links and demo in links and "#start" in links
+        assert links.count(REPO) == links.count(HOST_LINKS[lang]) == links.count(MAC_GUIDE) == 1
+        assert links.count("https://www.npmjs.com/package/@fundlix/dsh-pass/v/1.2.2") == 1
+        visible = " ".join(page.texts)
+        for phrase in (["虚构示意", "无需 DSH、模型账号", "记录", "查找与更新", "按会话复用", "备份与恢复", "单用户 Linux x64", "尚无独立安全审计", "Apple Silicon", "Intel Mac 和 Windows 不支持", "不自动读取整个聊天历史"] if lang == "zh-CN"
+                       else ["fictional illustration", "does not require DSH, a model account", "Save", "Find and update", "Reuse in a session", "Back up and recover", "single-user Linux x64", "No independent security audit", "Apple Silicon", "Intel Macs and Windows are unsupported", "No automatic chat-history extraction"]):
+            assert phrase.casefold() in visible.casefold(), (relative, phrase)
+        assert visible.index("TypeScript") < visible.index("Apple Silicon")
+        allowed_external = {*dsh_locales.values(), REPO, HOST_LINKS[lang], MAC_GUIDE,
+                            REPO+"/releases/tag/dsh-v1.2.2",
+                            "https://www.npmjs.com/package/@fundlix/dsh-pass/v/1.2.2"}
+        for tag, attrs in page.tags:
+            for key in ("src", "href"):
+                if key not in attrs:
+                    continue
+                value = attrs[key]
+                part = urlsplit(value)
+                if part.netloc or part.scheme:
+                    assert key == "href" and value in allowed_external, (relative, value)
+                elif not part.path:
+                    if part.fragment:
+                        assert part.fragment in page.ids
                 else:
                     target = (p.parent / unquote(part.path)).resolve()
                     assert target.is_relative_to(PUBLIC.resolve())
@@ -186,11 +243,13 @@ def check():
     assert not re.search(r"@import\b|url\(\s*['\"]?(?:https?:|//)", css, re.I)
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
     sitemap = ET.parse(PUBLIC / "sitemap.xml").getroot()
-    assert [node.find("s:loc", ns).text for node in sitemap.findall("s:url", ns)] == [BASE, BASE+"en/", BASE+"first-share/"]
+    assert [node.find("s:loc", ns).text for node in sitemap.findall("s:url", ns)] == [BASE, BASE+"en/", BASE+"first-share/", BASE+"dsh/", BASE+"en/dsh/"]
     for node in sitemap.findall("s:url", ns):
-        expected = ({"zh-CN": BASE+"first-share/"} if node.find("s:loc", ns).text == BASE+"first-share/" else locales)
+        loc = node.find("s:loc", ns).text
+        expected = ({"zh-CN": BASE+"first-share/"} if loc == BASE+"first-share/" else
+                    dsh_locales if loc in dsh_locales.values() else locales)
         assert {link.attrib["hreflang"]: link.attrib["href"] for link in node.findall("x:link", ns)} == expected
-    print("Pass: 10 exact public files, Chinese walkthrough, bilingual event replay, 2 canonical language routes, reciprocal discovery, local assets and synthetic-only scope verified")
+    print("Pass: 12 exact public files, Chinese walkthrough, bilingual event replay, bilingual DSH landing, 4 canonical language routes, reciprocal discovery, local assets and synthetic-only scope verified")
 
 
 if __name__ == "__main__":
