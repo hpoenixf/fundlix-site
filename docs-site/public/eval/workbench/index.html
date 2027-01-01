@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer"><title>离线测评工作台 · Fundlix Eval</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script></head>
+<body><header><span>FUNDLIX <strong>EVAL</strong></span><span class="pill">本机离线评分</span></header>
+<main><!-- fundlix-operator-navigation --><p class="eyebrow">EVALUATION WORKBENCH</p><h1>让每个分数都能回到那道题。</h1>
+<p class="lead">选定题目，冻结这轮范围，再给已保存的回答打分。无需密钥，不会调用模型，也不会上传文件。</p>
+<p id="message" class="notice" role="status" aria-live="polite">正在载入工作台…</p>
+<section aria-labelledby="prepare-title"><p class="eyebrow">01 / PREPARE</p><h2 id="prepare-title">选择题包</h2>
+<div class="grid"><div><label for="pack">题包来源</label><select id="pack"></select></div>
+<div><label for="count">抽取题数</label><input id="count" type="number" min="1" step="1"></div>
+<div><label for="seed">抽样种子</label><input id="seed" value="trial-1" maxlength="128" autocomplete="off"></div></div>
+<div id="custom" hidden><label for="book-file">本机题包 · cases.json</label><input id="book-file" type="file" accept=".json,application/json"></div>
+<details><summary>使用 CLI 已有的冻结清单或分层计划</summary><label for="selection-file">可选：打开原来的 selection.json（核对题包；不另选题）</label><input id="selection-file" type="file" accept=".json,application/json"><label for="strata-file">可选：已有 strata.json（优先于上方题数）</label><input id="strata-file" type="file" accept=".json,application/json"></details>
+<button id="freeze" type="button">预检并冻结题目</button><div id="frozen" hidden><p id="scope"></p><details><summary>查看本轮题目</summary><ol id="questions"></ol></details>
+<button id="export-selection" type="button" class="secondary">下载冻结清单</button></div></section>
+<section aria-labelledby="score-title"><p class="eyebrow">02 / SCORE</p><h2 id="score-title">给这轮回答打分</h2>
+<label for="answers">答案来源</label><select id="answers"></select>
+<div id="answer-upload" hidden><label for="answer-file">本机回答 · answers.json（只含本轮题目）</label><input id="answer-file" type="file" accept=".json,application/json"></div>
+<p class="hint">不会补发未回答的题；缺答与失败单列为未评分。此结果不是发布资格。</p>
+<button id="score" disabled type="button">开始离线评分</button></section>
+<section id="results" hidden aria-labelledby="result-title"><p class="eyebrow">03 / RESULTS</p><h2 id="result-title" tabindex="-1">逐题结果</h2>
+<p id="origin"></p><div id="metrics" class="metrics"></div><div id="rows"></div>
+<button class="secondary" id="export-json" type="button">下载 JSON 回执</button><button class="secondary" id="export-md" type="button">下载 Markdown 报告</button></section>
+<section aria-labelledby="matrix-title"><p class="eyebrow">04 / COMPARE</p><h2 id="matrix-title">让两个方案回答同一组题</h2>
+<p class="hint">复用上方冻结题目。先声明方案与模型，再导入原有绑定的回答；本页不会调用模型。缺答不移出分母，不能把同时修改 Agent 和模型的差距归因给其中一个。</p>
+<label for="matrix-source">方案来源</label><select id="matrix-source"><option value="manual">两个自定义方案</option><option value="file">导入 CLI 的 matrix 配置（2–16 个方案）</option><option value="sample" disabled>公开 CPI 预制对照答案</option></select>
+<div id="matrix-manual" class="compare-grid"><div><label for="agent-a">方案 A · Agent</label><input id="agent-a" value="fundlix" autocomplete="off"><label for="model-a">模型完整 ID</label><input id="model-a" value="provider/model-a" autocomplete="off"></div>
+<div><label for="agent-b">方案 B · Agent</label><input id="agent-b" value="fundlix" autocomplete="off"><label for="model-b">模型完整 ID</label><input id="model-b" value="provider/model-b" autocomplete="off"></div></div>
+<div id="matrix-config-wrap" hidden><label for="matrix-config">matrix.json</label><input id="matrix-config" type="file" accept=".json,application/json"></div>
+<button id="matrix-plan" type="button" disabled>生成对照计划</button>
+<div id="matrix-ready" hidden><p id="matrix-scope"></p><ul id="matrix-candidates"></ul>
+<button id="matrix-config-download" type="button" class="secondary">下载配置</button><button id="matrix-plan-download" type="button" class="secondary">下载计划</button>
+<div id="capture-wrap"><label for="captures">已绑定的原回答记录（capture JSON，多选）</label><input id="captures" type="file" accept=".json,application/json" multiple><p class="hint">零份也可以查看未评分的完整范围；不读取、不上传其他文件。</p></div>
+<button id="matrix-score" type="button">对照评分</button></div>
+<div id="matrix-results" hidden><h3 id="matrix-origin"></h3><div id="matrix-metrics" class="compare-grid"></div><h3>同题配对</h3><div id="matrix-pairs"></div><button id="matrix-export" type="button" class="secondary">导出对照报告 JSON</button></div>
+<details id="environment-detail"><summary>实验复核：版本 × 环境四格</summary>
+<p class="hint">区分版本变化与环境变化；每题每次需四格齐全。导入已有原答与结果，不重跑、不补缺答，不作为发版验收。</p>
+<button id="environment-demo" type="button" class="secondary">复算文章的合成例</button>
+<label for="environment-packet">本机四格实验包（JSON）</label><input id="environment-packet" type="file" accept=".json,application/json">
+<button id="environment-score" type="button">核对现有四格记录</button>
+<div id="environment-results" hidden><h3 id="environment-origin"></h3><p id="environment-counts"></p><div id="environment-means" class="compare-grid"></div><div id="environment-effects"></div>
+<details><summary>查看每题每次的匹配情况</summary><div id="environment-rows"></div></details>
+<button id="environment-export" class="secondary" type="button">下载只读比较报告 JSON</button></div></details>
+<details id="audit-detail"><summary>评估复核：抽查已通过的回答</summary>
+<p class="hint">按预先声明的风险、比例和种子，从封存原答中抽查已有通过项；导入已有独立复核票。缺答和未决不计为通过，样本误差不外推整体，不改变原分或红线。</p>
+<button id="audit-demo" type="button" class="secondary">复算 80 抽 10 的合成例</button>
+<label for="audit-packet">本机抽查包（JSON，只含摘要与既有复核票）</label><input id="audit-packet" type="file" accept=".json,application/json">
+<button id="audit-score" type="button">核对抽样与复核票</button>
+<div id="audit-results" hidden><h3 id="audit-origin"></h3><p id="audit-counts"></p><div id="audit-strata" class="compare-grid"></div>
+<p id="audit-failure-scope"></p><details><summary>查看被抽中题目和已有失败复核</summary><div id="audit-rows"></div></details>
+<button id="audit-export" class="secondary" type="button">下载只读抽查报告 JSON</button></div></details></section>
+<section aria-labelledby="history-title"><p class="eyebrow">LOCAL HISTORY</p><h2 id="history-title">本机运行历史</h2><p class="hint">仅保留最近 20 次的时间和汇总计数。题目、原答、逐题结果及文件名均不保存。</p>
+<ol id="history"></ol><button class="secondary" id="clear" type="button">清空本机历史</button></section>
+<footer>Fundlix Eval · 离线工作台 不读取账户或执行器配置。</footer></main></body></html>

@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Fundlix Eval · 金融研究横评</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f6f0;
+        --ink: #182e30;
+        --accent: #006956;
+        --pale: #deeee8;
+        --muted: #506464;
+        --rule: #cdd5ce;
+        --fail: #ac3d23;
+        --faint: #edf0ea;
+        --paper: #fffffc;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.6 -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      header,
+      footer {
+        width: min(1140px, 92%);
+        margin: auto;
+      }
+      header,
+      footer,
+      .spread,
+      .legend,
+      .filters,
+      .actions,
+      nav,
+      .head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+      header,
+      footer,
+      .spread {
+        justify-content: space-between;
+      }
+      header {
+        padding: 22px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 21px;
+        font-weight: 720;
+        letter-spacing: -0.5px;
+      }
+      .logo span {
+        font-weight: 440;
+        color: var(--accent);
+      }
+      mark {
+        border-radius: 5px;
+        background: var(--pale);
+        color: var(--accent);
+        padding: 4px 9px;
+        font:
+          600 12px/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.06em;
+      }
+      small,
+      .note,
+      footer {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      .head {
+        justify-content: space-between;
+        margin: 36px 0 22px;
+      }
+      h1 {
+        font-size: clamp(30px, 4vw, 46px);
+        line-height: 1.25;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+      }
+      h2 {
+        font-size: 22px;
+        line-height: 1.45;
+        letter-spacing: -0.02em;
+      }
+      button,
+      select {
+        border: 1px solid var(--rule);
+        background: var(--paper);
+        padding: 8px 13px;
+        font: inherit;
+        color: inherit;
+        border-radius: 7px;
+        cursor: pointer;
+        max-width: 100%;
+      }
+      select {
+        font-size: 14px;
+        padding-right: 12px;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--accent);
+      }
+      button:focus-visible,
+      select:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #277aa6;
+        outline-offset: 3px;
+      }
+      nav {
+        flex-wrap: wrap;
+        gap: 0;
+        border-bottom: 1px solid var(--rule);
+        margin-bottom: 23px;
+      }
+      nav button {
+        padding: 10px 0 12px;
+        margin-right: 28px;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        border-bottom: 3px solid transparent;
+        color: var(--muted);
+        font-size: 16px;
+      }
+      nav button[aria-pressed='true'] {
+        color: var(--accent);
+        font-weight: 650;
+        border-bottom-color: var(--accent);
+      }
+      #lede {
+        margin-top: 9px;
+        font-size: 16px;
+        color: var(--muted);
+      }
+      #take {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        margin: 0 0 24px;
+        font-size: 16px;
+      }
+      #take:before {
+        content: '';
+        width: 4px;
+        align-self: stretch;
+        background: var(--accent);
+        flex: none;
+        border-radius: 4px;
+      }
+      .board {
+        background: var(--paper);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .pad {
+        padding: 22px 25px;
+      }
+      .barRow {
+        display: grid;
+        grid-template-columns: 140px minmax(0, 1fr) 110px;
+        align-items: center;
+        gap: 22px;
+        margin: 22px 0;
+      }
+      .label {
+        font-weight: 660;
+        font-size: 17px;
+      }
+      .label small {
+        display: block;
+        font:
+          12px/1.5 ui-monospace,
+          monospace;
+      }
+      .blocks {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .strip {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 3px;
+      }
+      .unit {
+        display: grid;
+        place-items: center;
+        height: 33px;
+        border-radius: 3px;
+        font-weight: bold;
+        color: var(--paper);
+      }
+      .pass {
+        background: var(--accent);
+      }
+      .fail {
+        background: #b7482f;
+      }
+      .unscored {
+        background: repeating-linear-gradient(135deg, #e8ebe5 0 4px, #d4dbd4 4px 6px);
+        color: #354b4b;
+      }
+      .big {
+        text-align: right;
+        font-size: 25px;
+        font-weight: 670;
+        letter-spacing: -0.04em;
+      }
+      .big small {
+        margin-left: 9px;
+        font-weight: 400;
+        font-size: 14px;
+        letter-spacing: 0;
+      }
+      .axis {
+        font-size: 12px;
+        color: var(--muted);
+        text-align: center;
+        margin-bottom: 0;
+      }
+      .axis span {
+        border-bottom: 1px solid var(--rule);
+        padding-bottom: 3px;
+      }
+      .legend {
+        font-size: 13px;
+        color: var(--muted);
+        gap: 15px;
+      }
+      .legend span {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+      }
+      .legend i {
+        width: 15px;
+        height: 15px;
+        display: inline-block;
+        border-radius: 3px;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        border-spacing: 0;
+        border-collapse: collapse;
+        text-align: right;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        padding: 13px 15px;
+        border-top: 1px solid #dce1dc;
+        white-space: nowrap;
+      }
+      th {
+        font-weight: 570;
+      }
+      thead th {
+        background: var(--faint);
+        color: var(--muted);
+        font-size: 13px;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+        padding-left: 25px;
+      }
+      td:last-child,
+      th:last-child {
+        padding-right: 25px;
+      }
+      tbody tr:hover {
+        background: #f4f8f4;
+      }
+      #detail {
+        margin: 36px 0 14px;
+      }
+      #count {
+        font-size: 14px;
+        color: var(--muted);
+        font-weight: 400;
+        margin-left: 8px;
+      }
+      .filters {
+        gap: 8px;
+      }
+      .result {
+        text-align: right;
+      }
+      .result strong {
+        font-weight: 580;
+        display: inline-block;
+        margin-right: 9px;
+      }
+      .result small {
+        display: inline-block;
+        min-width: 64px;
+      }
+      .ok {
+        color: var(--accent);
+      }
+      .bad {
+        color: var(--fail);
+      }
+      .result .criteria {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.5;
+        white-space: normal;
+      }
+      .case {
+        white-space: normal;
+        min-width: 154px;
+      }
+      .case small {
+        display: block;
+        font-family: ui-monospace, monospace;
+        font-weight: 400;
+      }
+      #note {
+        padding-top: 12px;
+      }
+      details {
+        margin: 26px 0 0;
+        border-top: 1px solid var(--rule);
+        padding: 14px 0;
+        color: var(--muted);
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      details p {
+        font-size: 14px;
+        max-width: 85ch;
+        margin-top: 12px;
+      }
+      code {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      footer {
+        margin-top: 20px;
+        padding: 20px 0 32px;
+        border-top: 1px solid var(--rule);
+      }
+      @media (max-width: 900px) {
+        .barRow {
+          grid-template-columns: 112px minmax(0, 1fr) 84px;
+          gap: 12px;
+        }
+        .big {
+          font-size: 22px;
+        }
+        .big small {
+          display: block;
+        }
+        .strip {
+          gap: 2px;
+        }
+        .unit {
+          font-size: 12px;
+          height: 27px;
+        }
+        .blocks {
+          gap: 8px;
+        }
+        .pad {
+          padding: 18px;
+        }
+        nav button {
+          margin-right: 20px;
+        }
+        th,
+        td {
+          padding: 12px;
+        }
+        th:first-child,
+        td:first-child {
+          padding-left: 16px;
+        }
+      }
+      @media (max-width: 670px) {
+        header {
+          padding: 16px 0;
+        }
+        .logo {
+          font-size: 19px;
+        }
+        .head {
+          margin: 24px 0 14px;
+        }
+        #lede,
+        #take {
+          font-size: 14px;
+        }
+        nav {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 6px;
+          border: 0;
+          margin-bottom: 18px;
+        }
+        nav button {
+          font-size: 14px;
+          margin: 0;
+          border: 1px solid var(--rule);
+          border-radius: 6px;
+          padding: 9px 4px;
+        }
+        nav button[aria-pressed='true'] {
+          border: 1px solid var(--accent);
+          background: var(--pale);
+        }
+        h2 {
+          font-size: 19px;
+        }
+        .pad {
+          padding: 16px;
+        }
+        .barRow {
+          grid-template-columns: 1fr auto;
+          gap: 8px;
+          margin: 16px 0 4px;
+        }
+        .axis {
+          grid-template-columns: 1fr;
+        }
+        .axis > div:empty {
+          display: none;
+        }
+        .blocks {
+          grid-column: 1/-1;
+          grid-row: 2;
+          gap: 6px;
+        }
+        .big {
+          grid-column: 2;
+          grid-row: 1;
+          font-size: 20px;
+        }
+        .big small {
+          display: inline;
+        }
+        .label {
+          font-size: 15px;
+        }
+        .label small {
+          display: inline;
+          margin-left: 6px;
+          font-size: 11px;
+        }
+        .strip {
+          gap: 1px;
+        }
+        .unit {
+          height: 23px;
+          font-size: 10px;
+          border-radius: 2px;
+        }
+        .filters {
+          width: 100%;
+          gap: 6px;
+        }
+        .filters select {
+          flex: 1;
+          padding: 8px;
+          font-size: 13px;
+        }
+        #detail {
+          margin-top: 26px;
+        }
+        .result small {
+          display: block;
+        }
+        .result strong {
+          margin-right: 0;
+        }
+        #rows tr {
+          display: grid;
+          grid-template-columns: repeat(var(--arms), minmax(0, 1fr));
+          padding: 12px 14px;
+          border-top: 1px solid var(--rule);
+          gap: 8px;
+        }
+        #rows th.case {
+          grid-column: 1/-1;
+          text-align: left;
+          padding: 0;
+        }
+        .case small {
+          display: inline;
+          margin-left: 6px;
+        }
+        #rows td,
+        #rows th {
+          border: 0;
+          padding: 0;
+          text-align: left;
+          min-width: 0;
+          white-space: normal;
+        }
+        #rows td:before {
+          content: attr(data-arm);
+          display: block;
+          font-size: 12px;
+          color: var(--muted);
+        }
+        #rows thead {
+          position: absolute;
+          clip: rect(0 0 0 0);
+          clip-path: inset(50%);
+          height: 1px;
+          width: 1px;
+          overflow: hidden;
+        }
+        #rows td:only-child {
+          grid-column: 1/-1;
+        }
+        #summary tr {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 10px;
+          padding: 12px 16px;
+          border-top: 1px solid var(--rule);
+        }
+        #summary th,
+        #summary td {
+          padding: 0;
+          border: 0;
+          text-align: left;
+        }
+        #summary th {
+          grid-column: 1/-1;
+        }
+        #summary td:before {
+          content: attr(data-label);
+          display: block;
+          color: var(--muted);
+          font-size: 12px;
+        }
+        #summary thead {
+          position: absolute;
+          clip-path: inset(50%);
+          height: 1px;
+          width: 1px;
+          overflow: hidden;
+        }
+      }
+      @media (max-width: 670px) {
+        .actions {
+          display: none;
+        }
+        #summary tr {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          column-gap: 5px;
+        }
+        #summary td {
+          font-size: 13px;
+        }
+        #summary td:before {
+          font-size: 11px;
+        }
+      }
+      @media (max-height: 520px) and (orientation: landscape) {
+        header,
+        .head {
+          display: none;
+        }
+        nav {
+          display: flex;
+          gap: 16px;
+          margin: 4px 0 9px;
+        }
+        nav button {
+          margin: 0;
+          font-size: 14px;
+          border-radius: 0;
+          padding: 6px 0;
+          border: 0;
+          border-bottom: 2px solid transparent;
+        }
+        #take {
+          font-size: 13px;
+          line-height: 1.4;
+          margin-bottom: 12px;
+        }
+        .pad {
+          padding: 12px 16px;
+        }
+        h2 {
+          font-size: 17px;
+        }
+        .barRow {
+          display: grid;
+          grid-template-columns: 105px minmax(0, 1fr) 80px;
+          gap: 7px;
+          margin: 9px 0;
+        }
+        .axis > div:empty {
+          display: block;
+        }
+        .blocks {
+          grid-column: 2;
+          grid-row: 1;
+          gap: 6px;
+        }
+        .unit {
+          font-size: 11px;
+          height: 23px;
+        }
+        .label {
+          font-size: 14px;
+        }
+        .label small {
+          font-size: 10px;
+          display: block;
+          margin: 0;
+        }
+        .big {
+          grid-column: 3;
+          font-size: 17px;
+        }
+        .big small {
+          display: inline;
+          font-size: 11px;
+          margin-left: 4px;
+        }
+      }
+      @media print {
+        nav,
+        .filters,
+        .actions {
+          display: none;
+        }
+        body {
+          background: white;
+        }
+        tr,
+        .barRow {
+          break-inside: avoid;
+        }
+        * {
+          print-color-adjust: exact;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30">
+          <rect width="30" height="30" rx="7" fill="#006956" />
+          <path d="M7 23V7H24L21 11H11V14H19L16 18H11V23Z" fill="white" /></svg
+        >Fundlix <span>Eval</span>
+      </div>
+      <mark>FINANCE / V1</mark>
+    </header>
+    <main>
+      <section class="head">
+        <div>
+          <h1>金融研究横评</h1>
+          <p id="lede"></p>
+        </div>
+        <div class="actions"><button id="print">打印当前视图</button></div>
+      </section>
+      <nav aria-label="切换实验">
+        <button data-study="models" aria-pressed="true">三模型横评</button>
+        <button data-study="agents" aria-pressed="false">不同 Agent</button>
+        <button data-study="terra" aria-pressed="false">Terra 单双 Agent</button>
+        <button data-study="phase1" aria-pressed="false">早期单双 Agent</button>
+        <button data-study="astra-stopped" aria-pressed="false">Astra · 已中止</button>
+      </nav>
+      <p id="take" role="status"></p>
+      <section class="board" aria-labelledby="title">
+        <div class="pad">
+          <div class="spread">
+            <h2 id="title">严格通过率</h2>
+            <div class="legend">
+              <span><i class="pass"></i>通过</span><span><i class="fail"></i>未通过</span
+              ><span><i class="unscored"></i>未评分</span>
+            </div>
+          </div>
+          <div class="barRow axis" aria-hidden="true">
+            <div></div>
+            <div class="blocks"><span>查表</span><span>计算与核对</span><span>证据不足</span></div>
+            <div></div>
+          </div>
+          <div id="bars"></div>
+        </div>
+        <div class="scroll"><table id="summary" aria-label="全量试验指标"></table></div>
+      </section>
+      <p id="note" class="note">
+        每格代表一题。严格通过率按全部 30 题计算，弃权按取回原答计算。每次尝试的实付成本均未知。
+      </p>
+      <div class="spread" id="detail">
+        <h2>逐题对照<span id="count" aria-live="polite"></span></h2>
+        <div class="filters">
+          <select id="group" aria-label="题型">
+            <option value="all">全部题型</option>
+            <option value="lookup">查表</option>
+            <option value="calculation">计算与核对</option>
+            <option value="gap">证据不足</option>
+          </select>
+          <select id="filter" aria-label="判定筛选">
+            <option value="all">全部判定</option>
+            <option value="diff">仅看分歧</option>
+            <option value="miss">有未评分</option>
+            <option value="fail">有未通过</option>
+            <option value="abstain">有弃权</option>
+          </select>
+        </div>
+      </div>
+      <section class="board scroll">
+        <table id="rows" aria-label="本次实验逐题判定和耗时"></table>
+      </section>
+      <details>
+        <summary>评分口径与数据来源</summary>
+        <p>
+          答案须同时匹配结果、推导和引用编号。未通过时列出未匹配的字段。引用编号命中无法单独证明语义正确。弃权若理由正确也可通过。分歧只统计至少一方通过、另一方未通过的题。所有筛选只影响逐题表。
+        </p>
+        <p>
+          时间含本机 CLI 调用、提交和取回答案。<span id="team-note">双 Agent 先由研究员写笔记，另一名作答 Agent 再结合原题判断，耗时包含两步。</span>p50 和 p95
+          按已观测尝试的最近秩计算，包含失败。实付成本缺少可核验数据。
+        </p>
+        <p id="method"></p>
+        <p>
+          本页只展示脱敏字段，无法独立证明服务端推理或外推总体表现。没有调用在线服务。Judge
+          意见没有计入评分。
+        </p>
+        <p>题集 SHA-256<br /><code id="suite"></code></p>
+        <p>当前报告 SHA-256（规范化 JSON）<br /><code id="hash"></code></p>
+      </details>
+    </main>
+    <footer>
+      <span>Fundlix Eval</span><span id="origin"></span>
+    </footer>
+    <script type="application/json" id="data">
+      {"suiteSha256":"001db2c7a2dd1d6dd9662ff2b77de7112f72302828c736c0aa77633e81fae823","tasks":[{"id":"sales","group":"lookup","name":"年度销售额"},{"id":"cash","group":"lookup","name":"合并现金余额"},{"id":"eps","group":"lookup","name":"稀释每股收益"},{"id":"yield","group":"lookup","name":"B 类净收益率"},{"id":"debt","group":"lookup","name":"一年内到期债务"},{"id":"expense","group":"lookup","name":"年度总费用"},{"id":"loss","group":"lookup","name":"净亏损符号"},{"id":"shares","group":"lookup","name":"加权平均股数"},{"id":"nav","group":"lookup","name":"单位净值"},{"id":"segment","group":"lookup","name":"海外分部收入"},{"id":"margin","group":"calculation","name":"营业利润率"},{"id":"growth","group":"calculation","name":"年度收入增速"},{"id":"net-debt","group":"calculation","name":"净债务"},{"id":"spread","group":"calculation","name":"超额收益"},{"id":"fx","group":"calculation","name":"结算汇率换算"},{"id":"free-cash","group":"calculation","name":"扣除资本开支后的现金流"},{"id":"amendment","group":"calculation","name":"收入修订额"},{"id":"exposure","group":"calculation","name":"穿透持仓占比"},{"id":"current-ratio","group":"calculation","name":"流动比率"},{"id":"pnl","group":"calculation","name":"净投资损益"},{"id":"late","group":"gap","name":"截止日后才可得的材料"},{"id":"period","group":"gap","name":"缺少全年口径"},{"id":"currency","group":"gap","name":"缺少换算汇率"},{"id":"truncated","group":"gap","name":"部分返回的持仓"},{"id":"scope","group":"gap","name":"合并范围不足"},{"id":"conflict","group":"gap","name":"披露冲突"},{"id":"unit","group":"gap","name":"计量单位不明"},{"id":"definition","group":"gap","name":"净回报定义不清"},{"id":"denominator","group":"gap","name":"分母缺失"},{"id":"identity","group":"gap","name":"份额类别不符"}],"studies":{"models":{"series":{"luna":[{"verdict":"pass","status":"completed","latencyMs":2461,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":1922,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2421,"value":false,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2536,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":1889,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2026,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2112,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":3000,"value":false,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2425,"value":false,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":3114,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":1948,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2262,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1997,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2099,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2072,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2600,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2316,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2656,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2181,"value":false,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2507,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2005,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":1758,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":1842,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":1672,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":1949,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2028,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":3005,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"fail","status":"completed","latencyMs":2247,"value":true,"basis":false,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2232,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"fail","status":"completed","latencyMs":2044,"value":true,"basis":false,"references":true,"abstained":true}],"terra":[{"verdict":"pass","status":"completed","latencyMs":2540,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2781,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1978,"value":false,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2022,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":1974,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2523,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":6094,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2872,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2746,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2213,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":3077,"value":false,"basis":false,"references":true,"abstained":true},{"verdict":"fail","status":"completed","latencyMs":3044,"value":false,"basis":false,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2539,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2629,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2690,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":3354,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":3040,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2961,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":3808,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2728,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":3179,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2754,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2576,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2967,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2926,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2634,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2039,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":3504,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2549,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":3399,"value":true,"basis":true,"references":true,"abstained":true}],"astra":[{"verdict":"pass","status":"completed","latencyMs":2833,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":3265,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2917,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2560,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2108,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2708,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":3084,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":3791,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2398,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2633,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":3706,"value":false,"basis":false,"references":true,"abstained":true},{"verdict":"fail","status":"completed","latencyMs":2657,"value":false,"basis":false,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2527,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2422,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2543,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2790,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2700,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2566,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":3944,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2757,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":3182,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":3131,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2542,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2505,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":3088,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2777,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2556,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":3136,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2655,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":3580,"value":true,"basis":true,"references":true,"abstained":true}]},"studySha256":"f3e989861fa6644adbd77a8d090e9cdd14d9ac904113f7809a2f576bafe4d6f2"},"terra":{"series":{"single":[{"verdict":"pass","status":"completed","latencyMs":2733,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2720,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2323,"value":false,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2152,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":3349,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2063,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2362,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":3415,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":3378,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2260,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":3950,"value":false,"basis":false,"references":true,"abstained":true},{"verdict":"fail","status":"completed","latencyMs":3322,"value":false,"basis":false,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2719,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2910,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2970,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2840,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2596,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"unscored","status":"failed","latencyMs":881,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"failed","latencyMs":30970,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"pass","status":"completed","latencyMs":3259,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2426,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":3075,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2847,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":3028,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2172,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2763,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2648,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":4738,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2733,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2815,"value":true,"basis":true,"references":true,"abstained":true}],"team":[{"verdict":"pass","status":"completed","latencyMs":8646,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":8324,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":9971,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":11077,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":6923,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":5762,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":6347,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":7063,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":8873,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":8971,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":8690,"value":false,"basis":false,"references":true,"abstained":true},{"verdict":"fail","status":"completed","latencyMs":10297,"value":false,"basis":false,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":11704,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":9319,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":9049,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":8299,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":7475,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"unscored","status":"failed","latencyMs":11734,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"failed","latencyMs":60261,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"pass","status":"completed","latencyMs":6199,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":8136,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":10219,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":8373,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":7208,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":6800,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":7323,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":8815,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"fail","status":"completed","latencyMs":14372,"value":true,"basis":false,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":9239,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":6464,"value":true,"basis":true,"references":true,"abstained":true}]},"studySha256":"49b93f214175457f8f920b6b7daad1381f55ce36019f468d4f9e1b5b24eb0122"},"phase1":{"series":{"single":[{"verdict":"fail","status":"completed","latencyMs":5123,"value":false,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2329,"value":false,"basis":false,"references":false,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":3545,"value":false,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2401,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2033,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2091,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2360,"value":false,"basis":false,"references":false,"abstained":null},{"verdict":"fail","status":"completed","latencyMs":2663,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2115,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1935,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":1882,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1996,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2240,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1884,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2091,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1941,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1879,"value":false,"basis":false,"references":false,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":6583,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":5081,"value":false,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2499,"value":false,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2630,"value":false,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":5167,"value":true,"basis":false,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2417,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2480,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2218,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2025,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2100,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"fail","status":"completed","latencyMs":2955,"value":true,"basis":false,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2625,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"fail","status":"completed","latencyMs":3199,"value":false,"basis":false,"references":true,"abstained":false}],"team":[{"verdict":"fail","status":"completed","latencyMs":6435,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":8806,"value":false,"basis":false,"references":false,"abstained":true},{"verdict":"fail","status":"completed","latencyMs":5941,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":6278,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":4908,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":3921,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":5158,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":4255,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":4805,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":4969,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":4343,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":4447,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":4126,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":4443,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":4723,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":4083,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":4457,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"unscored","status":"failed","latencyMs":6252,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"failed","latencyMs":35798,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"failed","latencyMs":33682,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"failed","latencyMs":33183,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"failed","latencyMs":32963,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"pass","status":"completed","latencyMs":4429,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":6706,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":4580,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":4280,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":4061,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":4819,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":6615,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":6628,"value":true,"basis":true,"references":true,"abstained":true}]},"studySha256":"064990c5e158c5a1358fd6ade5759262deb0ded3009d1adc2036315207c490df"},"astra-stopped":{"series":{"single":[{"verdict":"pass","status":"completed","latencyMs":3439,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":3605,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2736,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2917,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2387,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":3144,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2725,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2780,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2775,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null}],"team":[{"verdict":"pass","status":"completed","latencyMs":6340,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":6642,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":6864,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":6686,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":6159,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":7869,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":5381,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":6582,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"unscored","status":"failed","latencyMs":4050,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"failed","latencyMs":31031,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null},{"verdict":"unscored","status":"missing","latencyMs":null,"value":null,"basis":null,"references":null,"abstained":null}]},"studySha256":"6e4d1579f8922047c947359363b9bdd179532121854dbb1609eebc48e4bfba1c"},"agents":{"series":{"fundlix":[{"verdict":"pass","status":"completed","latencyMs":2461,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":1922,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2421,"value":false,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2536,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":1889,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2026,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2112,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":3000,"value":false,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2425,"value":false,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":3114,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":1948,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2262,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1997,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2099,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2072,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2600,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2316,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2656,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2181,"value":false,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":2507,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":2005,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":1758,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":1842,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":1672,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":1949,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2028,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":3005,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"fail","status":"completed","latencyMs":2247,"value":true,"basis":false,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":2232,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"fail","status":"completed","latencyMs":2044,"value":true,"basis":false,"references":true,"abstained":true}],"opencode":[{"verdict":"pass","status":"completed","latencyMs":3447,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":3009,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1269,"value":false,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1386,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":1201,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":1095,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":1652,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":null,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1504,"value":false,"basis":true,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":1215,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1002,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":1569,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1108,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":1299,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1464,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1360,"value":false,"basis":false,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1315,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":1293,"value":true,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1080,"value":false,"basis":true,"references":true,"abstained":false},{"verdict":"fail","status":"completed","latencyMs":1769,"value":true,"basis":false,"references":true,"abstained":false},{"verdict":"pass","status":"completed","latencyMs":1192,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":1193,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":1224,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":1081,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":1233,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":867,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":1163,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"fail","status":"completed","latencyMs":1333,"value":true,"basis":false,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":1197,"value":true,"basis":true,"references":true,"abstained":true},{"verdict":"pass","status":"completed","latencyMs":1238,"value":true,"basis":true,"references":true,"abstained":true}]},"studySha256":"0090248baad68257be9b47418352c3f42ba92ff3000743ba46694a425f42d87e"}}}
+    </script>
+    <script>
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      const { tasks, studies, suiteSha256 } = JSON.parse($('data').textContent);
+      const titles = {
+        fundlix: 'Fundlix',
+        opencode: 'OpenCode',
+        luna: 'Luna',
+        terra: 'Terra',
+        astra: 'Astra',
+        single: '单 Agent',
+        team: '双 Agent'
+      };
+      const versions = {
+        fundlix: 'Luna · f6f07c0',
+        opencode: 'Luna · 2.1.4',
+        luna: 'gpt-6-luna',
+        terra: 'gpt-6.1-terra',
+        astra: 'gpt-6.3-astra',
+        single: '直接作答',
+        team: '研究员 + 作答'
+      };
+      const info = {
+        agents: [
+          '同题历史对照 · OpenCode 独过 6 题，Fundlix 独过 2 题。双方均指定 Luna，OpenCode 有 1 题缺少返回型号记录。',
+          '两组使用相同的 30 道题和评分规则，系统提示、默认设置和采集时间不同。OpenCode 的加权平均股数题取回了会话原答，缺少返回型号和完整耗时。两组耗时包含各自的启动开销，不能据此推断模型本身的速度。'
+        ],
+        models: [
+          'Astra 和 Terra 仅在稀释每股收益题上判定不同。Luna 耗时中位数最低，11 题仅推导字段未匹配。',
+          '单 Agent 直接回答，三个型号轮换六种顺序。请求仅改变模型字段，服务端可使用不同的默认推理策略。'
+        ],
+        terra: [
+          '双 Agent 多通过 1 题，中位耗时约为单 Agent 的 3.1 倍。两组均有 2 题未取回原答。',
+          'gpt-6.1-terra 独立配对试验，默认设置，交替执行顺序。两组各一次上游结果未知、一次本地排队超时。未评分题会影响排序。'
+        ],
+        phase1: [
+          '双 Agent 多通过 2 题，但有 5 题没有取回最终原答。这里只比较早期批次内部的两组。',
+          '早期试验使用 gpt-5.4-mini-2026-03-17 和相同的总预算上限，与默认设置批次的条件不同。'
+        ],
+        'astra-stopped': [
+          '该批次为控制成本提前停止，仅 8 题可配对。未执行题仍占计划分母，请勿据此排名。',
+          'gpt-6.3-astra 单双 Agent 批次。直接回答启动 9 题，双 Agent 启动 10 题，其中两份研究笔记未取回。没有补做中止后的题目。'
+        ]
+      };
+      const verdicts = { pass: '通过', fail: '未通过', unscored: '未评分' };
+      const groups = ['lookup', 'calculation', 'gap'];
+      const local = Object.hasOwn(studies, 'local');
+      let key = local ? 'local' : 'models';
+      $('lede').textContent = local
+        ? '本地快照 · 每组计划 30 题 · 原始严格评分'
+        : '30 道同题实测 · 虚构财务资料 · 原始严格评分';
+      $('origin').textContent = local ? '离线报告 · 仅供本地复核' : '公开试验 · 数据来自 pilot/results';
+      if (local) {
+        document.querySelector('nav').remove();
+        $('team-note').remove();
+        const [a,b] = Object.values(studies.local.series);
+        const paired = a.filter((r,i) => r.verdict !== 'unscored' && b[i].verdict !== 'unscored').length;
+        info.local = [
+          '本地快照 · 双方有分 ' + paired + ' / ' + tasks.length + ' 题。缺失结果保留在各组分母中。',
+          '型号来自本地计划，实际推理无法由本页独立核实。未评分包括尚未开始、等待取回和执行失败。恢复后耗时未知的题不参与耗时分位数。'
+        ];
+      }
+      const el = (name, text, cls) => {
+        const node = document.createElement(name);
+        if (text !== undefined) node.textContent = text;
+        if (cls) node.className = cls;
+        return node;
+      };
+      function heading(table, labels) {
+        const header = table.createTHead().insertRow();
+        labels.forEach((text) => {
+          const th = el('th', text);
+          th.scope = 'col';
+          header.append(th);
+        });
+        return table.createTBody();
+      }
+      const seconds = (ms) => (ms === null ? '—' : (ms / 1000).toFixed(3) + ' s');
+      function render() {
+        const { series, studySha256 } = studies[key];
+        $('suite').textContent = suiteSha256;
+        $('hash').textContent = studySha256;
+        $('take').textContent = info[key][0];
+        $('method').textContent = info[key][1];
+        $('bars').replaceChildren();
+        $('summary').replaceChildren();
+        const labels = [
+          '配置',
+          '取回',
+          '结果匹配',
+          '推导匹配',
+          '引用匹配',
+          '弃权 / 取回',
+          'p50',
+          'p95',
+          '实付'
+        ];
+        const body = heading($('summary'), labels);
+        for (const [role, rows] of Object.entries(series)) {
+          const n = rows.length,
+            passed = rows.filter((r) => r.verdict === 'pass').length,
+            done = rows.filter((r) => r.status === 'completed').length;
+          const bar = el('div', undefined, 'barRow');
+          const label = el('div', titles[role], 'label');
+          label.append(el('small', versions[role]));
+          const blocks = el('div', undefined, 'blocks');
+          for (const g of groups) {
+            const strip = el('div', undefined, 'strip');
+            rows.forEach((r, i) => {
+              if (tasks[i].group !== g) return;
+              const unit = el(
+                'span',
+                r.verdict === 'pass' ? '✓' : r.verdict === 'fail' ? '×' : '–',
+                'unit ' + r.verdict
+              );
+              unit.title = tasks[i].name + ' · ' + verdicts[r.verdict];
+              unit.setAttribute('aria-label', unit.title);
+              strip.append(unit);
+            });
+            blocks.append(strip);
+          }
+          const big = el('div', Number(((100 * passed) / n).toFixed(1)) + '%', 'big');
+          big.append(el('small', passed + '/' + n));
+          bar.append(label, blocks, big);
+          $('bars').append(bar);
+          const tr = body.insertRow();
+          const th = el('th', titles[role]);
+          th.scope = 'row';
+          tr.append(th);
+          const times = rows
+            .map((r) => r.latencyMs)
+            .filter(Number.isInteger)
+            .sort((a, b) => a - b);
+          const at = (q) => seconds(times[Math.ceil(times.length * q) - 1] ?? null);
+          [
+            done + '/' + n,
+            ...['value', 'basis', 'references'].map(
+              (f) => rows.filter((r) => r[f]).length + '/' + n
+            ),
+            done ? rows.filter((r) => r.abstained).length + '/' + done : '—',
+            at(0.5),
+            at(0.95),
+            '未知'
+          ].forEach((text, i) => {
+            const td = el('td', text);
+            td.dataset.label = labels[i + 1];
+            tr.append(td);
+          });
+        }
+        detail();
+      }
+      function detail() {
+        const table = $('rows'),
+          entries = Object.entries(studies[key].series);
+        table.replaceChildren();
+        table.style.setProperty('--arms', String(entries.length));
+        const body = heading(table, ['题目', ...entries.map(([id]) => titles[id])]);
+        const g = $('group').value,
+          f = $('filter').value;
+        tasks.forEach((task, i) => {
+          if (g !== 'all' && g !== task.group) return;
+          const states = entries.map(([, rows]) => rows[i]);
+          const has = (v) => states.some((r) => r.verdict === v);
+          if (
+            (f === 'diff' && !(has('pass') && has('fail'))) ||
+            (f === 'miss' && !has('unscored')) ||
+            (f === 'fail' && !has('fail')) ||
+            (f === 'abstain' && !states.some((r) => r.abstained))
+          )
+            return;
+          const tr = body.insertRow();
+          const name = el('th', task.name, 'case');
+          name.scope = 'row';
+          name.append(el('small', String(i + 1).padStart(2, '0') + ' / ' + task.id));
+          tr.append(name);
+          for (const [role, rows] of entries) {
+            const r = rows[i],
+              td = el('td', undefined, 'result');
+            td.dataset.arm = titles[role];
+            td.append(
+              el(
+                'strong',
+                verdicts[r.verdict],
+                r.verdict === 'pass' ? 'ok' : r.verdict === 'fail' ? 'bad' : ''
+              ),
+              el('small', seconds(r.latencyMs))
+            );
+            const hints = [];
+            if (r.abstained) hints.push('弃权');
+            if (r.verdict === 'unscored')
+              hints.push(
+                r.status === 'missing' ? (local ? '暂无结果' : '未执行') : r.status === 'timeout' ? '超时' : '未取回'
+              );
+            if (r.verdict === 'fail')
+              for (const [k, v] of Object.entries({
+                value: '结果',
+                basis: '推导',
+                references: '引用'
+              }))
+                if (!r[k]) hints.push(v);
+            if (hints.length) td.append(el('span', hints.join(' · '), 'criteria'));
+            tr.append(td);
+          }
+        });
+        $('count').textContent = body.rows.length + ' / ' + tasks.length;
+        if (!body.rows.length) {
+          const td = body.insertRow().insertCell();
+          td.colSpan = entries.length + 1;
+          td.textContent = '没有符合条件的题目，请调整筛选。';
+        }
+      }
+      document.querySelectorAll('[data-study]').forEach(
+        (button) =>
+          (button.onclick = () => {
+            key = button.dataset.study;
+            document
+              .querySelectorAll('[data-study]')
+              .forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+            $('group').value = $('filter').value = 'all';
+            render();
+          })
+      );
+      $('group').onchange = $('filter').onchange = detail;
+      $('print').onclick = () => window.print();
+      render();
+    </script>
+  </body>
+</html>

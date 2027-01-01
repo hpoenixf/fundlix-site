@@ -113,7 +113,7 @@ export const copy = {
         'Open result.md for the criteria and verdicts, or result.json for machine-readable output, in the result directory printed by the command. These are synthetic answers. Even ten passes tell you nothing about whether an actual model ran or gave sound financial advice.',
       github: 'Open Fundlix Eval on GitHub',
       cases: 'Read the ten questions and rubrics',
-      liveTitle: 'A real run is a different kind of evidence',
+      liveTitle: 'Model runs and LLM Judge',
       steps: [
         'Before submitting, freeze the case, rubric version and exact question bytes. Run each case through your own authorized Fundlix CLI and keep the original run report private.',
         'Import the saved reports into Fundlix Eval. Missing, failed and pending answers stay unscored and remain in the denominator. Never infer model use or cost from the answer or score alone.',
@@ -122,7 +122,7 @@ export const copy = {
       realGuide: 'See how to score saved CLI reports',
       unavailableTitle: 'Not offered on this site',
       unavailable:
-        'This page does not run your model, accept uploads or present a live leaderboard. The released rule scorer does not call a model. The public source can import external judgments; the development branch also offers an optional semantic Judge workflow that requires existing host authorization and separate live qualification. This site does not host model judging or a human adjudication queue. The scoring rules check regressions, not investment suitability.',
+        'This page does not run your model, accept uploads or present a live leaderboard. The released rule scorer does not call a model. The public source can import external judgments; Eval 0.9.0 includes an optional semantic Judge workflow that requires existing host authorization and separate live qualification. This site does not host model judging or a human adjudication queue. The scoring rules check regressions, not investment suitability.',
       companionTitle: 'Build, run, and verify',
       companion:
         'Fundlix Data preserves sources. Fundlix turns research into reports, Eval checks saved answers, and Suite records how a change was verified.',
@@ -364,7 +364,7 @@ export const copy = {
         '命令会打印结果目录。打开 result.md 看每题按什么规则得分，也可读 result.json 做对比。就算十题全过，也只说明这份合成样例过了规则，不能证明真实模型跑过或给出了可靠的理财判断。',
       github: '在 GitHub 查看 Fundlix Eval',
       cases: '查看十道样题与评分规则',
-      liveTitle: '真测从保留原答开始',
+      liveTitle: '真实模型测评与 LLM Judge',
       steps: [
         '发题前，先固定题目、评分规则版本和问题原文。经自己授权的 Fundlix CLI 逐题真跑，原始报告留在本机。',
         '把保存的报告交给 Fundlix Eval。缺失、失败、等待中的题仍留在总数里，标为未评分，不记 0 分。有没有实际调用、用了多少，都不能从答复或分数推算。',
@@ -373,7 +373,7 @@ export const copy = {
       realGuide: '查看如何给已有 CLI 报告评分',
       unavailableTitle: '目前没有上线什么？',
       unavailable:
-        '本站不代跑模型，不收报告上传，也没有实时排行榜。正式发行的规则评分器不调用模型。公开源码可独立导入外部评判；开发分支另有可选的语义评审流程（Judge），实际调用需要既有宿主授权，真实运行资格须独立验收。本站不提供托管模型判分或在线人工复核队列。规则用于发现回归，不判断投资建议是否适合某个人。',
+        '本站不代跑模型，不收报告上传，也没有实时排行榜。正式发行的规则评分器不调用模型。公开源码可独立导入外部评判；Eval 0.9.0 提供可选的语义评审流程（Judge），实际调用需要既有宿主授权，真实运行资格须独立验收。本站不提供托管模型判分或在线人工复核队列。规则用于发现回归，不判断投资建议是否适合某个人。',
       companionTitle: '从数据出处到工程验收',
       companion:
         'Fundlix Data 保留数据出处，Fundlix 生成研究报告，Eval 核对保存的回答，Suite 记录工程改动的规格和验证过程。',

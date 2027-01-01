@@ -1,3 +1,4 @@
+import { workbenchFiles } from './eval-workbench.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { lstatSync, readFileSync, readdirSync } from 'node:fs';
@@ -17,7 +18,7 @@ execFileSync(process.execPath, [build, '--check'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--test', ...['sync-package-versions.test.mjs', 'local-address.test.mjs', 'household-trial.test.mjs', 'analytics.test.mjs'].map(name => fileURLToPath(new URL(name, import.meta.url)))], { stdio: 'inherit' });
 const base = 'https://hpoenixf.com/fundlix/';
 const zh = 'zh-CN/';
-const files = [...developerPublicFiles.filter(path=>!path.endsWith('index.html')), 'llms.txt', 'analytics.js', 'calculators.js', 'local-address.js', 'assets/fundlix-logo.svg', 'assets/xiaoling.png', 'assets/xiaoling-128.png', 'docs.css', 'sitemap.xml', 'overview.txt', zh + 'overview.txt'];
+const files = [...workbenchFiles, ...developerPublicFiles.filter(path=>!path.endsWith('index.html')), 'llms.txt', 'analytics.js', 'calculators.js', 'local-address.js', 'assets/fundlix-logo.svg', 'assets/xiaoling.png', 'assets/xiaoling-128.png', 'docs.css', 'sitemap.xml', 'overview.txt', zh + 'overview.txt'];
 const pages = [...slugs,...developerRoutes].flatMap((slug) => [slug, zh + slug]);
 const expectedFiles = [...files, ...pages.map((p) => p + 'index.html')].sort();
 function actualFiles(path = '') {
@@ -420,10 +421,15 @@ for (const prefix of ['', zh]) {
   assert.ok(evalHtml.includes('href="https://github.com/hpoenixf/fundlix-eval"'), evalPage + ' public Eval');
   for (const id of ['offline-demo', 'real-runs', 'not-live', 'companions'])
     assert.ok(evalHtml.includes('id="' + id + '"'), evalPage + ' status boundary: ' + id);
+  for (const path of ['eval/workbench/', 'eval/workbench/comparison.html'])
+    assert.ok(hasLink(evalHtml, evalPage, base + path), evalPage + ' missing ' + path);
+  for (const cmd of ['agents doctor', 'judge prompt'])
+    assert.ok(evalHtml.includes('@fundlix/eval@' + packages.eval + ' fundlix-eval ' + cmd));
+  assert.ok(evalHtml.includes('href="#real-runs"'));
   const evalBoundary = evalHtml.split('id="not-live"')[1].split('</section>')[0];
   for (const distinction of prefix
-    ? ['正式发行的规则评分器不调用模型', '公开源码可独立导入外部评判', '开发分支', '既有宿主授权', '真实运行资格须独立验收', '本站不提供托管模型判分']
-    : ['released rule scorer does not call a model', 'public source can import external judgments', 'development branch', 'existing host authorization', 'separate live qualification', 'This site does not host model judging'])
+    ? ['正式发行的规则评分器不调用模型', '公开源码可独立导入外部评判', 'Eval 0.9.0', '既有宿主授权', '真实运行资格须独立验收', '本站不提供托管模型判分']
+    : ['released rule scorer does not call a model', 'public source can import external judgments', 'Eval 0.9.0', 'existing host authorization', 'separate live qualification', 'This site does not host model judging'])
     assert.ok(evalBoundary.includes(distinction), evalPage + ' separate Judge capability boundary: ' + distinction);
   assert.ok(
     hasLink(evalHtml, evalPage, base + suitePage),
