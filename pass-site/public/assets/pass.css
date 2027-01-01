@@ -47,3 +47,12 @@
 .site-star .star-compact{display:none}
 @media(max-width:670px){.header-inner .site-star .star-wide{display:none}.header-inner .site-star .star-compact{display:inline}.header-inner .site-star{padding:5px 8px;font-size:13px}.header-inner{gap:7px}.header-inner .brand{gap:7px;min-width:0}.header-inner .brand-name{font-size:19px}.header-inner .brand img{width:32px;height:32px}.header-inner .language{padding-left:0;border-left:0;font-size:12px}}
 @media(max-width:350px){.header-inner{gap:5px}.header-inner .brand-name{font-size:17px}.header-inner .brand img{width:29px;height:29px}}
+
+/* Published plugin entry cards: reuse the existing responsive card grid. */
+.plugin-section{background:var(--paper);border-bottom:1px solid var(--line)}
+.plugin-section .section-heading h2{margin-top:9px}
+.plugin-section .scene-card{background:#fff}
+.plugin-section .scene-demo .button{width:100%;font-size:14px;white-space:normal;text-align:center}
+.plugin-section .plugin-links{margin-top:12px;text-align:center;font-weight:650}
+.plugin-section .plugin-links a,.plugin-section .guardrail a{color:var(--leaf);text-decoration:underline;text-underline-offset:.18em}
+.plugin-section .guardrail{display:block;max-width:75ch}
