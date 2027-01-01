@@ -85,8 +85,8 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 
 ## 简体中文：产品与精选文章
 
-- [首页](https://hpoenixf.com/fundlix/zh-CN/): 暂停储蓄几个月，备用金还够吗？用自己的数字试算，也能核对基金重叠与退休方案。每个结果都有可核对的依据。
-- [Fundlix Agent](https://hpoenixf.com/fundlix/zh-CN/product/): 核对公开基金披露与合成财报算例，继续体验备用金和退休试算。浏览示例无需登录或配置密钥。
+- [首页](https://hpoenixf.com/fundlix/zh-CN/): 填上手头的现金和每月收支，算算备用金够用几个月。还可以比较两只收益相同的基金，看看哪只跌得更深，或算算晚两年退休会差多少钱。
+- [Fundlix Agent](https://hpoenixf.com/fundlix/zh-CN/product/): 打开基金披露原文，看看管理费和托管费分别怎么算。也可以用虚构的财报练习看数字，或试算备用金和退休开支。看示例无需登录或配置密钥。
 - [产品文章](https://hpoenixf.com/fundlix/zh-CN/learn/): 从一笔投资、一段职业空档和一份账单出发，读懂 Fundlix 与 Pass 背后的知识。
 - [在线理财计算器](https://hpoenixf.com/fundlix/zh-CN/calculators/): 计算定投、复利、XIRR、亏损回本、基金费用与持仓重合度，估算备用金、退休缺口和财务自由目标。每个工具都有算例和使用指南。无需登录，输入只在浏览器中处理。
 - [家庭应急备用金计算器](https://hpoenixf.com/fundlix/zh-CN/calculators/emergency-fund/): 从存款中扣除已经有用途的钱，再按每月净支出计算能维持几个整月，以及离目标还差多少钱。
@@ -122,19 +122,19 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 - [账户涨了 3%，东西贵了 5%，为什么财富反而少了？](https://hpoenixf.com/fundlix/zh-CN/learn/real-purchasing-power/): 用同一笔钱比较名义收益率与实际购买力，再把家庭消费结构和未来支出放进财富计划。
 - [研发中心](https://hpoenixf.com/fundlix/zh-CN/engineering/): 为可信 Agent 工程提供独立的数据、评测、研发工作流与部署能力。
 - [开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/): 查阅各 Fundlix 项目的已发行 API、确切架构文档与明确标识的源码预览。
-- [Fundlix Data](https://hpoenixf.com/fundlix/zh-CN/data/): 从基金净值到海外利率，按来源、日期和单位核对每条记录。支持双源比较，历史复盘只使用当时已披露的数据。
-- [Fundlix Eval](https://hpoenixf.com/fundlix/zh-CN/eval/): 用同一组金融问题比较不同 Agent 和模型。保留原答、评分依据和失败记录，换一套规则也能复评。
-- [Fundlix Suite](https://hpoenixf.com/fundlix/zh-CN/suite/): 给和 AI 一起写代码的开发者。动手前看谁在改同一文件，发版时核对实际运行的版本，出故障后判断能否接着做。可以独立使用，无需安装 Fundlix。
-- [立即体验](https://hpoenixf.com/fundlix/zh-CN/try/): 先在浏览器试算自己的备用金，再看基金与养老示例。无需安装、登录或模型密钥；想在本机继续研究时再了解安装方式。
+- [Fundlix Data](https://hpoenixf.com/fundlix/zh-CN/data/): 净值日期和披露日期可能相差一天。用 Fundlix Data 对照两个来源，核对日期和单位。复盘时，只看当时已经披露的数据。
+- [Fundlix Eval](https://hpoenixf.com/fundlix/zh-CN/eval/): 让不同的 Agent 和模型做同一套金融题，逐题看哪里答对、哪里出错。保留原始回答和评分依据，换了规则也能重新打分。
+- [Fundlix Suite](https://hpoenixf.com/fundlix/zh-CN/suite/): 用 Fundlix Suite 查谁正在改这个文件、交接时还缺什么。发版后能核对实际运行的版本，遇到故障也能查上次做到哪一步。无需安装 Fundlix。
+- [立即体验](https://hpoenixf.com/fundlix/zh-CN/try/): 手边有每月收支，就能在浏览器里算算备用金。不想填数字？直接看基金和退休示例。无需安装、登录或配置模型密钥。
 - [技术文章](https://hpoenixf.com/fundlix/zh-CN/reading/): 精选与产品最相关的工程文章，解释报告背后的实现。完整教程仍放在独立技术站。
-- [路线图](https://hpoenixf.com/fundlix/zh-CN/roadmap/): 我们想帮助用户说清钱、时间和人生选择怎样彼此影响。这里区分当前可用、试点和后续规划。
+- [路线图](https://hpoenixf.com/fundlix/zh-CN/roadmap/): 当初为什么想晚两年退休？哪些数字变了，值得重新算一遍？这里列出了现在能用的功能、正在试用的功能和接下来的计划。
 - [Fundlix agent 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/agent/)
 - [Fundlix data 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/data/)
 - [Fundlix eval 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/eval/)
 - [Fundlix suite 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/suite/)
 - [Fundlix pass 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/pass/)
 - [Fundlix devops 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/devops/)
-- [Fundlix Pass](https://fundlix.net/pass/): 用 DSH、Codex 或 OpenCode 插件，把一条本地记忆分享给你选中的会话。通用资料工具的 npm 实验预览已发布（0.1.0-alpha.2），仅限合成数据，支持手工选取记忆并导出简报；非稳定生产版。
+- [Fundlix Pass](https://fundlix.net/pass/): 喜欢简短的回答？把“先给结论，再解释原因”存在本机。用 DSH、Codex 或 OpenCode 插件时，你可以在终端确认，只把这一条分享给选中的会话。通用资料工具的 npm 实验预览已发布（0.1.0-alpha.2），仅限合成数据，支持手工选取记忆并导出简报；非稳定生产版。
 - [纯文本概览](https://hpoenixf.com/fundlix/zh-CN/overview.txt)
 - [从第一次提问到重新打开](https://hpoenixf.com/fundlix-article/articles/open-etf-agent-verify-and-reopen-research)
 - [让模型、Agent 和服务各自升级](https://hpoenixf.com/fundlix-article/articles/agent-independent-evolution-panorama)

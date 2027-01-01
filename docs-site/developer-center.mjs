@@ -228,7 +228,7 @@ export function renderDeveloperCenter(lang,product='',data=contracts){
   const rel=to=>relative(from,to),home=zh?'zh-CN/':'';
   const canonical=origin+from;
   const title=product?catalog[product].title+' · '+t('Developer docs','开发者文档'):t('Developer documentation','开发者文档')+' · Fundlix';
-  const description=product?catalog[product].summary[Number(zh)]:t('Independent, versioned technical reference for the six Fundlix products.','六个 Fundlix 产品的独立版本化技术参考。');
+  const description=product?catalog[product].summary[Number(zh)]:t('Independent, versioned technical reference for the six Fundlix products.','先选产品，再按手头的版本查安装方法、命令和接口。');
   const tab=(key)=>'<a href="'+esc(rel(developerPath(lang,key)))+'"'+(product===key?' aria-current="page"':'')+'>'+esc(shortName(key))+'</a>';
   const tabs='<nav class="product-tabs" aria-label="'+t('Product documentation','产品文档')+'">'+developerProducts.map(tab).join('')+'</nav>';
   const note=t('Published contracts are release-bound. Source previews are labeled; examples are documentation, not a live service.','发行契约绑定确切版本；源码预览单独标识。示例是文档，不是线上服务。');

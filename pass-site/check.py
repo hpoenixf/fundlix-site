@@ -24,7 +24,7 @@ PACKAGE_LINKS = {
     "https://www.npmjs.com/package/@fundlix/pass-plugins/v/1.2.2",
     "https://www.npmjs.com/package/@fundlix/pass/v/0.1.0-alpha.2",
 }
-PATHS = {"index.html", "en/index.html", "demo/index.html", "assets/architecture-en.svg",
+PATHS = {"index.html", "en/index.html", "demo/index.html", "first-share/index.html", "assets/architecture-en.svg",
          "assets/architecture-zh.svg", "assets/icons.svg", "assets/pass-mark.svg",
          "assets/pass.css", "sitemap.xml"}
 
@@ -158,6 +158,25 @@ def check():
                     assert not key.lower().startswith("on")
                     if key.split("}")[-1] == "href":
                         assert value.startswith("#")
+    assert (PUBLIC / "index.html").read_text().count('href="first-share/"') == 2
+    guide = Page()
+    guide.feed((PUBLIC / "first-share/index.html").read_text())
+    assert [(a["lang"]) for t, a in guide.tags if t == "html"] == ["zh-CN"]
+    assert [a["href"] for t, a in guide.tags if a.get("rel") == "canonical"] == [BASE+"first-share/"]
+    assert not any(t == "script" for t, a in guide.tags)
+    for phrase in ("虚构记录", "已有库请跳过", "SHARE", "/pass clear", "服务商", "pass_clear"):
+        assert phrase in " ".join(guide.texts)
+    for tag, attrs in guide.tags:
+        for key in ("src", "href"):
+            if key not in attrs:
+                continue
+            value = attrs[key]
+            if value.startswith("#"):
+                assert value[1:] in guide.ids
+            else:
+                assert value in {"../", "../#integrations", "../demo/", "../assets/pass.css",
+                                 "../assets/pass-mark.svg", BASE+"first-share/", HOST_LINKS["zh-CN"],
+                                 "https://fundlix.net/article/articles/pass-shared-memory-three-hosts"}, value
     demo = (PUBLIC / "demo/index.html").read_text()
     assert '<link rel="canonical" href="' + BASE + 'demo/">' in demo
     for label in ("一条记忆，三个宿主", "One memory, three hosts", "72a4ce3", "DSH", "Codex", "OpenCode"):
@@ -167,10 +186,11 @@ def check():
     assert not re.search(r"@import\b|url\(\s*['\"]?(?:https?:|//)", css, re.I)
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
     sitemap = ET.parse(PUBLIC / "sitemap.xml").getroot()
-    assert [node.find("s:loc", ns).text for node in sitemap.findall("s:url", ns)] == [BASE, BASE+"en/"]
+    assert [node.find("s:loc", ns).text for node in sitemap.findall("s:url", ns)] == [BASE, BASE+"en/", BASE+"first-share/"]
     for node in sitemap.findall("s:url", ns):
-        assert {link.attrib["hreflang"]: link.attrib["href"] for link in node.findall("x:link", ns)} == locales
-    print("Pass: 9 exact public files, bilingual event replay, 2 canonical language routes, reciprocal discovery, local assets and synthetic-only scope verified")
+        expected = ({"zh-CN": BASE+"first-share/"} if node.find("s:loc", ns).text == BASE+"first-share/" else locales)
+        assert {link.attrib["hreflang"]: link.attrib["href"] for link in node.findall("x:link", ns)} == expected
+    print("Pass: 10 exact public files, Chinese walkthrough, bilingual event replay, 2 canonical language routes, reciprocal discovery, local assets and synthetic-only scope verified")
 
 
 if __name__ == "__main__":

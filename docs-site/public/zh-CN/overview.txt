@@ -1,6 +1,6 @@
-Fundlix · 你的家庭财富，算得明白
+Fundlix · 家里的钱，能撑多久？
 
-暂停储蓄几个月，备用金还够吗？用自己的数字试算，也能核对基金重叠与退休方案。每个结果都有可核对的依据。
+填上手头的现金和每月收支，算算备用金够用几个月。还可以比较两只收益相同的基金，看看哪只跌得更深，或算算晚两年退休会差多少钱。
 
 拿到报告，至少能做这三件事
 - 打开一次已完成的研究报告。
@@ -20,7 +20,7 @@ Fundlix · 你的家庭财富，算得明白
 
 Fundlix 产品矩阵
 Fundlix 默认集成 Data。数据、评测和研发工具都可以独立使用。
-Fundlix Pass · 用 DSH、Codex 或 OpenCode 插件，把一条本地记忆分享给你选中的会话。通用资料工具的 npm 实验预览已发布（0.1.0-alpha.2），仅限合成数据，支持手工选取记忆并导出简报；非稳定生产版。 https://fundlix.net/pass/
+Fundlix Pass · 喜欢简短的回答？把“先给结论，再解释原因”存在本机。用 DSH、Codex 或 OpenCode 插件时，你可以在终端确认，只把这一条分享给选中的会话。通用资料工具的 npm 实验预览已发布（0.1.0-alpha.2），仅限合成数据，支持手工选取记忆并导出简报；非稳定生产版。 https://fundlix.net/pass/
 技术产品: https://hpoenixf.com/fundlix/zh-CN/engineering/
 开发者文档: https://hpoenixf.com/fundlix/zh-CN/developers/
 

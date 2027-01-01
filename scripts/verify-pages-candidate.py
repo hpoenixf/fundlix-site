@@ -177,7 +177,7 @@ def verify_tar(tar_path, candidate):
         if lock["passPreview"] == "synthetic-public":
             approved_pass = {"assets/architecture-en.svg", "assets/architecture-zh.svg",
                              "assets/icons.svg", "assets/pass-mark.svg", "assets/pass.css",
-                             "demo/index.html", "en/index.html", "index.html", "sitemap.xml"}
+                             "demo/index.html", "en/index.html", "first-share/index.html", "index.html", "sitemap.xml"}
             require(lock["pass"]["repository"] == "hpoenixf/fundlix-pass" and
                     set(lock["pass"]["files"]) == approved_pass, "Unexpected Pass public lock")
             require(receipt["pass"]["repository"] == lock["pass"]["repository"],
