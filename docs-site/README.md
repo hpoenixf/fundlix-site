@@ -7,7 +7,8 @@ This directory owns the bilingual product introduction, trial and operator paths
 - The source build retains the existing legacy-compatible static representation; the single publisher projects canonical URLs and article links to the new domain. Old personal-blog paths are unaffected during cutover.
 - User products: the homepage and Agent/Pass introduction lead with real household questions and browser examples, with a single short engineering ecosystem entrance. The old home fragment IDs still point to that entrance.
 - Technology products: `/engineering/` and `/zh-CN/engineering/` introduce Data, Eval, Suite and DevOps as independent products. They link back to user products and forward to developer documentation. Existing Data/Eval/Suite detail pages remain available, including historical URLs and anchors; their navigation is now in the technology-product context.
-- Developer documentation: `/developers/` and `/zh-CN/developers/` are compact independent documentation indexes. Six product tabs open distinct static pages at `/developers/{agent,data,eval,suite,pass,devops}/` and their `/zh-CN/` peers. Agent contains two separate release channels (server and CLI); no seventh tab. Each page shows only that product's installation/initialization, API/CLI/MCP and architecture references. Language links retain the exact product route; tab navigation works with native links without JavaScript.
+- Developer documentation: `/developers/` and `/zh-CN/developers/` are compact independent documentation indexes. Seven documentation tabs open distinct static pages at `/developers/{agent,cli,data,eval,suite,pass,devops}/` and their `/zh-CN/` peers. Agent server and npm CLI have independent pages. Historic Agent CLI anchors resolve to links to the corresponding sections on the CLI page. Each page shows only that product's installation/initialization, API/CLI/MCP and architecture references. Language links retain the exact product route; tab navigation works with native links without JavaScript.
+- The developer index also supports package-first readers at `/developers/#npm-packages` (and its Chinese peer). Each npm package has a stable index anchor, one task, its exact registry version, and a direct link to its own guide. CLI is not the Agent server; DSH and Codex/OpenCode adapters do not share a quick start with the synthetic SDK. DevOps remains a source-only project.
 - The technical article library remains an independent reading experience. Product introductions do not duplicate its articles or developer API reference.
 
 
@@ -38,7 +39,7 @@ Change localized copy in content.mjs, interactive sections in showcase.mjs and s
 
 ## Versioned developer documentation
 
-The fourteen developer pages (two indexes and six localized product pages per language) and machine-readable `/developers/contracts.json`
+The sixteen developer pages (two indexes and seven localized reference pages per language) and machine-readable `/developers/contracts.json`
 are generated from `developer-contracts.json` and `developer-catalog.json`.
 The catalog defines public product identities, publication type, and the
 authoritative docs paths; the lock binds the exact source commit, tree and
@@ -136,7 +137,7 @@ The generated bilingual `/fundlix/llms.txt` is a Markdown-formatted plain-text d
 
 Both languages use native controls, inline SVG and the existing docs.css file. No third-party scripts, browser API keys or new public assets are needed.
 
-- Open the product and developer menus. Check keyboard navigation and Escape. At 390px use the Menu control to reach the three product/documentation surfaces; the six developer tabs are independently horizontally scrollable, while page content fits the viewport.
+- Open the product and developer menus. Check keyboard navigation and Escape. At 390px use the Menu control to reach the three product/documentation surfaces; the seven developer tabs are independently horizontally scrollable, while page content fits the viewport.
 - Switch the home chart between return and drawdown. Both paths finish at +20%. At the four checkpoints the largest declines are 10% and 20%. Open the data link to see the synthetic inputs.
 - Switch among the four scenarios and follow each link. The paused saving comparison reuses the CLI result in retirement.mjs. The chart and scenario previews illustrate examples. The Product page links to the recorded report walkthrough.
 - On Data, check the full catalog and the no-key, credentials and local filters (8, 3, 4 and 1 rows). Availability follows the [1.3.0 source guide](https://github.com/hpoenixf/fundlix-data/blob/v1.3.0/PROVIDERS.md).

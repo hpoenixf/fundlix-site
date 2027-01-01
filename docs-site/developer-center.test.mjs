@@ -20,8 +20,8 @@ test('release channels retain exact stable / source-preview identities',()=>{
   assert.match(data.products.pass.previewPackage.version,/^\d+\.\d+\.\d+-alpha\.\d+$/);
   assert.equal(data.products.devops.version,undefined);
   if(data.products.eval.version==='0.8.0')assert.deepEqual(data.products.eval.package.exports,['.','./core']);
-  assert.deepEqual(developerProducts,['agent','data','eval','suite','pass','devops']);
-  assert.equal(developerRoutes.length,6);
+  assert.deepEqual(developerProducts,['agent','cli','data','eval','suite','pass','devops']);
+  assert.equal(developerRoutes.length,7);
 });
 test('contract validation rejects unsupported package, guide, code and immutable identities',()=>{
   const alter=fn=>{const x=structuredClone(contracts);fn(x.products);assert.throws(()=>validateContracts(x));};
@@ -42,14 +42,14 @@ test('contract validation rejects unsupported package, guide, code and immutable
   if(contracts.products.pass.previewPackage.version===catalog.pass.reviewedPreview.version)alter(p=>p.pass.previewPackage.sha256='0'.repeat(64));
   alter(p=>p.eval.guides[0].path='other.md');alter(p=>p.data.package.apiDeclarations[0].path='private.d.ts');
 });
-test('six static tabs; compact index never concatenates APIs; old anchors retained',()=>{
+test('seven static tabs; compact index never concatenates APIs; old anchors retained',()=>{
   for(const lang of ['en','zh']){
     const html=renderDeveloperCenter(lang);
     for(const key of developerProducts)assert.ok(html.includes('id="developer-'+key+'"'));
     assert.ok(html.includes('id="developer-cli"'));
-    assert.doesNotMatch(html,/<pre>|class="doc-channel"|@fundlix\//);
+    assert.doesNotMatch(html,/<pre>|class="doc-channel"/);
     const tabs=html.split('class="product-tabs"')[1].split('</nav>')[0];
-    assert.equal((tabs.match(/<a /g)??[]).length,6);
+    assert.equal((tabs.match(/<a /g)??[]).length,7);
     for(const key of developerProducts)assert.ok(tabs.includes('href="'+key+'/"'));
   }
 });
@@ -60,10 +60,10 @@ test('every direct product route has one active tab, same product locale, guides
     assert.ok(html.includes('href="'+base+developerPath(lang,product)+'"'));
     assert.ok(html.includes('href="'+base+peer+'"'));
     const tabs=html.split('class="product-tabs"')[1].split('</nav>')[0];
-    assert.equal((tabs.match(/<a /g)??[]).length,6);
+    assert.equal((tabs.match(/<a /g)??[]).length,7);
     assert.equal((tabs.match(/aria-current="page"/g)??[]).length,1);
     assert.match(tabs,/<a href="\.\/" aria-current="page">/);
-    const keys=product==='agent'?['agent','cli']:[product];
+    const keys=[product];
     // A single-channel page identifies the product and release once before the guide.
     const main=html.split('<main')[1].split('</main>')[0];
     const summary=esc(catalog[product].summary[Number(lang==='zh')]);
@@ -88,7 +88,7 @@ test('every direct product route has one active tab, same product locale, guides
         assert.ok(html.includes(label));
       }
     }
-    for(const other of Object.keys(catalog).filter(k=>!keys.includes(k)))assert.doesNotMatch(html,new RegExp('id="developer-'+other+'(?:-start|-api|-architecture)?"'));
+    for(const other of Object.keys(catalog).filter(k=>!keys.includes(k)&&!(product==='agent'&&k==='cli')))assert.doesNotMatch(html,new RegExp('id="developer-'+other+'(?:-start|-api|-architecture)?"'));
     assert.match(html,new RegExp('class="site-star" href="https://github.com/'+catalog[product].repository+'"'))
   }
 });
@@ -161,7 +161,7 @@ test('source release and preview quickstarts acquire exact pinned sources before
     assert.doesNotMatch(start,/git checkout (main|master|latest)/);
     if(key!=='pass')assert.doesNotMatch(start,/npm install/);
     if(key==='agent'){
-      const cli=html.split('id="developer-cli-start"')[1].split('id="developer-cli-api"')[0];
+      const cli=renderDeveloperCenter(lang,'cli').split('id="developer-cli-start"')[1].split('id="developer-cli-api"')[0];
       assert.doesNotMatch(cli,/git clone|git checkout/);
       assert.ok(cli.includes(esc(contracts.products.cli.guides[0].commands[0])));
     }
@@ -250,5 +250,48 @@ test('developer language link preserves only existing reciprocal declared sectio
       // A matching navigation string without a corresponding section must not be copied.
       document.getElementById=()=>null;window.location.hash=anchors[0];update();assert.equal(href,original);
     }
+  }
+});
+
+test('seven distinct package guides reachable from engineering in both languages',()=>{
+  for(const lang of ['en','zh']){
+    assert.ok(renderEngineeringCenter(lang).includes('href="../developers/#npm-packages"'));
+    const html=renderDeveloperCenter(lang);
+    const shelf=html.match(/<section id="npm-packages"[^>]*>([\s\S]*?)<\/section>/)[1], links=new Set();
+    for(const key of ['cli','data','eval','suite','dsh-pass','pass-plugins','pass']){
+      const item=shelf.match(new RegExp('<article class="doc-card" id="npm-'+key+'">([\\s\\S]*?)</article>'))[1];
+      const [guide,npm]=[...item.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]);
+      const version=contracts.products[key]?.version??contracts.products[key]?.previewPackage?.version??catalog.pass.pluginVersion;
+      assert.equal(npm,'https://www.npmjs.com/package/@fundlix/'+key+'/v/'+version);
+      if(!guide.startsWith('https:')){
+        const [page,anchor]=guide.split('/#');
+        assert.ok(renderDeveloperCenter(lang,page).includes('id="'+anchor+'"'),guide);
+      }else{
+        if(key==='dsh-pass'){
+          const path=(lang==='zh'?'':'en/')+'dsh/';
+          assert.equal(guide,'https://fundlix.net/pass/'+path);
+          assert.ok(readFileSync(new URL('../pass-site/public/'+path+'index.html',import.meta.url),'utf8').includes('@fundlix/dsh-pass'));
+        }else assert.equal(guide,'https://github.com/'+catalog.pass.repository+'/blob/dsh-v'+version+'/docs/private-hosts.md');
+      }
+      links.add(guide);
+    }
+    assert.equal(links.size,7);
+    assert.ok(!shelf.includes('@fundlix/devops'));
+  }
+});
+
+test('CLI is an independent package page and historical Agent links still resolve',()=>{
+  for(const lang of ['en','zh']){
+    const agent=renderDeveloperCenter(lang,'agent'),cli=renderDeveloperCenter(lang,'cli');
+    assert.equal((agent.match(/class="doc-channel"/g)||[]).length,1);
+    for(const part of ['start','api','architecture']){
+      assert.ok(agent.includes('id="developer-cli-'+part+'"'));
+      assert.ok(agent.includes('href="../cli/#developer-cli-'+part+'"'));
+      assert.ok(cli.includes('id="developer-cli-'+part+'"'));
+    }
+    assert.ok(!agent.includes(esc(contracts.products.cli.guides[0].commands[0])));
+    assert.ok(cli.includes(esc(contracts.products.cli.guides[0].commands[0])));
+    assert.ok(cli.includes('href="'+base+developerPath(lang,'cli')+'"'));
+    assert.ok(cli.includes('@fundlix/cli'));
   }
 });

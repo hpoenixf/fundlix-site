@@ -61,6 +61,7 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 - [Articles](https://hpoenixf.com/fundlix/reading/): Selected engineering notes that explain the product behind the report. Full technical lessons stay on the separate engineering site.
 - [Roadmap](https://hpoenixf.com/fundlix/roadmap/): Our direction: help people explain how their money, time and life choices fit together. Here is what exists, what is in pilot and what is planned.
 - [Fundlix agent developer docs](https://hpoenixf.com/fundlix/developers/agent/)
+- [Fundlix cli developer docs](https://hpoenixf.com/fundlix/developers/cli/)
 - [Fundlix data developer docs](https://hpoenixf.com/fundlix/developers/data/)
 - [Fundlix eval developer docs](https://hpoenixf.com/fundlix/developers/eval/)
 - [Fundlix suite developer docs](https://hpoenixf.com/fundlix/developers/suite/)
@@ -129,6 +130,7 @@ The browser exercises use synthetic inputs unless marked as dated public disclos
 - [技术文章](https://hpoenixf.com/fundlix/zh-CN/reading/): 精选与产品最相关的工程文章，解释报告背后的实现。完整教程仍放在独立技术站。
 - [路线图](https://hpoenixf.com/fundlix/zh-CN/roadmap/): 当初为什么想晚两年退休？哪些数字变了，值得重新算一遍？这里列出了现在能用的功能、正在试用的功能和接下来的计划。
 - [Fundlix agent 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/agent/)
+- [Fundlix cli 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/cli/)
 - [Fundlix data 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/data/)
 - [Fundlix eval 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/eval/)
 - [Fundlix suite 开发者文档](https://hpoenixf.com/fundlix/zh-CN/developers/suite/)
