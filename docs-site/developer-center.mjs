@@ -101,7 +101,10 @@ export function validateContracts(data = contracts, configs = catalog, pins = ve
       assert.ok(declaration.names.length<=16 && declaration.names.every(name=>/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name)));
     }
     if (key in pins) assert.equal(row.version, pins[key], key + ': inconsistent product package pin');
-    if (key === 'cli') assert.match(row.candidateArtifactSha256, hex);
+    if (key === 'cli') {
+      assert.equal(pkg.evidence, 'verified-tarball');
+      assert.equal(row.candidateArtifactSha256, pkg.sha256, 'CLI candidate and npm archive differ');
+    }
   }
   return data;
 }

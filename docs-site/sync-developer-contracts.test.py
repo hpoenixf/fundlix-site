@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import tarfile
 import unittest
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("sync", HERE / "sync-developer-contracts.py")
@@ -29,6 +30,90 @@ def archive(manifest, members=None):
 
 
 class TestQualification(unittest.TestCase):
+    def test_cli_only_advances_after_matching_archive_and_official_consumer(self):
+        cfg = catalog["cli"]
+        before = copy.deepcopy(lock["products"]["cli"])
+        before["version"] = "1.0.0"
+        version, tag = "1.0.1", "npm-cli-v1.0.1"
+        release, source = "a" * 40, "b" * 40
+        manifest = {"name": "@fundlix/cli", "version": version, "bin": {"fundlix": "cli.mjs"}}
+        payload, sri = archive(manifest, {"package/cli.mjs": b"fixture"})
+        tar = "https://registry.npmjs.org/@fundlix/cli/-/cli-1.0.1.tgz"
+        meta = {**manifest, "repository": {"url": "git+https://github.com/hpoenixf/fundlix.git"},
+                "dist": {"tarball": tar, "integrity": sri}}
+        candidate = {"version": version, "source": source, "artifact": 7,
+                     "sha256": hashlib.sha256(payload).hexdigest()}
+        run = {"id": 42, "event": "push", "path": ".github/workflows/publish-cli.yml",
+               "head_branch": tag, "head_sha": release, "run_attempt": 1,
+               "repository": {"id": cfg["repositoryId"]}, "head_repository": {"id": cfg["repositoryId"]},
+               "status": "completed", "conclusion": "success"}
+        jobs = [{"name": name, "status": "completed", "conclusion": "success", "head_sha": release,
+                 "run_id": 42, "run_attempt": 1} for name in ("verify", "publish", "consumer")]
+        jobs[-1]["steps"] = [{"name": "Verify registry bytes and install anonymously", "conclusion": "success"}]
+        calls = []
+        runs = [{**run, "head_branch": "codex/cli-candidate-docs"}, run]
+        incomplete = False
+
+        def get(url):
+            calls.append(url)
+            if url == tar:
+                return payload
+            if url.startswith("https://registry.npmjs.org/"):
+                return json.dumps(meta).encode()
+            if url.endswith("/git/ref/tags/" + tag):
+                return json.dumps({"object": {"type": "commit", "sha": release}}).encode()
+            if url.endswith("/actions/runs?event=push&head_sha=" + release + "&per_page=30"):
+                return json.dumps({"total_count": len(runs), "workflow_runs": runs}).encode()
+            if url.endswith("/actions/runs/42/attempts/1/jobs?per_page=10"):
+                return json.dumps({"total_count": len(jobs) + int(incomplete), "jobs": jobs}).encode()
+            self.fail(url)
+
+        def qualify(previous=before):
+            bodies = {"packages/cli/version.mjs": b"export const version = '1.0.1';"}
+            with patch("builtins.print"), \
+                 patch.object(sync, "document", return_value=("f" * 40, json.dumps(candidate).encode())), \
+                 patch.object(sync, "source_record", return_value=({"commit": source}, bodies)):
+                return sync.qualify_npm("cli", cfg, previous, get, lambda *a: self.fail("duplicate install"))
+
+        row = qualify()
+        self.assertEqual(row["version"], version)
+        self.assertEqual(row["candidateArtifactSha256"], row["package"]["sha256"])
+        self.assertEqual(calls.count(tar), 1)
+        self.assertEqual(sum("/actions/" in u for u in calls), 2)
+        calls.clear()
+        self.assertEqual(qualify(row), row)
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(all("registry.npmjs.org" in u and not u.endswith(".tgz") for u in calls))
+        with self.assertRaisesRegex(ValueError, "CLI pin"):
+            qualify({**row, "candidateArtifactSha256": "0" * 64})
+        for change in ({"sha256": "0" * 64}, {"artifact": True}):
+            with self.subTest(change=change), patch.dict(candidate, change), self.assertRaisesRegex(ValueError, "CLI"):
+                qualify()
+        for target, change in [(run, {"conclusion": "failure"}), (run, {"status": "in_progress"}),
+                               (run, {"head_repository": {"id": 1}}), (run, {"run_attempt": 2}),
+                               (jobs[-1], {"conclusion": "skipped"}), (jobs[-1], {"run_id": 41}),
+                               (jobs[-1], {"head_sha": source}), (jobs[-1], {"steps": []}),
+                               (jobs[-1]["steps"][0], {"conclusion": "failure"})]:
+            with self.subTest(change=change), patch.dict(target, change):
+                self.assertEqual(qualify(), before)
+        steps = jobs[-1].pop("steps")
+        self.assertEqual(qualify(), before)
+        jobs[-1]["steps"] = steps
+        incomplete = True
+        self.assertEqual(qualify(), before)
+        incomplete = False
+        with patch.object(sync, "cli_consumer_ok", side_effect=TimeoutError):
+            self.assertEqual(qualify(), before)
+        self.assertEqual(qualify(), row)
+        jobs.append(dict(jobs[-1]))
+        self.assertEqual(qualify(), before)
+        jobs.pop()
+        runs.append(dict(run))
+        self.assertEqual(qualify(), before)
+        del runs[1:]
+        self.assertEqual(qualify(), before)
+        self.assertEqual(before["version"], "1.0.0")
+
     def test_exact_noop_eval_manifest_never_reads_main_or_downloads_tar(self):
         before = copy.deepcopy(lock["products"]["eval"])
         before["version"]="0.8.0"

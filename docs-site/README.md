@@ -69,8 +69,13 @@ metadata, verifies the actual tarball SRI, inspects archive declarations and
 files without unpacking, and ties the release to its immutable source/tag.
 Changed Data, Eval and Suite installation examples still pass the existing
 no-key cold consumer gate using those same verified bytes. No second
-download, model or external service is needed. The CLI release uses the
-publisher's source-candidate reference. Previews update only when the
+download, model or external service is needed. For a new CLI version, the
+archive SHA-256 must match the candidate on the exact npm release tag.
+The updater reuses that tag's successful verification, publication and
+anonymous install in `publish-cli.yml`. If the install is still pending or
+cannot be confirmed from a complete run, the CLI keeps its previous pin
+while other eligible products can advance. Unchanged CLI pins need no
+Actions lookup or download. Previews update only when the
 selected public contract files change. Missing evidence, incompatible package
 examples, a downgrade or a moved identity stop the update; the last
 published site remains unchanged. A future preview-to-release transition
