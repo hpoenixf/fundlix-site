@@ -58,6 +58,7 @@ How can I tell whether a monthly or annual subscription is cheaper?: https://hpo
 I repay debt and transfer money to an investment account. How much did I actually save?: https://hpoenixf.com/fundlix/learn/household-saving-rate/
 Which share class costs less: Class A or Class C?: https://hpoenixf.com/fundlix/learn/fund-share-class-costs/
 Only CNY 800 remains on my medical deductible. Why is the rest not fully reimbursed?: https://hpoenixf.com/fundlix/learn/medical-deductible/
+My account gained 3%, but prices rose 5%. Why did I become poorer in real terms?: https://hpoenixf.com/fundlix/learn/real-purchasing-power/
 Engineering center: https://hpoenixf.com/fundlix/engineering/
 Developer documentation: https://hpoenixf.com/fundlix/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/data/
