@@ -135,11 +135,12 @@
       "assets/architecture-zh.svg": "5d55dc775cd4d05d095f2203be9412b46e6934da30ff02b36c94782fe2052fc7",
       "assets/icons.svg": "b4af6e30f96d36d675d3b0a60bc8390ef2b3add86dddea29bd5ae1b13c23d7a9",
       "assets/pass-mark.svg": "0e85a56894a840f0d00a1840cb2a6cc59196b4e02b5b954e8b64a7b6130ba06d",
-      "assets/pass.css": "71bde2fc0ff4093e4c5f5068fc01593353dccc4e060645fc53acfae424bd2aa2",
+      "assets/pass.css": "96c09165b73edf9ffb7096e25a27fb37ed54c3b21919e5607844b3af98e92280",
       "demo/index.html": "1c4e539b92bc237d24c5e7c6a8fbcacd7493013b3513eb1b891fbed1f18fb19a",
       "en/index.html": "50c91466fd41d82293ebee5da4073405b88928cfca06c78183cb92d8e398146b",
-      "index.html": "86e12195e085e2133cdc5f181e31e4a0632afd357dadde6b7035257001f3cb3d",
-      "sitemap.xml": "3f852de0da9a97db7bb2eddce11812e7c43f31a9b5c85b54ab6646ed308720d0"
+      "first-share/index.html": "af265797b0f407b59072adc8b0fdf3a54aa1b8d2c1f3f5639ec108495a0af821",
+      "index.html": "c41e278ef04ce724923e6cb7a5e48ac1e53252c09d9b9a48289d294b49e3b78d",
+      "sitemap.xml": "d5f3d9ea27685665159071b5c5768342ec001ead4a9a5f318bb37c41b45c29e0"
     }
   }
 }

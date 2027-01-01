@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第一次分享记忆：带着旅行偏好，聊聊成都周末游 · Fundlix Pass</title>
+<meta name="description" content="用两条虚构记忆练习，在 DeepSeek Harness 中只分享旅行偏好。了解申请、确认、清除，以及换会话后哪些内容仍然可见。">
+<link rel="canonical" href="https://fundlix.net/pass/first-share/">
+<link rel="icon" href="../assets/pass-mark.svg">
+<link rel="stylesheet" href="../assets/pass.css">
+</head>
+<body class="first-share">
+<a class="skip" href="#main">跳到正文</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="../"><img src="../assets/pass-mark.svg" alt="" width="42" height="42"><span class="brand-name">Fundlix <span>Pass</span></span></a>
+<a href="../#integrations">选择插件 ↗</a>
+</div></header>
+<main id="main">
+<div class="trip-intro"><div class="shell">
+<div><p class="eyebrow">第一次分享记忆 · 旅行篇</p>
+<h1>去成都玩两天，<br>别把行程排太满。</h1>
+<p>上一次请 AI 排行程，它给你列了八个景点。你只想逛逛博物馆，找个茶馆坐一下午。下次再问之前，先把自己的旅行习惯告诉它。</p></div>
+<figure class="trip-ticket"><figcaption>周末计划 <span>成都 · 示例</span></figcaption>
+<svg class="use-art" viewBox="0 0 290 130" aria-hidden="true" style="background:#dff1e9"><g fill="none" stroke="#164e49" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="198" cy="33" r="17" fill="#ffbf66" stroke="none"/><path d="M33 89Q73 14 114 65Q152 14 189 66L218 92" fill="#88c5a4" stroke="none"/><path d="M30 99Q68 53 105 70Q125 53 180 80Q220 63 260 99" fill="#35927b" stroke="none"/><path d="M31 100H260" /><path d="M102 100Q155 71 169 100" fill="#fff4ce"/><path d="M130 115Q196 103 134 91" fill="none" stroke="#fffdf1" stroke-width="6"/><g fill="#fffaf1"><path d="M55 98V71H85V98ZM201 99V66H226V99Z"/><path d="M48 71Q63 69 70 57Q77 69 92 71ZM194 66Q208 63 214 52Q221 64 233 66Z" fill="#144f48"/><path d="M66 98V85H74V98M211 98V80H217V98"/></g><path d="M122 40C122 15 159 15 159 40Q159 51 141 70Q122 51 122 40Z" fill="#ffd48a"/><circle cx="140.5" cy="39" r="7" fill="#fffdf3"/></g></svg>
+<p><b>上午</b> 逛博物馆</p><p><b>下午</b> 找个茶馆，慢慢喝茶</p>
+</figure></div></div>
+<div class="trip-body">
+<p class="trip-note"><b>动手之前</b>　这里用 DeepSeek Harness Web 的标准模式举例。请先按<a href="https://github.com/hpoenixf/fundlix-pass/blob/dsh-v1.2.2/integrations/dsh/README.md">安装指南</a>装好插件，启用私人记忆功能。推荐在可信的单用户 Linux x64 电脑上操作。Apple Silicon 仅提供源码预览，请用临时主目录和虚构记录。<a href="#other">用 Codex 或 OpenCode？</a></p>
+<ol class="trip-steps">
+<li><h2>记下两句话</h2>
+<p>只要你愿意，一条记忆可以短到只有一句话。打开终端，第一次建库才需要运行 <samp>fundlix-dsh-memory init</samp>。已有库请跳过这一步。</p>
+<p>运行 <samp>fundlix-dsh-memory add</samp>，按提示输入第一句。再运行一次，输入第二句。口令和正文都在提示出现后输入，屏幕上不会显示。别把口令写进命令或对话里。</p>
+<div class="trip-notes"><blockquote><small>旅行偏好</small>我喜欢慢慢逛，一天最多去两个地方。</blockquote>
+<blockquote><small>学习进度</small>上次练英语，刚学到在咖啡馆点单。</blockquote></div>
+<p>这两句话分别加密保存在电脑里。下次想改旅行偏好，不用动那条英语笔记。</p></li>
+<li><h2>这次只选旅行偏好</h2>
+<p>在 DSH Web 的标准模式（standard）里打开一个新会话，发 <samp>/pass request</samp>。把它显示的分享命令复制到启动 DSH 的终端，3 分钟内运行。请求码只用来找到这次申请。</p>
+<p>选择旅行偏好，核对助手、会话指纹和完整原文。看见的是英语进度，或者窗口选错了？按 Ctrl+C 取消。全都对得上，再亲自在终端输入 <samp>SHARE</samp>。</p>
+<div class="trip-review"><small>终端确认示意 · 虚构记录</small><b>我喜欢慢慢逛，一天最多去两个地方。</b><span>确认分享　SHARE</span><span>取消　Ctrl+C</span></div></li>
+<li><h2>回到原来的窗口，问问周末去哪儿</h2>
+<p>发 <samp>/pass select</samp> 选用刚才批准的记忆，再发 <samp>/pass status</samp> 查看截止时间。现在可以接着聊了。</p>
+<blockquote class="trip-prompt">周六上午我想逛成都博物馆，剩下的时间怎么安排好？</blockquote>
+<p>授权从终端批准时算起，5 分钟内，标准模式可以在后续几轮附带这条偏好。英语进度不会随它一起发送。换一个会话，需要重新申请。</p>
+<p>如果助手还是列出一长串景点，先检查当前会话和模式。chat 和 minimal 默认不附带这段内容。即使显示已授权，也不能保证模型会采纳你的偏好。</p></li>
+<li><h2>聊完了，停止分享</h2>
+<p>发 <samp>/pass clear</samp>，再用 <samp>/pass status</samp> 确认。下次去别的城市，那句话还在本机，可以再选。</p>
+<details open><summary>为什么清除后，它还记得“一天两个地方”？</summary>
+<p>助手可能正在读这段对话的历史。清除会阻止插件继续附带记忆，已经发出的文字仍可能留在对话、日志或服务商那里。想从头聊，可以开个空白会话。</p></details>
+<details><summary>能把整段聊天搬到另一个助手吗？</summary>
+<p>Pass 只分享你主动保存和批准的文字。比如你可以写下“下次接着练怎么换燕麦奶”，留到下一次英语练习。整段对话不会自动迁移。</p></details>
+<details><summary>哪些内容不适合放进去？</summary>
+<p>只用不敏感、丢了也能重写的短句。不要放入真实行程、住址、证件、密码、财务资料或他人的隐私。插件尚无独立安全审计。</p></details></li>
+</ol>
+<aside class="trip-other" id="other"><h2>同一句话，换个助手怎么用？</h2>
+<p>在同一台电脑、同一用户和主目录下，三个插件共用一个库。已经保存的偏好不必再写，换个助手要重新批准。</p>
+<p><b>Codex CLI</b>　发 <samp>pass request</samp>，在终端确认后发 <samp>pass read CODE</samp>。用实际请求码替换 CODE。读取一次，授权就用完了。</p>
+<p><b>OpenCode 2.0.6</b>　调用 <samp>pass_request</samp>，在终端批准，再调用 <samp>pass_read</samp>。先允许打开提问工具，再确认把文字交给当前模型。两次都选“仅允许一次”才会发送。拒绝后还想撤销终端授权，用 <samp>pass_clear</samp>。</p>
+<a href="https://fundlix.net/article/articles/pass-shared-memory-three-hosts">查看安装和实操教程 ↗</a></aside>
+<div class="trip-actions"><a class="button primary" href="../#integrations">返回插件安装区</a><a href="../demo/">看三款助手的事件回放 →</a></div>
+</div>
+</main>
+</body></html>
