@@ -171,7 +171,9 @@ export function experiment(lang, c, root, revision) {
   ];
   return `<div class="intro"><div class="shell suite-intro">
     <div><div class="eyebrow">Fundlix Eval</div><h1>${titleBreak(title)}</h1><p>${desc}</p>
-    <div class="actions"><a class="button primary" href="#casebook">${t('探索公开题库','Explore the casebook')} →</a>
+    <div class="actions"><a class="button primary" href="${t('../../eval/workbench/', 'workbench/')}">${t('打开离线工作台','Open workbench (Chinese)')} →</a>
+    <a class="button" href="#real-runs">${t('真实模型测评与 Judge','Run models and Judge')}</a>
+    <a class="button" href="#casebook">${t('探索公开题库','Explore the casebook')} →</a>
     <a class="button" href="#offline-demo">${t('离线试用','Try it offline')}</a></div></div>
     <aside class="suite-snapshot"><small>${t('真实模型实验 · 30 道虚构金融任务','Model experiment · 30 fictional finance tasks')}</small>
     <h2>${t('多一个 Agent，值得吗？','Does a second agent pay off?')}</h2>

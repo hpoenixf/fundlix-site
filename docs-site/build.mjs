@@ -824,13 +824,17 @@ function pageContent(lang, i) {
   if (i === 5) {
     const e = c.evaluation;
     const cliGuide = isZh ? 'docs/cli.zh-CN.md' : 'docs/cli.md';
+    const guide = evalRepository + '/blob/v' + packages.eval + '/' + cliGuide + '#';
+    const workbench = isZh ? '../../eval/workbench/' : 'workbench/';
     const savedReports = isZh ? '直接评测-fundlix-cli-运行结果' : 'score-a-fundlix-cli-report';
     return [
       experiment(lang, c, evalRepository, evalRevision),
       casebook(lang, evalRepository, evalRevision) + pilotLimits(isZh) +
       section(
         e.demoTitle,
-        para(e.demoDetail) +
+        '<p>' + link(workbench, isZh ? '在浏览器里选题、冻结清单、给已保存的回答打分' : 'Select cases and score saved answers locally (Chinese)') +
+          ' · ' + link(workbench + 'comparison.html', isZh ? '查看金融研究横评' : 'Browse comparisons (Chinese)') + '</p>' +
+          para(e.demoDetail) +
           code(installPackage('eval') + '\nnpx fundlix-eval') +
           para(e.batch) + code('npx fundlix-eval batch demo demo-cli-batch') +
           para(e.results) + para(e.pilot) + code('npx fundlix-eval pilot demo') +
@@ -849,7 +853,15 @@ function pageContent(lang, i) {
       ) +
         section(
           e.liveTitle,
-          list(e.steps, 'protocol') +
+          para(isZh
+            ? '先在本机检查模型配置，再查看 Judge 的评审提示词。下面两条命令不会向模型发题。真实作答和语义评审可能分别计费，请先确认授权和预算。密钥只在本机或受信宿主配置。'
+            : 'Check local model settings and preview the Judge prompt. Neither command sends a question to a model. Answers and reviews may incur separate charges. Confirm authorization and budget first. Keep keys on your machine or trusted host.') +
+            code(['agents doctor', 'judge prompt'].map(cmd => 'npx --yes --package=@fundlix/eval@' + packages.eval + ' fundlix-eval ' + cmd).join('\n')) +
+            '<p class="actions">' +
+            link(guide + (isZh ? '采集新答卷' : 'optional-agent-comparisons'), isZh ? '采集模型回答' : 'Collect model answers', 'button') +
+            link(guide + (isZh ? '原答落盘后自动评可选' : 'observe-published-original-reports-as-they-arrive-optional'), isZh ? '跟踪本机报告进度' : 'Track local reports', 'button') +
+            link(guide + (isZh ? '可选语义评审独立参考' : 'optional-semantic-judge-advisory'), isZh ? '用 LLM Judge 复核' : 'Review with an LLM Judge', 'button') + '</p>' +
+            list(e.steps, 'protocol') +
             '<p>' + link(evalRepository + '/blob/' + evalRevision + '/' + cliGuide + '#' + savedReports, e.realGuide) + '</p>',
           'real-runs'
         ) +
