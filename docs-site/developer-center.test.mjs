@@ -26,7 +26,17 @@ test('release channels retain exact stable / source-preview identities',()=>{
 test('contract validation rejects unsupported package, guide, code and immutable identities',()=>{
   const alter=fn=>{const x=structuredClone(contracts);fn(x.products);assert.throws(()=>validateContracts(x));};
   alter(p=>p.eval.commit='main');alter(p=>p.eval.package.integrity='unknown');alter(p=>p.eval.package.tarball='https://other.invalid/eval.tgz');
-  alter(p=>p.pass.package={name:'@fundlix/pass'});alter(p=>p.pass.previewPackage.version='1.0.0');alter(p=>p.pass.previewPackage.channel='latest');alter(p=>p.pass.previewPackage.sha256='0'.repeat(64));alter(p=>delete p.data.documents['API.md']);alter(p=>p.data.version='unknown');
+  alter(p=>p.pass.package={name:'@fundlix/pass'});alter(p=>p.pass.previewPackage.version='1.0.0');alter(p=>p.pass.previewPackage.channel='latest');alter(p=>p.pass.previewPackage.sha256='not-a-sha256');alter(p=>delete p.data.documents['API.md']);alter(p=>p.data.version='unknown');
+  // The first preview has an additional immutable historical pin; later
+  // previews are byte-verified during qualification, not against that pin.
+  const initial=structuredClone(contracts);
+  const old=initial.products.pass, pin=catalog.pass.initialPreview;
+  old.commit=pin.sourceCommit;old.previewPackage.version=pin.version;
+  old.previewPackage.tarball='https://registry.npmjs.org/@fundlix/pass/-/pass-'+pin.version+'.tgz';
+  old.previewPackage.sha256=pin.sha256;
+  assert.doesNotThrow(()=>validateContracts(initial));
+  old.previewPackage.sha256='0'.repeat(64);
+  assert.throws(()=>validateContracts(initial));
   alter(p=>p.eval.guides[0].path='other.md');alter(p=>p.data.package.apiDeclarations[0].path='private.d.ts');
 });
 test('six static tabs; compact index never concatenates APIs; old anchors retained',()=>{
@@ -90,7 +100,18 @@ test('actual APIs and package pins appear only in their own product; Pass alpha 
   assert.ok(pass.includes('npm install --save-exact --ignore-scripts @fundlix/pass@'+contracts.products.pass.previewPackage.version));
   assert.match(pass,/experimental, not a stable production release/);
   assert.ok(pass.includes(contracts.products.pass.previewPackage.integrity));
-  assert.match(pass,/read_context\(\)/);assert.match(pass,/--synthetic --vault/);
+  assert.match(pass,/read_context\(\)/);
+  for(const guide of contracts.products.pass.guides)for(const cmd of guide.commands)assert.ok(pass.includes(esc(cmd)));
+  if(contracts.products.pass.previewPackage.version===catalog.pass.initialPreview.version)assert.match(pass,/--synthetic --vault/);
+  // A later preview's documentation may have a different, qualified source
+  // demo. Never require an obsolete initial-preview command on its page.
+  const later=structuredClone(contracts), row=later.products.pass;
+  row.commit='a'.repeat(40);row.previewPackage.version='99.0.0-alpha.2';
+  row.previewPackage.tarball='https://registry.npmjs.org/@fundlix/pass/-/pass-'+row.previewPackage.version+'.tgz';
+  row.guides[0].commands=['node examples/demo-startup-briefing.mjs'];
+  const laterHtml=renderDeveloperCenter('en','pass',later);
+  assert.match(laterHtml,/node examples\/demo-startup-briefing\.mjs/);
+  assert.doesNotMatch(laterHtml,/--synthetic --vault/);
   const ops=renderDeveloperCenter('en','devops');
   assert.doesNotMatch(ops,/npmjs\.com|registry\.npmjs\.org/);assert.match(ops,/export async function verifyArtifact/);
 });
