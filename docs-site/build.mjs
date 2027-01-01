@@ -99,7 +99,7 @@ const passRepository = 'https://github.com/hpoenixf/fundlix-pass';
 const passUrl = lang => 'https://fundlix.net/pass/' + (lang === 'zh' ? '' : 'en/');
 const passAlpha = validateContracts().products.pass.previewPackage.version;
 const passSummary = lang => lang === 'zh'
-  ? '用 DSH、Codex 或 OpenCode 插件，把一条本地记忆分享给你选中的会话。通用资料工具的 npm 实验预览已发布（'+passAlpha+'），仅限合成数据，支持手工选取记忆并导出简报；非稳定生产版。'
+  ? '喜欢简短的回答？把“先给结论，再解释原因”存在本机。用 DSH、Codex 或 OpenCode 插件时，你可以在终端确认，只把这一条分享给选中的会话。通用资料工具的 npm 实验预览已发布（'+passAlpha+'），仅限合成数据，支持手工选取记忆并导出简报；非稳定生产版。'
   : 'Share one local memory with a DSH, Codex or OpenCode session you choose. Public npm alpha preview '+passAlpha+' is synthetic-only, with manually selected memory briefings; not a stable production release.';
 const passCard = lang => section('Fundlix Pass',
   para(passSummary(lang)) + '<p class="actions">' + link(passUrl(lang), lang === 'zh' ? '查看 Pass 官网 →' : 'Explore the Pass website →', 'button') + '</p>', 'product-pass');
@@ -635,7 +635,7 @@ function pageContent(lang, i) {
       scenarios(lang, inner(2)) + toolLinks() + '<section class="section" id="availability">' +
         heading(isZh ? '现在能做什么，下一步做什么？' : 'What works now, and what comes next?') +
         cols([
-          card(isZh ? '现在就能用' : 'Available now', isZh ? '在浏览器试算现金、核对基金与养老样例。无需安装、账号或模型 Key。' : 'Calculate your cash buffer and inspect fund and retirement examples. No install, account or model key.', link(inner(2) + '#' + householdRoute, isZh ? '试算自己的数字 →' : 'Calculate your own numbers →')),
+          card(isZh ? '现在就能用' : 'Available now', isZh ? '打开浏览器就能算备用金、看基金和退休示例。无需安装、注册或配置模型密钥。' : 'Calculate your cash buffer and inspect fund and retirement examples. No install, account or model key.', link(inner(2) + '#' + householdRoute, isZh ? '试算自己的数字 →' : 'Calculate your own numbers →')),
           card(isZh ? '自行部署后使用' : 'Available with local setup', isZh ? '离线 CLI 可直接跑示例；Docker 工作台需启动本机服务；真实研究需有权使用的数据、模型和配置。提醒或邮件需实际配置，不默认保证持续服务。' : 'Run an offline CLI example, or start the Docker workspace locally. Live research needs authorized data and model settings. Reminders and mail need setup; continuous service is not automatic.', link(inner(2) + '#try', isZh ? '查看本机运行方式 →' : 'See local setup →')),
           card(isZh ? '后续规划' : 'Roadmap · not yet delivered', isZh ? '愿景是 24 小时 AI 私人家办。自动联动家庭目标、核对变动原因、下次回看同一份计划的完整闭环，仍属规划。' : 'Our vision is a 24/7 AI family office. A complete workflow that links household goals, explains changes and revisits the same plan next time is still on the roadmap.', link(inner(3), isZh ? '查看路线图 →' : 'See the roadmap →'))
         ], true) + '</section>' + passCard(lang) + section(isZh?'研发体系':'Engineering ecosystem',para(isZh?'Fundlix 还包含独立的数据、评测、研发与部署产品。投资研究和财富规划无需安装这些工具。':'Fundlix also includes independent data, evaluation, engineering and deployment products. Investment research and household planning do not require them.')+'<span id="ecosystem"></span><span id="eval-details"></span><span id="suite"></span><span id="devops"></span><span id="builder-path"></span><span id="builder-path-heading"></span><p class="actions">'+link(inner(9),isZh?'进入研发中心 →':'Explore the engineering center →','button')+'</p>','developer-tools') + community +

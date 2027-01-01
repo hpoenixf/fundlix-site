@@ -37,7 +37,7 @@
     ],
     "summary": [
       "Self-hosted research and household workspace. Application APIs are source-level, not a published SDK or hosted REST contract.",
-      "自托管研究与家庭财富工作台。应用 API 属于源码级接口，不是已发布 SDK 或托管 REST 契约。"
+      "在自己的电脑或服务器上运行研究与家庭财富工作台。应用 API 随源码提供，尚未作为 SDK 或托管 REST 服务发布。"
     ],
     "repositoryId": 1434437757,
     "excerpts": [
@@ -119,7 +119,7 @@
     ],
     "summary": [
       "Independent terminal client; its npm release does not imply a server release or a public SDK.",
-      "独立命令行客户端；npm 版本不等于服务端版本，也不代表公开 SDK。"
+      "在终端使用独立客户端。npm 版本只对应客户端，不能据此判断服务端版本或 SDK 发布情况。"
     ],
     "repositoryId": 1434437757,
     "excerpts": [
@@ -226,7 +226,7 @@
     ],
     "summary": [
       "Typed data interfaces, CLI and MCP for source/date/unit-aware queries; provider authorization remains separate.",
-      "带来源、日期与单位的数据接口、CLI 和 MCP；数据源授权独立管理。"
+      "通过接口、CLI 或 MCP 查数据，同时核对来源、日期和单位。使用各数据源仍需单独取得授权。"
     ],
     "repositoryId": 1502908557,
     "excerpts": [
@@ -322,7 +322,7 @@
     ],
     "summary": [
       "Evaluation and scoring with release-bound entry points. Development-only entry points are not stable APIs.",
-      "按已发行入口使用评测与评分；开发分支新增入口不代表稳定 API。"
+      "按已安装版本查找评测和评分命令。开发分支中新加的接口可能还会变。"
     ],
     "repositoryId": 1501940093,
     "excerpts": [
@@ -414,7 +414,7 @@
     ],
     "summary": [
       "Engineering evidence and module catalog through a CLI; not a runtime SDK or MCP server.",
-      "通过 CLI 使用研发证据和模块目录；不是运行时 SDK 或 MCP 服务。"
+      "用 CLI 浏览模块目录，检查评审和发布记录。项目不提供运行时 SDK 或 MCP 服务。"
     ],
     "repositoryId": 1436819866,
     "excerpts": [
@@ -516,7 +516,7 @@
     ],
     "summary": [
       "Install the local memory plugins for DSH, Codex or OpenCode. Use the separate SDK and MCP preview with synthetic data only.",
-      "安装 DSH、Codex 或 OpenCode 本地记忆插件。独立的 SDK 和 MCP 预览仅限合成数据。"
+      "为 DSH、Codex 或 OpenCode 安装插件，在终端确认要分享的那条记忆。独立的 SDK 和 MCP 预览仅限合成数据。"
     ],
     "repositoryId": 1511303979,
     "excerpts": [
@@ -605,7 +605,7 @@
     ],
     "summary": [
       "Source-level deployment and receipt contracts; private target configuration and credentials remain outside the public site.",
-      "源码级部署和回执契约；私有部署目标配置与凭据不进入公开站点。"
+      "对照源码查看部署要求和验收回执格式。公开站点不展示私有环境配置或凭据。"
     ],
     "repositoryId": 1508717599,
     "excerpts": [
