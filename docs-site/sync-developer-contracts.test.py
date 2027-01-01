@@ -167,6 +167,16 @@ class TestQualification(unittest.TestCase):
             sync.source_guides(cfg,{"README.md":b"no install command"},"0.8.0")
         self.assertEqual(sync.declaration_entries(b"export { readFund, type FundSource } from './fund.mts';\nexport function query(): string;"),["readFund","query"])
 
+    def test_pass_source_guide_tracks_current_demo_and_fails_closed(self):
+        cfg=catalog["pass"]
+        source=b"## Try it\n### Try the source demo\n```sh\nnode examples/demo-startup-briefing.mjs\n```\n### Install the published alpha\n"
+        self.assertEqual(sync.source_guides(cfg,{"README.md":source},"0.1.0-alpha.2"),
+                         [{"path":"README.md","commands":["node examples/demo-startup-briefing.mjs"]}])
+        with self.assertRaisesRegex(ValueError,"guide command moved"):
+            sync.source_guides(cfg,{"README.md":source.replace(b"demo-startup-briefing",b"unreviewed")},"0.1.0-alpha.2")
+        with self.assertRaisesRegex(ValueError,"guide section moved"):
+            sync.source_guides(cfg,{"README.md":source.replace(b"Try the source demo",b"Other section")},"0.1.0-alpha.2")
+
     def test_preview_no_change_is_idempotent(self):
         before=lock["products"]["devops"]
         def get(url):
