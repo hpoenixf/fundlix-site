@@ -62,9 +62,11 @@ export function validateContracts(data = contracts, configs = catalog, pins = ve
           assert.match(declaration.sha256,hex);
           assert.ok(declaration.names.length<=16 && declaration.names.every(name=>/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name)));
         }
-        if (pkg.version === cfg.initialPreview.version) {
-          assert.equal(row.commit,cfg.initialPreview.sourceCommit);
-          assert.equal(pkg.sha256,cfg.initialPreview.sha256);
+        assert.match(cfg.pluginVersion, stable);
+        const reviewed = [cfg.initialPreview, cfg.reviewedPreview].find(item => item.version === pkg.version);
+        if (reviewed) {
+          assert.equal(row.commit,reviewed.sourceCommit);
+          assert.equal(pkg.sha256,reviewed.sha256);
         }
       } else assert.equal(row.previewPackage, undefined);
       continue;
@@ -127,7 +129,7 @@ const relative=(from,to)=> {
   const path='../'.repeat(a.length)+(b.join('/')+(to.endsWith('/')&&b.length?'/':''))||'./';
   return path+(hash?'#'+hash:'');
 };
-const state=(row,lang)=>row.previewPackage?('npm '+row.previewPackage.version+' · '+(lang==='zh'?'实验预览':'preview')):row.kind==='preview'?(lang==='zh'?'源码预览':'Source preview'):
+const state=(row,lang)=>row.previewPackage?((lang==='zh'?'插件 ':'Plugins ')+catalog.pass.pluginVersion+' · SDK '+row.previewPackage.version):row.kind==='preview'?(lang==='zh'?'源码预览':'Source preview'):
   (row.kind==='npm'?'npm':'Server')+' '+row.version;
 const heading=(id,title,body)=>'<section class="doc-section" id="'+esc(id)+'"><h2>'+esc(title)+'</h2>'+body+'</section>';
 const card=(title,body)=>'<article class="doc-card"><h3>'+esc(title)+'</h3>'+body+'</article>';
@@ -160,21 +162,32 @@ function channelContent(lang,key,row,cfg,multi){
     p(t('Run in a new empty parent directory. This only downloads and checks out the pinned source.','在新建空目录中执行；仅下载并检出锁定的源码。'))+
     '<pre><code>'+esc(['git clone --no-checkout '+repo+'.git','cd '+cfg.repository.split('/')[1],
       'git checkout --detach '+row.commit].join(' && \\\n  '))+'</code></pre>'):'';
-  // The initial preview's exact packaged guide and public demo key were verified.
+  const pluginDocs=repo+'/blob/dsh-v'+cfg.pluginVersion+'/';
+  const plugins=key==='pass'?card(t('Share one memory with an assistant','给助手分享一条记忆')+' · '+cfg.pluginVersion,
+    p(t('On a trusted single-user Linux x64 machine, pick one plugin below. Use Node 24.24.0 for DSH. The private vault and plugin CLIs also run on Node 26.11.1 or later 26.x. DSH Web has separate requirements.',
+        '在可信的单用户 Linux x64 机器上，按宿主选择一个插件。DSH 推荐 Node 24.24.0。私人库和插件命令行也支持 Node 26.11.1 起的 26.x，DSH Web 有单独的版本要求。'))+
+    '<ul class="api-list"><li>'+a(pluginDocs+(zh?'integrations/dsh/README.md':'docs/dsh-first-session.en.md'), 'DSH Web ↗')+
+    ' · <code>@fundlix/dsh-pass@'+cfg.pluginVersion+'</code> '+esc(t('Approve in the terminal, then use /pass select in the same session.', '在终端批准后，回到原会话执行 /pass select。'))+'</li><li>'+
+    a(pluginDocs+'docs/private-hosts.md','Codex / OpenCode ↗')+' · <code>@fundlix/pass-plugins@'+cfg.pluginVersion+'</code> '+
+    esc(t('One read per grant. OpenCode 2.0.6 also requires one-time permission and confirmation in the Pass form.', '每次授权只读一次。OpenCode 2.0.6 还需在权限框选择仅允许一次，并在 Pass 表单确认。'))+'</li></ul>'+
+    '<p>'+a(pluginDocs+'docs/mac-desktop.md',t('Apple Silicon source preview ↗','Apple Silicon 源码预览 ↗'))+' · '+
+    esc(t('Use invented records in a temporary home on local APFS. Run setup from the installed plugin, then doctor and serve. After upgrading, stop the old service and repeat setup before restarting.',
+          '仅在本地 APFS 的临时主目录中使用虚构记录。安装插件后依次执行 setup、doctor 和 serve。升级时先停旧服务，重新运行 setup 后再启动。'))+'</p>'):'';
+  // Only show the briefing guide for reviewed SDK archives.
   // Do not inherit these version-specific facts if a different alpha is qualified.
-  const initialPassPreview=key==='pass'&&row.previewPackage?.version===cfg.initialPreview.version;
-  const briefingGuide=initialPassPreview?'<p>'+a(blob+'docs/records-and-sync.md#manual-cross-agent-startup-briefing',
+  const reviewedPassPreview=key==='pass'&&[cfg.initialPreview,cfg.reviewedPreview].some(item=>item.version===row.previewPackage?.version);
+  const briefingGuide=reviewedPassPreview?'<p>'+a(blob+'docs/records-and-sync.md#manual-cross-agent-startup-briefing',
     t('Manual synthetic memory briefing (JSON / Markdown) ↗','手工合成记忆简报（JSON / Markdown）↗'))+' · '+
     esc(t('Select reviewed current fixture records as shown in the guide; use','按指南选取已审阅的当前合成记忆，使用'))+' <code>./node_modules/.bin/fundlix-pass</code> '+
     esc(t('instead of the source CLI; no automatic sync or vendor connection.','替代源码 CLI，不会自动同步或连接其他 AI 助手。'))+'</p>':'';
-  const previewInstall=row.previewPackage?card(t('Install the published alpha','安装已发布的 alpha 预览'),
+  const previewInstall=row.previewPackage?card(t('Try the separate SDK and MCP preview','单独试用 SDK 和 MCP 预览'),
     p(t('Linux and Node 24.24.0, in a new fixture directory only. The npm next channel is experimental, not a stable production release. Do not enter real personal data or credentials.',
-      '在 Linux / Node 24.24.0 的新建合成数据目录中使用。npm next 是实验预览，不是稳定生产版；不要输入真实个人数据或凭据。')+(initialPassPreview?t(' The CLI/MCP demo key is publicly derivable and offers no real confidentiality.',' CLI/MCP 演示密钥公开可推导，无法保护真实资料。'):''))+
+      '在 Linux / Node 24.24.0 的新建合成数据目录中使用。npm next 是实验预览，不是稳定生产版；不要输入真实个人数据或凭据。')+(reviewedPassPreview?t(' The CLI/MCP demo key is publicly derivable and offers no real confidentiality.',' CLI/MCP 演示密钥公开可推导，无法保护真实资料。'):''))+
     '<pre><code>'+esc(['mkdir pass-preview && cd pass-preview','npm init -y',
       'npm install --save-exact --ignore-scripts @fundlix/pass@'+packageVersion,
       './node_modules/.bin/fundlix-pass --help'].join('\n'))+'</code></pre>'+briefingGuide):'';
   const guide=heading(prefix+'-start',t('Quick start & initialization','快速开始与初始化'),
-    previewInstall+checkout+row.guides.map((g,n)=>card(cfg.guides[n].label[Number(zh)],
+    plugins+previewInstall+checkout+row.guides.map((g,n)=>card(cfg.guides[n].label[Number(zh)],
       p(cfg.guides[n].note[Number(zh)])+'<pre><code>'+esc(g.commands.join('\n'))+'</code></pre>'+
       '<p>'+a(blob+g.path,t('Full versioned tutorial ↗','完整版本教程 ↗'))+'</p>')).join(''));
   const packageAPI=pkg?card(pkg.name,

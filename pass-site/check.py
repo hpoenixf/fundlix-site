@@ -13,18 +13,18 @@ BASE = "https://fundlix.net/pass/"
 REPO = "https://github.com/hpoenixf/fundlix-pass"
 SOURCE_UPDATE = REPO + "/commit/a4482a6488da876175314e793d73240cfdc574c9"
 HOST_LINKS = {
-    "zh-CN": "https://github.com/hpoenixf/fundlix-pass/blob/dsh-v1.2.1/integrations/dsh/README.md",
-    "en": "https://github.com/hpoenixf/fundlix-pass/blob/dsh-v1.2.1/docs/dsh-first-session.en.md",
+    "zh-CN": "https://github.com/hpoenixf/fundlix-pass/blob/dsh-v1.2.2/integrations/dsh/README.md",
+    "en": "https://github.com/hpoenixf/fundlix-pass/blob/dsh-v1.2.2/docs/dsh-first-session.en.md",
 }
-CODING_GUIDE = "https://github.com/hpoenixf/fundlix-pass/blob/dsh-v1.2.1/docs/private-hosts.md"
-MAC_GUIDE = REPO + "/blob/dsh-v1.2.1/docs/mac-desktop.md"
+CODING_GUIDE = "https://github.com/hpoenixf/fundlix-pass/blob/dsh-v1.2.2/docs/private-hosts.md"
+MAC_GUIDE = REPO + "/blob/dsh-v1.2.2/docs/mac-desktop.md"
 MAC_TRACKING = "https://github.com/hpoenixf/fundlix-pass/issues/93"
 PACKAGE_LINKS = {
-    "https://www.npmjs.com/package/@fundlix/dsh-pass/v/1.2.1",
-    "https://www.npmjs.com/package/@fundlix/pass-plugins/v/1.2.1",
+    "https://www.npmjs.com/package/@fundlix/dsh-pass/v/1.2.2",
+    "https://www.npmjs.com/package/@fundlix/pass-plugins/v/1.2.2",
     "https://www.npmjs.com/package/@fundlix/pass/v/0.1.0-alpha.2",
 }
-PATHS = {"index.html", "en/index.html", "assets/architecture-en.svg",
+PATHS = {"index.html", "en/index.html", "demo/index.html", "assets/architecture-en.svg",
          "assets/architecture-zh.svg", "assets/icons.svg", "assets/pass-mark.svg",
          "assets/pass.css", "sitemap.xml"}
 
@@ -113,19 +113,22 @@ def check():
         assert links.count(developer_docs) == 1
         for expected_link in {HOST_LINKS[lang], CODING_GUIDE, MAC_GUIDE, MAC_TRACKING, *PACKAGE_LINKS}:
             assert links.count(expected_link) == 1, (relative, expected_link)
+        walkthrough = "https://fundlix.net/article/" + ("" if lang == "zh-CN" else "en/") + "articles/pass-shared-memory-three-hosts"
+        assert links.count(walkthrough) == 1
         assert links.count("#integrations") == 2
+        assert links.count("demo/" if lang == "zh-CN" else "../demo/?lang=en") == 1
         visible = " ".join(parsed.texts)
         for phrase in (["MIT", "仅合成数据", "npm 实验预览已发布", "尚无稳定生产版", "凭证功能尚未支持", "不要输入真实个人资料", "演示密钥公开可推导", "不能保护真实资料"] if lang == "zh-CN"
                        else ["MIT", "Synthetic-only", "public npm alpha preview", "No stable production release", "Credentials are not supported", "do not enter real personal data", "demo key is publicly derivable", "does not protect real data"]):
             assert phrase.casefold() in visible.casefold(), (relative, phrase)
-        for version in ("0.1.0-alpha.2", "1.2.1", "0.4.0-rc.2", "0.180.0", "2.0.6", "1.19.6"):
+        for version in ("0.1.0-alpha.2", "1.2.2", "24.24.0", "0.4.0-rc.2", "0.180.0", "2.0.6", "1.19.6"):
             assert version in visible, (relative, version)
         for phrase in (["低敏", "单用户 Linux", "尚无独立安全审计", "Apple Silicon", "源码安装预览", "临时主目录", "local APFS", "虚构记录", "Intel Mac 和 Windows 不支持"] if lang == "zh-CN"
                        else ["low-sensitivity", "single-user Linux", "no independent security audit", "Apple Silicon", "source preview", "temporary home", "local APFS", "invented records", "Intel Macs and Windows are unsupported"]):
             assert phrase.casefold() in visible.casefold(), (relative, phrase)
         assert "0.1.0-alpha.1" not in visible
-        assert visible.count("1.2.1") >= 3
-        assert not re.search(r"(?<![\d.])(?:1\.0\.0|1\.1\.0|1\.2\.0)(?![\d.])", visible)
+        assert visible.count("1.2.2") >= 3
+        assert not re.search(r"(?<![\d.])(?:1\.0\.0|1\.1\.0|1\.2\.0|1\.2\.1)(?![\d.])", visible)
         assert not re.search(r"仓库仍为私有|仓库私有|repository (?:is|remains) private|AGY/Gemini|Ant Fund|蚂蚁基金|第二个产品|第二个独立产品|产品\s*02|product\s*02|四层架构|four.layer|工程设计|engineering design|stdio MCP|Node.js|npm test", visible, re.I)
         for tag, attrs in parsed.tags:
             for key in ("src", "href"):
@@ -136,7 +139,7 @@ def check():
                 if part.netloc or part.scheme:
                     assert key == "href" and value in {*locales.values(), REPO,
                                                         "https://fundlix.net/", "https://fundlix.net/zh-CN/",
-                                                        "https://fundlix.net/learn/#financial-records", "https://fundlix.net/zh-CN/learn/#financial-records", developer_docs, SOURCE_UPDATE, HOST_LINKS[lang], CODING_GUIDE, MAC_GUIDE, MAC_TRACKING, *PACKAGE_LINKS}, (relative, value)
+                                                        "https://fundlix.net/learn/#financial-records", "https://fundlix.net/zh-CN/learn/#financial-records", developer_docs, walkthrough, SOURCE_UPDATE, HOST_LINKS[lang], CODING_GUIDE, MAC_GUIDE, MAC_TRACKING, *PACKAGE_LINKS}, (relative, value)
                 elif not part.path:
                     if part.fragment:
                         assert part.fragment in parsed.ids
@@ -155,6 +158,11 @@ def check():
                     assert not key.lower().startswith("on")
                     if key.split("}")[-1] == "href":
                         assert value.startswith("#")
+    demo = (PUBLIC / "demo/index.html").read_text()
+    assert '<link rel="canonical" href="' + BASE + 'demo/">' in demo
+    for label in ("一条记忆，三个宿主", "One memory, three hosts", "72a4ce3", "DSH", "Codex", "OpenCode"):
+        assert label in demo
+    assert not re.search(r"<(?:form|iframe|object|embed|input|textarea)\b|<script[^>]+src=|\b(?:fetch|WebSocket|XMLHttpRequest|sendBeacon)\s*\(", demo, re.I)
     css = (PUBLIC / "assets/pass.css").read_text()
     assert not re.search(r"@import\b|url\(\s*['\"]?(?:https?:|//)", css, re.I)
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
@@ -162,7 +170,7 @@ def check():
     assert [node.find("s:loc", ns).text for node in sitemap.findall("s:url", ns)] == [BASE, BASE+"en/"]
     for node in sitemap.findall("s:url", ns):
         assert {link.attrib["hreflang"]: link.attrib["href"] for link in node.findall("x:link", ns)} == locales
-    print("Pass: 8 exact public files, 2 canonical language routes, reciprocal discovery, local assets and synthetic-only scope verified")
+    print("Pass: 9 exact public files, bilingual event replay, 2 canonical language routes, reciprocal discovery, local assets and synthetic-only scope verified")
 
 
 if __name__ == "__main__":

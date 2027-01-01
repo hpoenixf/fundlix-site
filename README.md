@@ -28,8 +28,9 @@ application, financial algorithms, fixtures, account and runtime remain in
   returning 404. These aliases are excluded from the canonical sitemap.
   App origins and the existing personal blog remain independent.
 - Pass is published as a separate bilingual product presentation at `/pass/` and `/pass/en/`.
-  Only the eight exact public presentation files are included. Public MIT source,
-  synthetic-only public npm alpha preview; no stable production release or real-data qualification.
+  Nine exact presentation files include a bilingual replay at `/pass/demo/`.
+  The host plugins support Linux x64 and offer an Apple Silicon source preview.
+  The separate SDK and MCP alpha is for synthetic data only.
   No Pass runtime, private repository, account, credentials or data are included.
 
 The initial product source migration comes from Agent

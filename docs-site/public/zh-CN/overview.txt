@@ -20,7 +20,7 @@ Fundlix · 你的家庭财富，算得明白
 
 Fundlix 产品矩阵
 Fundlix 默认集成 Data。数据、评测和研发工具都可以独立使用。
-Fundlix Pass · 让记忆、家庭账本和保单记录跟着你，而不是跟着某个 AI。npm 实验预览已发布（0.1.0-alpha.2），仅限合成数据，支持手工选取记忆并导出简报；非稳定生产版。 https://fundlix.net/pass/
+Fundlix Pass · 用 DSH、Codex 或 OpenCode 插件，把一条本地记忆分享给你选中的会话。通用资料工具的 npm 实验预览已发布（0.1.0-alpha.2），仅限合成数据，支持手工选取记忆并导出简报；非稳定生产版。 https://fundlix.net/pass/
 技术产品: https://hpoenixf.com/fundlix/zh-CN/engineering/
 开发者文档: https://hpoenixf.com/fundlix/zh-CN/developers/
 
