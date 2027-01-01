@@ -540,18 +540,13 @@
     "guides": [
       {
         "path": "README.md",
-        "heading": "Try the synthetic core / 免 Key 的合成体验",
+        "heading": "Try the source demo",
         "label": [
           "Initialize a synthetic-only source fixture",
           "初始化仅合成数据源码示例"
         ],
         "patterns": [
-          "^npm test$",
-          "^node src/cli.mjs --help$",
-          "^node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo init \\\\$",
-          "^node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo create \\\\$",
-          "^node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo list \\\\$",
-          "^node src/cli.mjs --synthetic --vault ./demo-pass --owner fixture-owner-demo verify$"
+          "^node examples/demo-startup-briefing\\.mjs$"
         ],
         "note": [
           "From the exact source checkout, Node 24.24.0 on a local Linux filesystem; new fixture directory only. No real personal data or credentials.",
