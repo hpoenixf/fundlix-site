@@ -13,14 +13,15 @@ BASE = "https://fundlix.net/pass/"
 REPO = "https://github.com/hpoenixf/fundlix-pass"
 SOURCE_UPDATE = REPO + "/commit/a4482a6488da876175314e793d73240cfdc574c9"
 HOST_LINKS = {
-    "zh-CN": "https://github.com/hpoenixf/fundlix-pass/blob/dsh-v1.1.0/integrations/dsh/README.md",
-    "en": "https://github.com/hpoenixf/fundlix-pass/blob/dsh-v1.1.0/docs/dsh-first-session.en.md",
+    "zh-CN": "https://github.com/hpoenixf/fundlix-pass/blob/dsh-v1.2.0/integrations/dsh/README.md",
+    "en": "https://github.com/hpoenixf/fundlix-pass/blob/dsh-v1.2.0/docs/dsh-first-session.en.md",
 }
-CODING_GUIDE = "https://github.com/hpoenixf/fundlix-pass/blob/2424ea9fabc966edc457d002866038e590a9996f/docs/private-hosts.md"
+CODING_GUIDE = "https://github.com/hpoenixf/fundlix-pass/blob/dsh-v1.2.0/docs/private-hosts.md"
+MAC_GUIDE = REPO + "/blob/dsh-v1.2.0/docs/mac-desktop.md"
 MAC_TRACKING = "https://github.com/hpoenixf/fundlix-pass/issues/93"
 PACKAGE_LINKS = {
-    "https://www.npmjs.com/package/@fundlix/dsh-pass/v/1.1.0",
-    "https://www.npmjs.com/package/@fundlix/pass-plugins/v/1.0.0",
+    "https://www.npmjs.com/package/@fundlix/dsh-pass/v/1.2.0",
+    "https://www.npmjs.com/package/@fundlix/pass-plugins/v/1.2.0",
     "https://www.npmjs.com/package/@fundlix/pass/v/0.1.0-alpha.2",
 }
 PATHS = {"index.html", "en/index.html", "assets/architecture-en.svg",
@@ -110,19 +111,21 @@ def check():
         developer_docs = ("https://fundlix.net/zh-CN/developers/pass/" if lang == "zh-CN"
                           else "https://fundlix.net/developers/pass/")
         assert links.count(developer_docs) == 1
-        for expected_link in {HOST_LINKS[lang], CODING_GUIDE, MAC_TRACKING, *PACKAGE_LINKS}:
+        for expected_link in {HOST_LINKS[lang], CODING_GUIDE, MAC_GUIDE, MAC_TRACKING, *PACKAGE_LINKS}:
             assert links.count(expected_link) == 1, (relative, expected_link)
         assert links.count("#integrations") == 2
         visible = " ".join(parsed.texts)
         for phrase in (["MIT", "仅合成数据", "npm 实验预览已发布", "尚无稳定生产版", "凭证功能尚未支持", "不要输入真实个人资料", "演示密钥公开可推导", "不能保护真实资料"] if lang == "zh-CN"
                        else ["MIT", "Synthetic-only", "public npm alpha preview", "No stable production release", "Credentials are not supported", "do not enter real personal data", "demo key is publicly derivable", "does not protect real data"]):
             assert phrase.casefold() in visible.casefold(), (relative, phrase)
-        for version in ("0.1.0-alpha.2", "1.1.0", "1.0.0", "0.4.0-rc.2", "0.180.0", "1.19.6"):
+        for version in ("0.1.0-alpha.2", "1.2.0", "0.4.0-rc.2", "0.180.0", "1.19.6"):
             assert version in visible, (relative, version)
-        for phrase in (["低敏", "单用户 Linux", "尚无独立安全审计", "macOS 原生会话分享正在推进"] if lang == "zh-CN"
-                       else ["low-sensitivity", "single-user Linux", "no independent security audit", "macOS native sharing is in progress"]):
+        for phrase in (["低敏", "单用户 Linux", "尚无独立安全审计", "Apple Silicon", "源码安装预览", "临时主目录", "local APFS", "虚构记录", "Intel Mac 和 Windows 不支持"] if lang == "zh-CN"
+                       else ["low-sensitivity", "single-user Linux", "no independent security audit", "Apple Silicon", "source preview", "temporary home", "local APFS", "invented records", "Intel Macs and Windows are unsupported"]):
             assert phrase.casefold() in visible.casefold(), (relative, phrase)
         assert "0.1.0-alpha.1" not in visible
+        assert visible.count("1.2.0") >= 3
+        assert not re.search(r"(?<![\d.])(?:1\.0\.0|1\.1\.0)(?![\d.])", visible)
         assert not re.search(r"仓库仍为私有|仓库私有|repository (?:is|remains) private|AGY/Gemini|Ant Fund|蚂蚁基金|第二个产品|第二个独立产品|产品\s*02|product\s*02|四层架构|four.layer|工程设计|engineering design|stdio MCP|Node.js|npm test", visible, re.I)
         for tag, attrs in parsed.tags:
             for key in ("src", "href"):
@@ -133,7 +136,7 @@ def check():
                 if part.netloc or part.scheme:
                     assert key == "href" and value in {*locales.values(), REPO,
                                                         "https://fundlix.net/", "https://fundlix.net/zh-CN/",
-                                                        "https://fundlix.net/learn/#financial-records", "https://fundlix.net/zh-CN/learn/#financial-records", developer_docs, SOURCE_UPDATE, HOST_LINKS[lang], CODING_GUIDE, MAC_TRACKING, *PACKAGE_LINKS}, (relative, value)
+                                                        "https://fundlix.net/learn/#financial-records", "https://fundlix.net/zh-CN/learn/#financial-records", developer_docs, SOURCE_UPDATE, HOST_LINKS[lang], CODING_GUIDE, MAC_GUIDE, MAC_TRACKING, *PACKAGE_LINKS}, (relative, value)
                 elif not part.path:
                     if part.fragment:
                         assert part.fragment in parsed.ids
