@@ -186,6 +186,11 @@ test('three independent surfaces, reciprocal entrances, engineering has no API t
     const eng=renderEngineeringCenter(lang);
     assert.match(eng,/class="engineering"/);
     assert.match(eng,/class="eng-hero"/);
+    const stars=[...eng.split('</header>')[0].matchAll(/<a class="site-star" href="([^"]+)" aria-label="([^"]+)"/g)];
+    assert.equal(stars.length,1);
+    assert.equal(stars[0][1],'https://github.com/hpoenixf/fundlix');
+    assert.equal(stars[0][2],lang==='zh'?'在 GitHub 给 Fundlix Agent 点亮 Star':'Star Fundlix Agent on GitHub');
+    for(const key of ['data','eval','suite','devops'])assert.ok(eng.includes('class="site-star site-star-small" href="https://github.com/hpoenixf/fundlix-'+key+'"'));
     assert.equal((eng.match(/class="eng-step-icon"/g)??[]).length,4);
     const chain=eng.match(/<ol class="eng-chain">([\s\S]*?)<\/ol>/)?.[1];
     assert.ok(chain,'first-screen evidence map');

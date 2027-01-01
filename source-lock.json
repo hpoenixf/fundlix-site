@@ -30,7 +30,7 @@
       "developers/site.css": "eeccd4a47d1e58e1b2c581ebf50cecb2f2073676c42bc7b06a5fc2191218680c",
       "developers/suite/index.html": "6571599bda2cd02d153a93076b0128bf43ae47822e7ab9fb66587e472d2975f0",
       "docs.css": "a87a4389b92502ca75dd9cd25e64435407475c215467731204e5c6a89a2a309e",
-      "engineering/index.html": "5bd831751d801e7ff5b210079028d009bc0cac93d19c2f4d83806298481fff77",
+      "engineering/index.html": "deb3b7f2bd3517d2318b5b5005710eb60bfdf0c996a1cdce17c13d3c108d92bf",
       "eval/index.html": "1ba9e7bfeb27f9d08bd704dc7b1aa5ccd1f116007a64bbccf2d7109b23f3083b",
       "eval/workbench/app.mjs": "4733097e5a9abff5fa490125560f08c79440743492be7f6d636727a13533e5cf",
       "eval/workbench/browser-plan.mjs": "40028e32ff1d9d28d852ff411089df7b02e663277726c351c7fe3d17ff2f8618",
@@ -76,7 +76,7 @@
       "roadmap/index.html": "72c4f0a792e6745ce7ea39660c360a2f6c40aff203389c0a49f2114c98a8a95d",
       "sitemap.xml": "2dede0a0a9db3604f8b48d2ed04123aaa69e8702b426dc01f0cf63d187970a8c",
       "suite/index.html": "97a31ad33e67e4a45410a37a60a6cd77c103dad5e65edc53ac37b60a59c0ed7d",
-      "try/index.html": "c0d440d800b1957110a1fc2602e77cd3dcacbda019824f90780706a66786496d",
+      "try/index.html": "fbe72c10254688d595181dbcc14e5f9324ed92ce01aa4e71296e41b60868612c",
       "zh-CN/calculators/compound-interest/index.html": "a25d33308835f4ecf626eafac422440c7dfe8e956345a81408570c5fe902c7c2",
       "zh-CN/calculators/drawdown-recovery/index.html": "4f7cdff459b4ae84ce87dc2027073713a6c0222cd4f79a224a0d7b5800e2910d",
       "zh-CN/calculators/emergency-fund/index.html": "4006d64507caed049c145f20d13da8d8ce7e2b1b0ec8f62ab92789044620c6e1",
@@ -95,7 +95,7 @@
       "zh-CN/developers/index.html": "d0d17f3cac21ed265e932af315909ab1596099bfe10ad217444a9682ebfe59c4",
       "zh-CN/developers/pass/index.html": "091b4255e33a18a980e804a28ac044f5cc3b32ebfa529ba47f75317d7f309e7c",
       "zh-CN/developers/suite/index.html": "19c09a46509354f34ffed68e51d6f1e9546a2c4bd4ca3e67b68c532643eafc49",
-      "zh-CN/engineering/index.html": "9990d914b0bc00bf13ecd1c927f94e2357d1ea4e6f035c25d5cce6e136f787b3",
+      "zh-CN/engineering/index.html": "5cc8a517ea11fd101f9f380dc1804c280a8363d98f8b9c5d8b493111c5341a45",
       "zh-CN/eval/index.html": "ce5962b43a2b8df3fc96df34b6fe5ab78db9749543c9331a850c16c319c10fbc",
       "zh-CN/index.html": "14f71289cce99bf2c48578f579582468aa6ee06faf6b9c74a2e4404da1022ab2",
       "zh-CN/learn/account-returns/index.html": "00f0d6c41043a2179a0128d68e3fdebdfbb149e1f16e701ca66420fcdf2f0f28",
@@ -126,7 +126,7 @@
       "zh-CN/reading/index.html": "8aefd60702577a995003130c0a6d18f9216b515a8a86a353a49bc5632da9ea76",
       "zh-CN/roadmap/index.html": "e2c6a48882c7211d971651b92b5c23a973f29807eafe0e38807bc7f6fabe1354",
       "zh-CN/suite/index.html": "3e6be6a1497b38a959c5fd574fed9cfde3a7c1d918ceb9caabbbdb8e58d6bc52",
-      "zh-CN/try/index.html": "6e2f5f08fbf07b1c95ea9f1597f6b3b082580b8c0875bd62ed5ca99ca8fd6549"
+      "zh-CN/try/index.html": "7a17250c9200e792bff483771390135465d9cdb75f6a108a344f4e5102041790"
     }
   },
   "article": {
