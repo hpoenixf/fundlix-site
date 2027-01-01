@@ -20,7 +20,7 @@ Where is a CSI 300 ETF’s management fee listed? https://hpoenixf.com/fundlix/t
 
 The Fundlix ecosystem
 Fundlix includes Data by default. Data, Eval and Suite can each be used independently.
-Fundlix Pass · Keep memories, household records and policies with you, not your AI. Public npm alpha preview 0.1.0-alpha.2 is synthetic-only, with manually selected memory briefings; not a stable production release. https://fundlix.net/pass/en/
+Fundlix Pass · Share one local memory with a DSH, Codex or OpenCode session you choose. Public npm alpha preview 0.1.0-alpha.2 is synthetic-only, with manually selected memory briefings; not a stable production release. https://fundlix.net/pass/en/
 Technology products: https://hpoenixf.com/fundlix/engineering/
 Developer docs: https://hpoenixf.com/fundlix/developers/
 

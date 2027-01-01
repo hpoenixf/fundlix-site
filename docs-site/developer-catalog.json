@@ -515,8 +515,8 @@
       ]
     ],
     "summary": [
-      "Public npm alpha preview for local synthetic data only. No stable production release, real-data qualification or credential vault.",
-      "已公开 npm alpha 预览，仅限本地合成数据；无稳定生产版、真实数据安全资格或凭证保险库。"
+      "Install the local memory plugins for DSH, Codex or OpenCode. Use the separate SDK and MCP preview with synthetic data only.",
+      "安装 DSH、Codex 或 OpenCode 本地记忆插件。独立的 SDK 和 MCP 预览仅限合成数据。"
     ],
     "repositoryId": 1511303979,
     "excerpts": [
@@ -542,15 +542,15 @@
         "path": "README.md",
         "heading": "Try the source demo",
         "label": [
-          "Initialize a synthetic-only source fixture",
-          "初始化仅合成数据源码示例"
+          "Run the synthetic briefing demo from source",
+          "从源码运行合成记忆简报示例"
         ],
         "patterns": [
           "^node examples/demo-startup-briefing\\.mjs$"
         ],
         "note": [
-          "From the exact source checkout, Node 24.24.0 on a local Linux filesystem; new fixture directory only. No real personal data or credentials.",
-          "在确切源码检出目录、Node 24.24.0/Linux 本地文件系统运行；仅限新建合成目录。不输入真实个人数据或凭据。"
+          "Use Linux and Node 24.24.0. The source demo creates two fictional memories and exports only the selected one as JSON and Markdown. No model account is needed.",
+          "在 Linux 上使用 Node 24.24.0。源码示例会创建两条虚构记忆，只把选中的一条导出为 JSON 和 Markdown。无需模型账号。"
         ]
       }
     ],
@@ -559,7 +559,13 @@
       "version": "0.1.0-alpha.1",
       "sourceCommit": "2c320cdd7a56cdcd81a7a646569d3e14dd6a0823",
       "sha256": "c5cd5b2130e10f32184c222d7fb1bbb41e2a36526bad55cf39c5a38f5cdc8cc6"
-    }
+    },
+    "reviewedPreview": {
+      "version": "0.1.0-alpha.2",
+      "sourceCommit": "b16a3d6525518576024c9469ed80ffb46e23237d",
+      "sha256": "845c243c483ee09901276c44c99230520c0d191ce30df6ad75264e6ea4b14150"
+    },
+    "pluginVersion": "1.2.2"
   },
   "devops": {
     "title": "Fundlix DevOps",

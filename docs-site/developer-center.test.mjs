@@ -37,6 +37,7 @@ test('contract validation rejects unsupported package, guide, code and immutable
   assert.doesNotThrow(()=>validateContracts(initial));
   old.previewPackage.sha256='0'.repeat(64);
   assert.throws(()=>validateContracts(initial));
+  if(contracts.products.pass.previewPackage.version===catalog.pass.reviewedPreview.version)alter(p=>p.pass.previewPackage.sha256='0'.repeat(64));
   alter(p=>p.eval.guides[0].path='other.md');alter(p=>p.data.package.apiDeclarations[0].path='private.d.ts');
 });
 test('six static tabs; compact index never concatenates APIs; old anchors retained',()=>{
@@ -133,7 +134,10 @@ test('Pass quick start exposes the exact synthetic briefing and actual package e
     const html=renderDeveloperCenter(lang,'pass');
     const start=html.split('id="developer-pass-start"')[1].split('id="developer-pass-api"')[0];
     const installed=start.split('git clone --no-checkout')[0];
-    if(pkg.version===catalog.pass.initialPreview.version){
+    for (const name of ['dsh-pass','pass-plugins']) assert.ok(installed.includes('@fundlix/'+name+'@'+catalog.pass.pluginVersion));
+    assert.ok(installed.includes('dsh-v'+catalog.pass.pluginVersion+'/docs/mac-desktop.md'));
+    assert.match(installed,/24\.24\.0[\s\S]*26\.11\.1/);
+    if([catalog.pass.initialPreview,catalog.pass.reviewedPreview].some(item=>pkg.version===item.version)){
       assert.match(installed,lang==='zh'?/演示密钥公开可推导，无法保护真实资料/:/demo key is publicly derivable and offers no real confidentiality/);
       assert.ok(installed.includes('href="'+href+'"'));
       assert.ok(installed.includes('<code>./node_modules/.bin/fundlix-pass</code>'));

@@ -99,8 +99,8 @@ const passRepository = 'https://github.com/hpoenixf/fundlix-pass';
 const passUrl = lang => 'https://fundlix.net/pass/' + (lang === 'zh' ? '' : 'en/');
 const passAlpha = validateContracts().products.pass.previewPackage.version;
 const passSummary = lang => lang === 'zh'
-  ? '让记忆、家庭账本和保单记录跟着你，而不是跟着某个 AI。npm 实验预览已发布（'+passAlpha+'），仅限合成数据，支持手工选取记忆并导出简报；非稳定生产版。'
-  : 'Keep memories, household records and policies with you, not your AI. Public npm alpha preview '+passAlpha+' is synthetic-only, with manually selected memory briefings; not a stable production release.';
+  ? '用 DSH、Codex 或 OpenCode 插件，把一条本地记忆分享给你选中的会话。通用资料工具的 npm 实验预览已发布（'+passAlpha+'），仅限合成数据，支持手工选取记忆并导出简报；非稳定生产版。'
+  : 'Share one local memory with a DSH, Codex or OpenCode session you choose. Public npm alpha preview '+passAlpha+' is synthetic-only, with manually selected memory briefings; not a stable production release.';
 const passCard = lang => section('Fundlix Pass',
   para(passSummary(lang)) + '<p class="actions">' + link(passUrl(lang), lang === 'zh' ? '查看 Pass 官网 →' : 'Explore the Pass website →', 'button') + '</p>', 'product-pass');
 const indexName = 'llms.txt';
