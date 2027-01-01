@@ -10,6 +10,7 @@ on:
       - pass-site/**
       - docs-site/public/**
       - docs-site/developer-catalog.json
+      - docs-site/developer-center.test.mjs
       - docs-site/sync-developer-contracts.test.py
       - .github/workflows/build-candidate.yml
 
