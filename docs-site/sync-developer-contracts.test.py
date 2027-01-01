@@ -192,11 +192,27 @@ class TestQualification(unittest.TestCase):
               "exports":{n:"./src/example.mjs" for n in pkg["exports"]},
               "bin":{n:"./src/example.mjs" for n in pkg["bins"]}}
         calls=[]
+        cfg=catalog["pass"]
+        tag_path="/git/ref/tags/v"+pkg["version"]
         def get(u):
-            calls.append(u);return json.dumps(meta).encode()
-        self.assertEqual(sync.qualify_preview("pass",catalog["pass"],before,get),before)
-        self.assertEqual(len(calls),2)
+            calls.append(u)
+            if u.endswith(tag_path):
+                return json.dumps({"object":{"type":"commit","sha":before["commit"]}}).encode()
+            self.assertTrue(u.endswith("/next") or u.endswith("/"+pkg["version"]),u)
+            return json.dumps(meta).encode()
+        self.assertEqual(sync.qualify_preview("pass",cfg,before,get),before)
         self.assertTrue(calls[0].endswith("/next") and calls[1].endswith("/"+pkg["version"]))
+        if pkg["version"]==cfg["initialPreview"]["version"]:
+            self.assertEqual(len(calls),2)
+        else:
+            self.assertEqual(len(calls),3)
+            self.assertTrue(calls[2].endswith(tag_path))
+            def moved(u):
+                if u.endswith(tag_path):
+                    return json.dumps({"object":{"type":"commit","sha":"0"*40}}).encode()
+                return get(u)
+            with self.assertRaisesRegex(ValueError,"Pass published preview tag moved"):
+                sync.qualify_preview("pass",cfg,before,moved)
         for change in ({"version":"1.0.0"},{"dist":{"tarball":pkg["tarball"],"integrity":"unknown"}},
                        {"exports":{".":"./src/example.mjs"}}):
             with self.subTest(change=change), self.assertRaises(ValueError):
