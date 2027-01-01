@@ -58,6 +58,7 @@ XIRR 年化收益率计算器: https://hpoenixf.com/fundlix/zh-CN/calculators/xi
 我每月还了贷款又转钱到理财账户，到底存下多少？: https://hpoenixf.com/fundlix/zh-CN/learn/household-saving-rate/
 同一只基金，A 类和 C 类哪个持有成本更低？: https://hpoenixf.com/fundlix/zh-CN/learn/fund-share-class-costs/
 医疗险免赔额只剩 800 元，怎么还是没全赔？: https://hpoenixf.com/fundlix/zh-CN/learn/medical-deductible/
+账户涨了 3%，东西贵了 5%，为什么财富反而少了？: https://hpoenixf.com/fundlix/zh-CN/learn/real-purchasing-power/
 研发中心: https://hpoenixf.com/fundlix/zh-CN/engineering/
 开发者文档: https://hpoenixf.com/fundlix/zh-CN/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/zh-CN/data/

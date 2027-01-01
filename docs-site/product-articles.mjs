@@ -1031,5 +1031,126 @@ export const articles = [
         "The tool calculates the deductible balance only. It does not determine medical eligibility, adjudicate claims or calculate actual insurance reimbursement. The synthetic source test does not establish live insurance business qualification. For budgeting, record deductible scope, confirmed credits, current eligible expenses, reimbursement proportion and available limits separately, and confirm unknowns with the insurer. Actual claims depend on the insurance contract and the insurer’s formal assessment."
       ]
     ]
+  },
+  {
+    "slug": "real-purchasing-power",
+    "nextSlug": "financial-independence",
+    "references": [
+      {
+        "url": "https://www.stats.gov.cn/zs/tjws/zytjzbqs/jmxxggzs/202409/t20240910_1956353.html",
+        "zh": "国家统计局 · CPI 的含义及货币购买力",
+        "en": "National Bureau of Statistics of China · CPI and purchasing power (Chinese)"
+      },
+      {
+        "url": "https://www.stats.gov.cn/zs/tjws/zytjzbqs/jmxxggzs/202411/t20241127_1957589.html",
+        "zh": "国家统计局 · CPI 的篮子与权数",
+        "en": "National Bureau of Statistics of China · CPI baskets and weights (Chinese)"
+      },
+      {
+        "url": "https://fred.stlouisfed.org/blog/2022/05/constructing-ex-ante-real-interest-rates-on-fred/",
+        "zh": "圣路易斯联储 FRED · 实际利率的精确公式与预期、实际通胀",
+        "en": "Federal Reserve Bank of St. Louis · The exact real-rate formula and expected versus realized inflation"
+      },
+      {
+        "url": "https://www.bls.gov/cpi/factsheets/averages-and-individual-experiences-differ.htm",
+        "zh": "美国劳工统计局 · 为什么家庭的价格体验不同于总体 CPI",
+        "en": "U.S. Bureau of Labor Statistics · Why individual inflation experiences differ"
+      },
+      {
+        "url": "https://github.com/hpoenixf/fundlix/blob/9cbf2137308c24e94372832ccf6863f05dc2e1f2/docs/plan/retirement-scenarios.zh-CN.md#计算约定",
+        "zh": "Fundlix v2.3.2 · 退休情景试算及名义收支口径",
+        "en": "Fundlix v2.3.2 · Retirement scenario and nominal cash-flow conventions (Chinese)"
+      }
+    ],
+    "zh": [
+      [
+        "Fundlix · 金融知识",
+        "账户涨了 3%，东西贵了 5%，为什么财富反而少了？",
+        "用同一笔钱比较名义收益率与实际购买力，再把家庭消费结构和未来支出放进财富计划。"
+      ],
+      [
+        "多了 300 元，为什么还是少了？",
+        "假设你起初有 10,000 元，一年后账户增至 10,300 元，没有追加或取走资金。这一年名义净收益率为 3%。但去年同样的生活物品今年要花 10,500 元才能买齐。",
+        "现在的 10,300 元还能买到原来整篮子的多少？10,300 ÷ 10,500 ≈ 98.10%。若按起初的价格来衡量，账户只相当于 9,809.52 元。名义上多了 300 元，原有消费篮子中的购买力却少了约 190.48 元。",
+        "这里的 3% 和 5% 都是假设，不是当前利率、实际通胀数据或某种产品承诺。假定净收益已经扣除适用费用和税费，所有金额为人民币。"
+      ],
+      [
+        "实际收益率究竟怎样算？",
+        "名义收益率告诉我们钱变成了多少；实际收益率回答这些钱按同一起点价格能换来多少商品和服务。要让分子和分母采用同一个价格尺度，应该把资产增长倍数除以价格增长倍数。",
+        "设名义收益率为 r，同一期间的价格涨幅为 π，则实际收益率 = (1+r) ÷ (1+π) − 1。本例为 1.03 ÷ 1.05 − 1 ≈ −1.90%。常见的 3% − 5% = −2% 只是近似，低利率、低通胀时通常比较接近，不能把它当成精确公式。",
+        "计算历史实际收益，要使用对应资产计价货币、消费口径和同一期间已经观测到的价格变化。拿未来通胀的假设算出的实际收益只是情景估计；不能把一年的收益与某个单月环比直接相比。"
+      ],
+      [
+        "为什么同样的通胀数据，有人觉得压力更大？",
+        "国家统计局的 CPI 依据有代表性的商品和服务、以及居民消费支出权重来刻画总体价格变化。总体 CPI 并非每个家庭的精确生活成本指数。",
+        "想象两个家庭，各有一个初始价值 10,000 元的消费篮子。两类消费的假设价格变化相同：第一类涨 6%，第二类不变；假设原有购买数量与品质都不变。",
+        "甲在第一类花 7,000 元、第二类花 3,000 元；保持原消费需要 7,000 × 1.06 + 3,000 = 10,420 元，涨 4.20%。乙分别花 2,000 元和 8,000 元；现在要 10,120 元，涨 1.20%。",
+        "若两人的钱都从 10,000 元增为 10,300 元，按各自消费篮子计算，甲的实际收益约为 −1.15%，乙约为 +1.78%。同样的名义回报，对不同家庭可能有不同的购买力结果。",
+        "实际支出提高还可能是数量、品质或消费习惯变了。用支出金额的增长代替固定消费量的价格变化，会把生活方式变化混进通胀。上述两类篮子只是家庭预算敏感度练习，不是官方 CPI 的编制方法。"
+      ],
+      [
+        "把今天的目标写进十年后的计划",
+        "假设一个家庭现在每月需要 5,000 元基本生活费，养老金假设固定为每月 3,000 元，不随物价调整。今天每月需要从资产领取 2,000 元。",
+        "如果基本生活费每年上涨 5%，第二年的同等生活水平需要 5,250 元，从资产领取 2,250 元。十年后，同样的消费需要 5,000 × 1.05^10 ≈ 8,144.47 元；固定养老金仍为 3,000 元，名义月缺口约为 5,144.47 元。",
+        "这不是未来十年的物价或养老金预测。它提醒我们，对于长期目标，先明确金额表示今天的购买力还是未来支付的名义金额。养老金可能按政策调整、家庭开支也会变化，应该在假设里分别记录，而非简单套用同一涨幅。"
+      ],
+      [
+        "用同一种货币尺度试算，不要重复扣通胀",
+        "可以做一张未来名义现金流表：每年调整需要的生活费，资产用名义净收益率增长，固定收入保持名义金额。另一种表达是把所有未来收入、支出与资产都折算成今天的价格，用相应实际收益率计算。忽略舍入差异时，两种尺度描述的是同一个情景。",
+        "不能在名义生活费已经随通胀上调的表里，再把名义资产收益率直接改成扣过同一通胀的实际收益率；那会重复计入一遍价格变化。也不能把十年前的工资和今天的账单当作同一购买力尺度。",
+        "Fundlix v2.3.2 的公开退休情景计算器采用第一种表达：根据给定的 annualInflationBps 每个年龄年调整一次基本生活费，固定工资、养老金和储蓄额不会自动调涨，收益按名义数值结算。它不自动获取家庭自己的物价涨幅，也不推断养老金政策或未来市场回报。源码的命令行试算只核对显式输入情景，不代表线上账户连接。"
+      ],
+      [
+        "下次查账户时，多做一个小检查",
+        "在电子表格中，把当前余额、未来余额和对应价格指数写在三列。例如 A2=10000、B2=10300、C2=1.05。用 =B2/C2 得到起点价格的余额约 9809.52，再用 =B2/(A2*C2)-1 得到实际收益率约 −1.90%。",
+        "如果为一个明确目标存钱，比如预计十年后维持今天每月 5,000 元的生活水平，再把消费、固定收入、价格假设、时间和税费分别列出。用多个合理假设比较，不必先猜一个精准的未来通胀率。",
+        "购买力没有增长不等于这笔钱不值得持有：短期支付能力、资金安全与流动性也有价值。关键是先知道要保住的是余额、生活水平，还是某个有日期的支付目标，再选择合适的比较口径。"
+      ]
+    ],
+    "en": [
+      [
+        "Fundlix · Finance",
+        "My account gained 3%, but prices rose 5%. Why did I become poorer in real terms?",
+        "Compare nominal returns and purchasing power using the same money, then bring household spending patterns and future expenses into a wealth plan."
+      ],
+      [
+        "An extra CNY 300, yet less to spend",
+        "Imagine you start with CNY 10,000 and finish the year with 10,300, with no deposits or withdrawals. Your annual nominal net return is 3%. But the same collection of goods and services that cost 10,000 last year now costs 10,500.",
+        "What proportion of that original basket can 10,300 buy today? 10,300 ÷ 10,500 ≈ 98.10%. At the initial price level, your account is worth only CNY 9,809.52. The cash balance grew by 300, but its purchasing power over the original basket fell by about 190.48 in initial-price yuan.",
+        "Both rates are fictional assumptions, not today's interest rates, observed inflation or a product promise. Assume the nominal net return already accounts for applicable fees and taxes. All amounts are in CNY."
+      ],
+      [
+        "How do you calculate the real return?",
+        "A nominal return tells you how much money you have. A real return measures what it can buy at a common price level. Put the asset and the price level on the same basis by dividing the asset's growth factor by the price growth factor.",
+        "Let r denote the nominal return and π the price increase over the same period. Real return = (1+r) ÷ (1+π) − 1. Here, 1.03 ÷ 1.05 − 1 ≈ −1.90%. Subtracting 5% from 3% gives −2%; this is a useful approximation at relatively low rates, not the exact formula.",
+        "For a historical real return, use observed price changes matching the asset's denomination, consumption basis and time window. A forecast of future inflation instead gives a conditional scenario. Do not compare a full year's return directly with one month's price change."
+      ],
+      [
+        "Why can households experience different price increases?",
+        "China's National Bureau of Statistics measures broad consumer price changes using representative goods and services with household expenditure weights. An aggregate CPI is not an exact cost-of-living index for any individual family.",
+        "Imagine two households, each with an initial CNY 10,000 consumption basket. In the same fictional price environment, the first category rises 6% and the second stays flat. Keep the original quantities and quality unchanged.",
+        "A spends 7,000 on the first category and 3,000 on the second. The same basket now costs 7,000 × 1.06 + 3,000 = 10,420, up 4.20%. B spends 2,000 and 8,000 respectively; its basket now costs 10,120, up 1.20%.",
+        "If both accounts grow from 10,000 to 10,300, their real returns relative to their own baskets are about −1.15% for A and +1.78% for B. The same nominal return can produce different purchasing-power outcomes.",
+        "Actual expenditure can also grow because quantities, quality or buying habits change. Using the increase in total expenditure as inflation would mix spending choices with the prices of unchanged quantities. The two-category example is a household budget sensitivity exercise, not an official CPI methodology."
+      ],
+      [
+        "Put today's spending goal ten years into the future",
+        "Consider a household that currently needs 5,000 a month for basic living expenses, with an assumed fixed pension of 3,000 a month that does not adjust to prices. The current amount required from assets is 2,000 a month.",
+        "If basic living costs rise 5% annually, the second year's equivalent expenses are 5,250, requiring 2,250 from assets. Ten years later the same consumption costs 5,000 × 1.05^10 ≈ 8,144.47; with the pension still fixed at 3,000, the nominal monthly gap is about 5,144.47.",
+        "This is neither a ten-year inflation forecast nor a pension forecast. For long-term goals, clarify whether an amount describes today's purchasing power or nominal future payments. Pensions may be adjusted under applicable policy and household expenses may change; model those assumptions separately rather than imposing the same growth rate on both."
+      ],
+      [
+        "Use one consistent price basis; don't subtract inflation twice",
+        "One option is a future nominal cash-flow schedule: adjust living expenses each year, grow assets using nominal net returns and keep fixed nominal income unchanged. Another is to restate every future income, expense and asset amount in today's prices, using the corresponding real return. Ignoring rounding differences, these express the same scenario.",
+        "If nominal living expenses already rise with inflation, do not also replace the nominal asset return with the real return adjusted for the same inflation. That counts the price change twice. Nor should you compare wages from ten years ago with today's bills as if prices were unchanged.",
+        "Fundlix v2.3.2's public retirement scenario calculator uses the first representation. The supplied annualInflationBps adjusts basic monthly living costs each age-year; fixed salaries, pensions and savings contributions do not automatically rise. Returns are settled in nominal terms. It does not automatically retrieve a household-specific inflation rate or infer pension policy or future market returns. The source CLI checks explicitly supplied scenarios; it does not establish a live account connection."
+      ],
+      [
+        "One more check for your next account review",
+        "In a spreadsheet, use three cells for the initial balance, final balance and corresponding price growth factor. Enter A2=10000, B2=10300 and C2=1.05. =B2/C2 restates the balance at initial prices (about 9809.52); =B2/(A2*C2)-1 gives a real return of about −1.90%.",
+        "If saving for a specific goal, such as maintaining today's 5,000 monthly living standard ten years from now, list spending, fixed income, price assumptions, timing and taxes or fees separately. Compare reasonable scenarios instead of requiring a perfectly accurate inflation forecast.",
+        "A balance that loses purchasing power is not necessarily pointless to hold: near-term payment needs, safety and liquidity also have value. First decide whether the goal is a cash balance, a standard of living or a particular dated payment, then choose a consistent basis for comparison."
+      ]
+    ]
   }
 ]
