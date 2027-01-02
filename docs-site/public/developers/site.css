@@ -61,3 +61,8 @@
 .header-tools .locale-switch svg{flex:none;color:#49716d}
 .header-tools .locale-switch:hover{color:#145e52;background:#eef5f3}
 .header-tools .locale-switch:focus-visible{outline:2px solid #187465;outline-offset:2px}
+
+/* Small progressive-enhancement control; plain selectable commands without JS. */
+.copy-first-run{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:.9rem;margin:.4rem 0 1rem;color:var(--sub)}
+.copy-first-run button{font:inherit;color:var(--accent);background:var(--paper);border:1px solid var(--accent);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
+.copy-first-run button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

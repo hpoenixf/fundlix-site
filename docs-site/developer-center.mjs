@@ -152,6 +152,60 @@ sync();
 window.addEventListener('hashchange', sync);
 </script>`;
 
+// These are observations of the exact installed npm archives, not assumptions
+// about a future release. A changed version falls back to its locked guide.
+const firstRunEvidence = Object.freeze({
+  cli: { version: '2.3.2', evidence: ['mode: fixture · denominator: 4 · semanticStatus: unreviewed','mode: fixture · denominator: 4 · semanticStatus: unreviewed'],
+    result:['Four synthetic cases with receipts for saved reports; read the cases array. Runs are saved in the current directory. No live model quality is established.','4 条合成用例及保存报告的回执；查看 cases 数组。演示会在当前目录生成运行记录，不代表真实模型质量。'],
+    next:['Choose more examples using fundlix demo --help after installation.','安装后使用 fundlix demo --help 选择更多示例。'] },
+  data: { version: '1.8.0', evidence:['value: 1.2345 · observedOn: 2028-02-29 · source.reference: synthetic:unit-nav','value: 1.2345 · observedOn: 2028-02-29 · source.reference: synthetic:unit-nav'],
+    result:['This is a fictional fund observation, not today’s price. It includes the date, metric, currency and source.','这是虚构的基金观察值，不是今天的价格；结果同时给出日期、指标、币种与来源。'],
+    next:['Next generate sample.json or read the SDK and MCP reference.','下一步生成 sample.json，或查阅 SDK 与 MCP 参考。'] },
+  eval: { version: '0.9.0', evidence:['Cases: 6 · Pass: 1 · Fail: 1 · Blocked: 1 · Unscored: 3','Cases: 6 · Pass: 1 · Fail: 1 · Blocked: 1 · Unscored: 3'],
+    result:['All six cases appear, including failures and missing answers. These mixed verdicts are intentional; the demo has run correctly. No model was called.','六道题都在分母中，包括失败和缺答。这样的混合结果是故意设计的，说明演示已正常运行；未调用模型。'],
+    next:['Next install locally and generate reports/result.md from saved answers.','下一步安装到本地项目，使用已保存原答生成 reports/result.md。'] },
+  suite: { version: '0.6.1', evidence:['issues: [] · structuralOnly: true · semanticQuality: unverified','issues: [] · structuralOnly: true · semanticQuality: unverified'],
+    result:['The bundled evidence check found no structural issues; it does not certify semantic quality or install any Skills.','内置工程证据示例未发现结构问题，不代表语义质量通过，也没有安装任何 Skills。'],
+    next:['Only if you want Skills in a real project, use the separate initializer below.','只有确实希望给项目安装 Skills 时，才进入下方独立初始化步骤。'] }
+});
+const copyFirstRunScript = `<script type="module" data-first-run-copy>
+const button = document.querySelector('[data-copy-first-run]');
+if (button) {
+  const code = document.getElementById('first-run-command');
+  const status = document.getElementById('first-run-copy-status');
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      status.textContent = button.dataset.copied;
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      if (selection) { selection.removeAllRanges(); selection.addRange(range); }
+      status.textContent = button.dataset.manual;
+    }
+  });
+}
+</script>`;
+
+function firstRunGuide(lang,key,row,cfg,guide,blob){
+  const zh=lang==='zh',n=Number(zh),t=(en,cn)=>zh?cn:en,info=firstRunEvidence[key];
+  if (!info||info.version!==row.version) return '';
+  const commands=key==='suite'?guide.commands.slice(0,1):guide.commands;
+  const notice=t('Use Node 24.24.0 (tested here), npm and a fresh empty directory. The first package download needs internet; the example needs no API key or model account. See the exact npm version for other supported Node releases.',
+    '使用已实测的 Node 24.24.0 和 npm，在新建空目录中操作。首次下载需要联网；合成示例无需 API Key 或模型账号。其他支持的 Node 版本见确切 npm 版本。');
+  return card(t('1 · Run your first example','1 · 跑通第一个示例'),
+    p(notice)+p(cfg.guides[0].note[n])+
+    '<pre><code id="first-run-command">'+esc(commands.join('\n'))+'</code></pre>'+
+    '<div class="copy-first-run"><button type="button" data-copy-first-run hidden data-copied="'+t('Copied','已复制')+'" data-manual="'+t('Selected. Copy with your usual shortcut.','已选中，请用系统快捷键复制。')+'">'+t('Copy commands','复制命令')+'</button><span id="first-run-copy-status" role="status"></span></div>'+
+    '<h4>'+t('What success looks like','如何知道已跑通')+'</h4><p><code>'+esc(info.evidence[n])+'</code></p>'+p(info.result[n])+
+    '<details><summary>'+t('Did the first command fail?','第一条命令失败怎么办？')+'</summary><p>'+
+    esc(t('Check node --version and npm --version. If the first download fails, verify npm connectivity and permissions in a fresh writable directory. Keep the exact package version; this example does not need a key.','先用 node --version 和 npm --version 核对环境；首次下载失败时检查 npm 联网与空目录写入权限。保留确切包版本，不必配置密钥。'))+'</p>'+
+    (key==='data'?p(t('The commands shown use Bash or Zsh project paths. On another shell, follow the package’s platform-specific installation instructions; do not reuse an unrelated project.','示例使用 Bash / Zsh 项目路径。若使用其他终端，请按包文档核对安装路径，不要在无关项目里初始化。')):'')+
+    '<p>'+a(blob+guide.path,t('Exact source guide ↗','确切版本源指南 ↗'))+' · '+a('https://www.npmjs.com/package/'+row.package.name+'/v/'+row.version,t('Exact npm version ↗','确切 npm 版本 ↗'))+'</p></details>'+p(info.next[n]));
+}
+
 function channelContent(lang,key,row,cfg,multi){
   const zh=lang==='zh',t=(en,cn)=>zh?cn:en,blob='https://github.com/'+cfg.repository+'/blob/'+row.commit+'/',repo='https://github.com/'+cfg.repository;
   const pkg=row.package??row.previewPackage;
@@ -187,10 +241,23 @@ function channelContent(lang,key,row,cfg,multi){
     '<pre><code>'+esc(['mkdir pass-preview && cd pass-preview','npm init -y',
       'npm install --save-exact --ignore-scripts @fundlix/pass@'+packageVersion,
       './node_modules/.bin/fundlix-pass --help'].join('\n'))+'</code></pre>'+briefingGuide):'';
+  const first=firstRunGuide(lang,key,row,cfg,row.guides[0],blob);
+  const guides=row.guides.map((g,n)=>{
+    if(n===0&&(first||key==='suite')){
+      if(key!=='suite')return first;
+      const demo=first||card(t('1 · Run your first example','1 · 跑通第一个示例'),
+        p(t('Start in a fresh directory. The demo does not install Skills; the initial npm download needs internet.','先在新建空目录中操作。演示不安装 Skills；首次 npm 下载需要联网。'))+
+        '<pre><code>'+esc(g.commands[0])+'</code></pre><p>'+a(blob+g.path,t('Exact source guide ↗','确切版本源指南 ↗'))+'</p>');
+      return demo+card(t('2 · Optional project initialization','2 · 按需初始化项目'),
+        p(t('Only run in the intended project. Review the selected Skills and target in the interactive initializer before confirming; cancel if unsure.','仅在目标项目中执行。交互初始化时先核对选中的 Skills 和目标目录，不确定就取消。'))+
+        '<pre><code>'+esc(g.commands.slice(1).join('\n'))+'</code></pre>'+
+        '<p>'+a(blob+g.path,t('Full versioned tutorial ↗','完整版本教程 ↗'))+'</p>');
+    }
+    return card(cfg.guides[n].label[Number(zh)],p(cfg.guides[n].note[Number(zh)])+'<pre><code>'+esc(g.commands.join('\n'))+'</code></pre>'+
+      '<p>'+a(blob+g.path,t('Full versioned tutorial ↗','完整版本教程 ↗'))+'</p>');
+  }).join('');
   const guide=heading(prefix+'-start',t('Quick start & initialization','快速开始与初始化'),
-    plugins+(previewInstall?'<div id="pass-sdk-quick-start">'+previewInstall+'</div>':'')+checkout+row.guides.map((g,n)=>card(cfg.guides[n].label[Number(zh)],
-      p(cfg.guides[n].note[Number(zh)])+'<pre><code>'+esc(g.commands.join('\n'))+'</code></pre>'+
-      '<p>'+a(blob+g.path,t('Full versioned tutorial ↗','完整版本教程 ↗'))+'</p>')).join(''));
+    plugins+(previewInstall?'<div id="pass-sdk-quick-start">'+previewInstall+'</div>':'')+checkout+guides);
   const packageAPI=pkg?card(pkg.name,
       '<p class="evidence">'+esc(pkg.evidence==='verified-tarball'
         ?((pkg.apiDeclarations??[]).length?t('Verified archive bytes and API declarations','压缩包字节及 API 声明已核验'):
@@ -290,5 +357,5 @@ export function renderDeveloperCenter(lang,product='',data=contracts){
     '<link rel="icon" href="'+esc(rel('assets/xiaoling-128.png'))+'"><link rel="stylesheet" href="'+esc(rel('developers/site.css'))+'"><script type="module" src="'+esc(rel('analytics.js'))+'"></script></head><body><a class="skip" href="#content">'+t('Skip to content','跳到正文')+'</a>'+
     '<header class="docs-header"><div class="docs-wrap"><a class="docs-brand" href="'+esc(rel(developerPath(lang)))+'"><img src="'+esc(rel('assets/fundlix-logo.svg'))+'" alt="Fundlix" width="405" height="120"><span>'+t('Developer docs','开发者文档')+'</span></a>'+
     '<nav class="surface-links" aria-label="'+t('Fundlix surfaces','Fundlix 入口')+'">'+a(rel(home),t('User products','用户产品'))+a(rel(home+'engineering/'),t('Engineering center','研发中心'))+'</nav>'+headerUtilities(lang,rel(peer),(product==='cli'?'agent':product)||'site')+'</div><div class="docs-wrap tabs-wrap">'+tabs+'</div></header>'+
-    '<main class="docs-wrap" id="content">'+content+'</main><footer class="docs-footer"><div class="docs-wrap">'+a(rel(developerPath(lang)),t('Documentation index','文档索引'))+' · '+a(rel('developers/contracts.json'),t('Machine-readable contracts','机器可读契约'))+' · '+a(rel(home+'engineering/'),t('Engineering center','研发中心'))+'</div></footer>'+(product?localeSectionScript:'')+'</body></html>\n';
+    '<main class="docs-wrap" id="content">'+content+'</main><footer class="docs-footer"><div class="docs-wrap">'+a(rel(developerPath(lang)),t('Documentation index','文档索引'))+' · '+a(rel('developers/contracts.json'),t('Machine-readable contracts','机器可读契约'))+' · '+a(rel(home+'engineering/'),t('Engineering center','研发中心'))+'</div></footer>'+(product?localeSectionScript:'')+(Object.hasOwn(firstRunEvidence,product)&&firstRunEvidence[product].version===data.products[product]?.version?copyFirstRunScript:'')+'</body></html>\n';
 }

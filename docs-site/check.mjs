@@ -596,8 +596,17 @@ for (const [home, trial, readme] of [
 }
 const sitemap = readFileSync(resolve(root, 'sitemap.xml'), 'utf8');
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-assert.deepEqual(locs.sort(), pages.map((page) => base + page).sort());
+// The public static benchmark is one Chinese document. The offline operator UI
+// is a separate task, not its English or x-default edition.
+const reportPath = 'eval/workbench/comparison.html';
+const reportUrl = 'https://fundlix.net/' + reportPath;
+assert.ok(workbenchFiles.includes(reportPath), 'Index only an approved Eval artifact');
+assert.deepEqual(locs.sort(), [...pages.map((page) => base + page), reportUrl].sort());
 for (const loc of sitemap.matchAll(/<url>(.*?)<\/url>/g)) {
+  if (loc[1].includes('<loc>' + reportUrl + '</loc>')) {
+    assert.equal(loc[1], '<loc>' + reportUrl + '</loc>', 'Do not invent localized editions for the report');
+    continue;
+  }
   const slug = loc[1]
     .match(/<loc>([^<]+)<\/loc>/)[1]
     .slice(base.length)

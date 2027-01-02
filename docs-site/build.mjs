@@ -1122,6 +1122,9 @@ function sitemap() {
           '</url>'
       )
     ),
+    // The single public benchmark has a production URL, not translated copies.
+    // Keep the downloadable/local operator workbench out of this discovery list.
+    '  <url><loc>https://fundlix.net/eval/workbench/comparison.html</loc></url>',
     '</urlset>',
     ''
   ].join('\n');
