@@ -144,8 +144,8 @@
   },
   "article": {
     "repository": "hpoenixf/fundlix-article",
-    "commit": "4cac3f75a5d4e15c1739efa562838e8541808bb8",
-    "tree": "f779cee6993a7928c5e2689219f064504febff59"
+    "commit": "9231e43dd29bad0a70024c8d40be4d4a8b1c07e3",
+    "tree": "e2c90629fbb2dc773e4bf500f2bb8e71dbfb2984"
   },
   "passPreview": "synthetic-public",
   "agentEvidence": {
