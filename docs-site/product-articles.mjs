@@ -1152,5 +1152,92 @@ export const articles = [
         "A balance that loses purchasing power is not necessarily pointless to hold: near-term payment needs, safety and liquidity also have value. First decide whether the goal is a cash balance, a standard of living or a particular dated payment, then choose a consistent basis for comparison."
       ]
     ]
+  },
+  {
+    "slug": "rental-offer-cost",
+    "nextSlug": "cash-calendar",
+    "references": [
+      {
+        "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1774",
+        "zh": "国家行政法规库 · 《住房租赁条例》第十条（2025 年 9 月 15 日施行）",
+        "en": "China's national administrative regulations database · Housing Rental Regulations, Article 10 (effective September 15, 2025)"
+      },
+      {
+        "url": "https://github.com/hpoenixf/fundlix/blob/9cbf2137308c24e94372832ccf6863f05dc2e1f2/fixtures/wealth-life/rental-offers.json",
+        "zh": "Fundlix v2.3.2 · 合成租约比较输入",
+        "en": "Fundlix v2.3.2 · Synthetic rental comparison inputs"
+      },
+      {
+        "url": "https://github.com/hpoenixf/fundlix/blob/9cbf2137308c24e94372832ccf6863f05dc2e1f2/src/finance/planning/rental-offers-cli.mts",
+        "zh": "Fundlix v2.3.2 · 可离线复算的租约比较 CLI",
+        "en": "Fundlix v2.3.2 · Offline rental comparison CLI"
+      }
+    ],
+    "zh": [
+      [
+        "Fundlix · 财富与人生",
+        "免租一个月，全年少花 600 元，为什么入住还要多拿 5,200 元？",
+        "把房租、押金和一次性费用拆开，看看哪个方案更省钱，哪个方案更容易负担。"
+      ],
+      [
+        "拿到两份租房报价",
+        "假设你准备在同一座城市租一年。两套房在地段、面积和生活条件上对你一样合适。A 月租 4,000 元，首月免租；还要交 8,000 元可退押金，以及 1,000 元不可退的一次性费用。B 月租 3,800 元，没有免租，也没有押金和一次性费用。两份租约都在每月月初付租。金额为虚构示例，不代表市场报价。",
+        "乍看 A 标价更高，但它免了一个月。B 不必交押金，入住便宜很多。哪份租约是真的便宜？"
+      ],
+      [
+        "第一笔账：住满一年花多少钱？",
+        "假设押金按约全额退还、不考虑资金时间价值，A 的租金是 11 × 4,000 = 44,000 元，加上 1,000 元费用，合计 45,000 元，平均每月 3,750 元。B 的全年租金是 12 × 3,800 = 45,600 元，平均每月 3,800 元。按不可退成本比较，A 省 600 元。",
+        "押金不是已经消耗掉的房租，也不是免费的东西。它是暂时不能拿来付其他账单、最终还可能无法全额收回的一笔钱。只看平均月租，容易忘掉这笔资金占用。"
+      ],
+      [
+        "第二笔账：搬进去那天要掏多少钱？",
+        "A 首月租金为零，但押金和一次性费用都要交，入住需 9,000 元。B 首月就要付 3,800 元。省 600 元的 A，签约入住时反而需要多准备 5,200 元。",
+        "假设手头只有 6,000 元可用于搬家（已排除其他必要存款），不考虑其他搬家支出。A 当天差 3,000 元，B 仍余 2,200 元。这个差别与租金总额无关。如果还要等旧房押金退回，实际到账日期也要记入现金日历。"
+      ],
+      [
+        "第三笔账：如果押金没有全退？",
+        "保持其他条件不变。如果 A 在退租时依法或依约少退 600 元，那么它的最终成本变成 45,600 元，刚好与 B 一样。少退 1,000 元，则成本变成 46,000 元，反而贵 400 元。若全额退还但到账较晚，名义成本不变，可动用的资金仍要等。这里只是对退款金额的情景计算，不是在预测违约或允许随意扣款。",
+        "中国《住房租赁条例》第十条要求，收取押金时在适用的住房租赁合同中明确押金金额、退还时间和可以扣减的情形；除约定情形外，无正当理由不得扣减。签合同前核对这三项，并保存付款凭据、交接清单和退租记录。具体争议还需要按合同及适用规则处理。"
+      ],
+      [
+        "把两份报价放进同一张表",
+        "给每份租约写下期限、每月实付房租（免租月份填零）、支付日期、可退押金和不可退费用。分别算全年不可退成本，以及签约入住时的现金支出。再做一次部分扣减或退款延迟的情景检查；水电、物业、搬家、通勤及提前退租的违约责任等也应按自己的真实合同和生活情况补上。",
+        "Fundlix v2.3.2 已公开离线租约比较器。安装该版本源码的锁定依赖后，从仓库根目录运行 node src/finance/planning/rental-offers-cli.mts --example，即可复算上面的两份 12 个月合成报价。它比较同期限、人民币、逐月房租、首日现金需求和全额退押金假设下的不可退成本；不会预测押金能否收回、处理贷款或代你核验合同。部分扣减情景可以用纸笔补算。",
+        "决定前先问自己两个问题：一年总共花多少？第一天能不能付得起？最便宜的合同，不一定是眼下最容易承受的合同。"
+      ]
+    ],
+    "en": [
+      [
+        "Fundlix · Wealth & life",
+        "A rent-free month saves CNY 600 a year. Why does moving in cost CNY 5,200 more?",
+        "Separate rent, deposits and one-time fees to see which lease costs less and which is easier to afford."
+      ],
+      [
+        "Two offers for the same year",
+        "Imagine renting for twelve months in the same city, with both homes equally suitable in location, size and living conditions. A costs CNY 4,000 a month with the first month free. It requires a refundable deposit of CNY 8,000 and a non-refundable one-time fee of CNY 1,000. B costs CNY 3,800 a month with no free month, deposit or one-time fee. Rent is due at the start of each month. The offers are fictional, not market quotes.",
+        "A has the higher headline rent, but one month is free. B has no deposit and is much cheaper to move into. Which lease actually costs less?"
+      ],
+      [
+        "First calculation: what does a whole year cost?",
+        "Assume the deposit is returned in full as agreed and ignore the time value of money. A costs 11 × 4,000 = 44,000 in rent plus 1,000 in fees, totaling CNY 45,000, or CNY 3,750 a month on average. B costs 12 × 3,800 = CNY 45,600, or CNY 3,800 a month. A saves CNY 600 in non-refundable costs.",
+        "A deposit is not rent you have consumed, but neither is it free. You cannot use that money for other bills while it is held, and the full sum may not come back. Average rent can hide this financial commitment."
+      ],
+      [
+        "Second calculation: how much cash is due at move-in?",
+        "A has zero rent due for the first month, but both the deposit and fee are payable at move-in, requiring CNY 9,000. B requires the first month's rent of CNY 3,800. A saves CNY 600 over the lease but needs CNY 5,200 more on day one.",
+        "Suppose you have only CNY 6,000 available for the move after excluding other earmarked savings, with no other moving expenses. A is CNY 3,000 short on day one, while B leaves CNY 2,200. That difference is unrelated to total rent. If you depend on a deposit refund from your old home, put its actual payment date on your cash calendar."
+      ],
+      [
+        "Third calculation: what if the full deposit does not come back?",
+        "Keep everything else unchanged. If CNY 600 is lawfully or contractually deducted from A's deposit at the end of the lease, its final cost is CNY 45,600, equal to B. A CNY 1,000 deduction leaves a final cost of CNY 46,000, or CNY 400 more than B. A delayed full refund changes when the money is available, not the nominal cost. These are hypothetical refund amounts, not predictions of misconduct or permission for arbitrary deductions.",
+        "Article 10 of China's Housing Rental Regulations requires relevant rental contracts to specify the deposit amount, when it is returned and the circumstances permitting deductions. Arbitrary deductions without proper reason outside contractual provisions are not allowed. Check all three items before signing, and retain payment receipts, move-in inventories and handover records. A specific dispute must be assessed under the actual contract and applicable rules."
+      ],
+      [
+        "Compare both quotes on one sheet",
+        "Write down the lease term, actual rent for each month (zero in free months), payment dates, refundable deposit and non-refundable fees. Calculate the total non-refundable cost and cash due at move-in separately. Check a partial refund or a late refund scenario as well. Include utilities, property charges, moving costs, commuting and early termination obligations as appropriate to your actual contract and circumstances.",
+        "Fundlix v2.3.2 includes a public offline rental comparison tool. After installing that source version's locked dependencies, run node src/finance/planning/rental-offers-cli.mts --example from the repository root to reproduce these two synthetic 12-month offers. It compares equal-term CNY offers, monthly rent, cash due at move-in and non-refundable costs assuming full deposit repayment. It cannot predict refunds, arrange loans or verify your contract. Calculate partial deductions separately on paper.",
+        "Before deciding, ask two questions: what will it cost over the whole year, and can I afford the first day? The cheapest lease need not be the easiest one to afford right now."
+      ]
+    ]
   }
 ]

@@ -432,3 +432,11 @@ thead th{font-size:.88rem}
 @media(max-width:600px){.money-tool[data-calculator="fund-overlap"] .household-fields{grid-template-columns:1fr}}
 .guide-link{font-size:.96rem;margin-top:1rem;line-height:1.5}
 .guide-link a{font-weight:600}
+
+/* Keep the home pitch and its chart within a comfortable mobile scroll. */
+@media(max-width:540px){
+  .hero .hero-layout{padding-block:1.7rem 2.25rem;gap:1.3rem}
+  .hero h1{font-size:clamp(2.45rem,8.8vw,3.25rem)}
+  .hero .pitch p{margin-top:.8rem}
+  .hero .actions{margin:1.1rem 0 .65rem}
+}

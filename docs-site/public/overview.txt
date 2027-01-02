@@ -59,6 +59,7 @@ I repay debt and transfer money to an investment account. How much did I actuall
 Which share class costs less: Class A or Class C?: https://hpoenixf.com/fundlix/learn/fund-share-class-costs/
 Only CNY 800 remains on my medical deductible. Why is the rest not fully reimbursed?: https://hpoenixf.com/fundlix/learn/medical-deductible/
 My account gained 3%, but prices rose 5%. Why did I become poorer in real terms?: https://hpoenixf.com/fundlix/learn/real-purchasing-power/
+A rent-free month saves CNY 600 a year. Why does moving in cost CNY 5,200 more?: https://hpoenixf.com/fundlix/learn/rental-offer-cost/
 Engineering center: https://hpoenixf.com/fundlix/engineering/
 Developer documentation: https://hpoenixf.com/fundlix/developers/
 Fundlix Data: https://hpoenixf.com/fundlix/data/

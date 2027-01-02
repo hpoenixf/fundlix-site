@@ -513,7 +513,11 @@ for (const [home, trial, readme] of [
   const partial = trialHtml.split('class="proof-panel proof-partial"')[1].split("</article>")[0];
   assert.ok(!partial.includes("80%") && partial.includes("20 − 10 = 10"));
   const firstAction = homeHtml.match(/<div class="actions"><a href="([^"]+)" class="button primary"/)?.[1];
-  assert.equal(new URL(firstAction, base + home).href, base + trial + '#' + householdRoute, 'hero directly links to the localized interactive trial');
+  assert.equal(new URL(firstAction, base + home).href, base + home + 'calculators/emergency-fund/', 'hero directly answers how many months cash can cover');
+  assert.ok(homeHtml.includes('href="'+(home?'../zh-CN/':'')+'try/#'+householdRoute+'"'), 'home retains the pause-savings trial entrance');
+  const emergency=docs.get(home+'calculators/emergency-fund/');
+  assert.ok(emergency.includes(home?'每月现金缺口（元，须大于零）':'Monthly cash gap (CNY, above zero)'));
+  assert.ok(emergency.includes(home?'没有固定月度耗尽时点':'there is no fixed monthly depletion point'));
   assert.ok(homeHtml.includes('href="#investing-questions"'));
   assert.ok(homeHtml.includes('id="availability"'));
   const contributorEntry = homeHtml.match(/<section class="community" id="operate">([\s\S]*?)<\/section>/)?.[1];

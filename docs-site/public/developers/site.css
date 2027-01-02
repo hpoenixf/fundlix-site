@@ -66,3 +66,17 @@
 .copy-first-run{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:.9rem;margin:.4rem 0 1rem;color:var(--sub)}
 .copy-first-run button{font:inherit;color:var(--accent);background:var(--paper);border:1px solid var(--accent);border-radius:6px;padding:.4rem .7rem;cursor:pointer}
 .copy-first-run button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Package cards share the product grid but have their own editorial rhythm. */
+.docs-wrap > .intro:not(.product-intro){padding-bottom:.75rem}
+#npm-packages{margin-top:1rem}
+#npm-packages .product-grid{gap:1rem}
+#npm-packages .doc-card{margin:0;display:flex;flex-direction:column;padding:1.2rem;background:var(--paper);border-radius:var(--radius)}
+#npm-packages .doc-card > p{flex:1}
+#npm-packages .doc-card .intro-links{margin-top:auto;gap:.8rem 1rem}
+#npm-packages .intro-links a{display:inline-flex;align-items:center;min-height:32px}
+@media(max-width:540px){
+  #npm-packages .product-grid{gap:.7rem}
+  #npm-packages .doc-card{padding:1rem}
+  #npm-packages .intro-links a{min-height:44px}
+}

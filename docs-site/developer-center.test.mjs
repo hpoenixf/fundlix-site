@@ -334,3 +334,19 @@ test('copy first-run command uses visible text and selects it on clipboard denia
     if(!denied)assert.equal(written,code.textContent);
   }
 });
+
+test('Eval links directly to the shared offline workbench; package links have distinct accessible names',()=>{
+  for(const lang of ['en','zh']){
+    const doc=renderDeveloperCenter(lang), en=lang==='en';
+    for(const key of ['cli','data','eval','suite','dsh-pass','pass-plugins','pass']){
+      const startName=(en?'Getting started':'查看上手指南')+' · @fundlix/'+key;
+      assert.ok(doc.includes('aria-label="'+startName+'"'));
+      assert.ok(doc.includes('aria-label="npm · @fundlix/'+key+' '));
+    }
+    const evalPage=renderDeveloperCenter(lang,'eval');
+    const target=(en?'../../':'../../../')+'eval/workbench/';
+    assert.ok(evalPage.includes('href="'+target+'"'));
+    assert.ok(evalPage.indexOf('href="'+target+'"')<evalPage.indexOf('id="first-run-command"'));
+    assert.ok(evalPage.includes(en?'Open offline workbench (Chinese)':'打开离线工作台'));
+  }
+});
