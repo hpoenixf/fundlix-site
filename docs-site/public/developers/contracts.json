@@ -5,14 +5,14 @@
       "repository": "hpoenixf/fundlix",
       "repositoryId": 1434437757,
       "kind": "release",
-      "commit": "9cbf2137308c24e94372832ccf6863f05dc2e1f2",
-      "tree": "f584009ed101b8aa11693e59a4484f785148b51d",
+      "commit": "6a835e947db57cf855c30d1558a39d297e27c0b9",
+      "tree": "47051ad80f048ea6d26752b49cf52001eca5cb5d",
       "documents": {
-        "docs/module-status.json": "466efd3d580be981ab22d63ff687c4f3a099c88c",
+        "docs/module-status.json": "d4360cd2303aae0df4f155edcfe60b9abd405a8f",
         "docs/composition.md": "d013f3fd80372b29c3bf2242847b6333e38cd966",
-        "docs/research-project.md": "0336d49a30eb0b132b58b26311b3d6a8c1338f08",
+        "docs/research-project.md": "b99becda74ce58b6e8c2da3e24714bc367e6f716",
         "docs/local-gui.md": "8492226668bcf9c480bc6c0ac7f9070899db2865",
-        "src/research-project/project.mts": "30350a521bc74231f7a622c7a85ea182787fb99f",
+        "src/research-project/project.mts": "5f45a18df1a98ed4fd3c5d3c8091c90adddb9e1f",
         "src/research-project/sources.mts": "accc4b294b4aaaf710754933a3867d77886ce102"
       },
       "excerpts": [
@@ -46,9 +46,9 @@
           ]
         }
       ],
-      "version": "2.3.2",
-      "tag": "v2.3.2",
-      "releaseCommit": "9cbf2137308c24e94372832ccf6863f05dc2e1f2",
+      "version": "2.4.0",
+      "tag": "v2.4.0",
+      "releaseCommit": "6a835e947db57cf855c30d1558a39d297e27c0b9",
       "layers": [
         {
           "en": "Inputs & triggers",
@@ -517,10 +517,10 @@
       "repository": "hpoenixf/fundlix-devops",
       "repositoryId": 1508717599,
       "kind": "preview",
-      "commit": "b3f1664cb555f8b1919644b6cabd010b75d74f61",
-      "tree": "a8aaecc8a61ad897a9d517bb123d6aa08c662035",
+      "commit": "78d21111615aae4f24a523c7c4613655b491199a",
+      "tree": "027f1e936490c1e9ac0e326c86da5b267f15a41e",
       "documents": {
-        "README.md": "4f88f29ef604725fe2999f718ca4a854aab44c61",
+        "README.md": "5d4bad7348106202a90641bc2e8ec87b77754828",
         "protocol/PROTOCOL.md": "1a8f641e6b3f69767b480fee9cc9e197f18b8586",
         "artifacts/README.md": "94a8d118032e6034fa8548bc0b6f6d410c0ec699",
         "host/README.md": "5ddddd3aeb2e88ec3723ebed0dbcac342e92babd",
