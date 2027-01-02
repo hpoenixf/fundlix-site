@@ -295,3 +295,42 @@ test('CLI is an independent package page and historical Agent links still resolv
     assert.ok(cli.includes('@fundlix/cli'));
   }
 });
+
+test('first-run examples explain exact released results without mixing Suite initialization',()=>{
+  const expected={cli:['2.3.2','denominator: 4'],data:['1.8.0','synthetic:unit-nav'],eval:['0.9.0','Cases: 6 · Pass: 1 · Fail: 1 · Blocked: 1 · Unscored: 3'],suite:['0.6.1','structuralOnly: true']};
+  for(const lang of ['en','zh'])for(const [key,[version,result]] of Object.entries(expected)){
+    const row=contracts.products[key],html=renderDeveloperCenter(lang,key);
+    if(row.version!==version)continue;
+    const cmd=html.match(/<code id="first-run-command">([\s\S]*?)<\/code>/)[1];
+    assert.ok(html.includes(result));
+    assert.ok(html.includes('Node 24.24.0')&&html.includes('role="status"'));
+    assert.equal((html.match(/data-copy-first-run hidden/g)||[]).length,1);
+    const expectedCommand=key==='suite'?row.guides[0].commands[0]:row.guides[0].commands.join('\n');
+    assert.equal(cmd,esc(expectedCommand));
+    if(key==='suite'){
+      assert.doesNotMatch(cmd,/\binit\b/);
+      assert.ok(html.indexOf('id="first-run-command"')<html.indexOf(esc(row.guides[0].commands[1])));
+    }
+  }
+  for(const key of ['agent','pass','devops',''])assert.doesNotMatch(renderDeveloperCenter('en',key),/data-first-run-copy/);
+});
+test('copy first-run command uses visible text and selects it on clipboard denial',async()=>{
+  if(contracts.products.cli.version!=='2.3.2')return;
+  const html=renderDeveloperCenter('en','cli');
+  const script=html.match(/<script type="module" data-first-run-copy>([\s\S]*?)<\/script>/)[1];
+  for(const denied of [false,true]){
+    let callback,written,selected=false;
+    const button={hidden:true,dataset:{copied:'ok',manual:'select'},addEventListener:(event,cb)=>{assert.equal(event,'click');callback=cb;}};
+    const code={textContent:contracts.products.cli.guides[0].commands[0]},status={textContent:''};
+    const range={selectNodeContents:target=>{assert.equal(target,code);selected=true;}};
+    const document={querySelector:()=>button,getElementById:id=>id==='first-run-command'?code:status,createRange:()=>range};
+    const navigator={clipboard:{writeText:async value=>{if(denied)throw Error('denied');written=value;}}};
+    const window={getSelection:()=>({removeAllRanges(){},addRange(r){assert.equal(r,range);}})};
+    runInNewContext(script,{document,navigator,window});
+    assert.equal(button.hidden,false);
+    await callback();
+    assert.equal(status.textContent,denied?'select':'ok');
+    assert.equal(selected,denied);
+    if(!denied)assert.equal(written,code.textContent);
+  }
+});
