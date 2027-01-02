@@ -67,6 +67,13 @@ export function readerAliasPaths(editions){
 function redirectHome(){
  return '<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://fundlix.net/"><title>Fundlix — Home</title><script>location.replace("/"+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0;url=/"></noscript></head><body><a href="/">Fundlix</a></body></html>'
 }
+// The old reader URL was reported on fundlix.net, but this exact article's
+// published canonical remains on the author's blog. No blog build or content
+// dependency is introduced; all current product and documentation routes stay independent.
+export function legacyDevopsArticleEntry(){
+ const canonical='https://hpoenixf.com/blog/fundlix-devops-intro'
+ return ['blog/fundlix-devops-intro/index.html','<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><link rel="canonical" href="'+canonical+'"><title>认识 Fundlix DevOps · 原文 / Original article</title><script>location.replace('+JSON.stringify(canonical)+'+location.search+location.hash)</script></head><body><p><a href="'+canonical+'">认识 Fundlix DevOps · 阅读原文 / Read the original article</a></p></body></html>']
+}
 export function validateLock(lock){
  assert.equal(lock.schemaVersion,1);assert.equal(lock.profile,'brand')
  assert.equal(lock.product.repository,'hpoenixf/fundlix-site')
@@ -91,6 +98,7 @@ function rootEntries(lock){
  validateLock(lock)
  return [
   ['home/index.html',redirectHome()],
+  legacyDevopsArticleEntry(),
   ['robots.txt','User-agent: *\nAllow: /\nSitemap: https://fundlix.net/sitemap.xml\n'],
   ['sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>https://fundlix.net/product-sitemap.xml</loc></sitemap><sitemap><loc>https://fundlix.net/article/sitemap.xml</loc></sitemap>'+(lock.passPreview==='synthetic-public'?'<sitemap><loc>https://fundlix.net/pass/sitemap.xml</loc></sitemap>':'')+'</sitemapindex>\n']
  ]

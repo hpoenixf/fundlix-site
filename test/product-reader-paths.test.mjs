@@ -25,3 +25,26 @@ for (const [lang,prefix] of [['English',''],['Chinese','zh-CN/']]){
     assert.doesNotMatch(engineering,/agent-writing-studio|\/etf-agent\/|weread\.qq\.com/);
   });
 }
+
+test('both homepages retain exactly nine unique calculator destinations and complete static SVG data', () => {
+  const css=readFileSync(new URL('../docs-site/public/docs.css',import.meta.url),'utf8')
+  // Browser geometry is separately measured by viewport-evidence.py. These source
+  // assertions protect first paint, route/card count and the reduced scope of the layout.
+  assert.match(css,/\.tool-links>div:has\(>a:nth-child\(9\):last-child\)\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/)
+  assert.doesNotMatch(css,/@keyframes draw|animation:draw|\.scene,\.report\{animation:/)
+  assert.match(css,/main>\.intro\+\.sections>\.product-update\{margin-top:1\.15rem;overflow-wrap:anywhere\}/)
+  for(const prefix of ['', 'zh-CN/']){
+    const page=readFileSync(new URL('../docs-site/public/'+prefix+'index.html',import.meta.url),'utf8')
+    const section=page.match(/<section class="section tool-links" id="calculators">.*?<div>(.*?)<\/div>\s*<\/section>/s)?.[1]
+    assert.ok(section)
+    const routes=[...section.matchAll(/<a href="([^"]+)"/g)].map(match=>match[1])
+    assert.equal(routes.length,9)
+    assert.equal(new Set(routes).size,9)
+    const chart=page.match(/<fieldset class="chart">([\s\S]*?)<\/fieldset>/)?.[1]
+    assert.ok(chart)
+    assert.equal([...chart.matchAll(/<polyline pathLength="1" points="([^"]+)"\/>/g)].filter(m=>m[1].split(' ').length===4).length,4)
+    assert.equal([...chart.matchAll(/<circle cx=/g)].length,16)
+    assert.match(chart, /name="metric" value="gain" checked/)
+    assert.match(chart, /name="metric" value="drawdown"/)
+  }
+})
