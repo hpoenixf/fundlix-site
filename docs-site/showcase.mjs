@@ -75,8 +75,9 @@ export function welcome(lang, c, inner, prefix, link) {
     <div class="pitch"><div class="eyebrow">${c.about}</div>
     <h1>${headline.slice(0,split).trimEnd()} <em>${headline.slice(split).trimStart()}</em></h1>
     <p>${description}</p>
-    <div class="actions">${link(inner(2) + '#' + householdRoute, t('试算我的备用金','Calculate my cash buffer') + ' →','button primary')}</div>
+    <div class="actions">${link(prefix + (lang==='zh'?'zh-CN/':'') + 'calculators/emergency-fund/', t('算算备用金能撑几个月','Calculate how many months I can cover') + ' →','button primary')}</div>
     <a class="proof-link" href="${inner(2)}#${trialRoute}">${t('我的基金涨了，为什么还跑输指数？','My fund gained. Why did it lag the index?')} →</a>
+    <a class="proof-link" href="${inner(2)}#${householdRoute}">${t('停存几个月，还会剩多少钱？','What if I pause savings for a few months?')} →</a>
     <a class="proof-link" href="#investing-questions">${t('看看更多家庭问题','Explore more household questions')} →</a>
     <small>${t('在浏览器直接试算，不用安装、登录或 Key。输入不上传。','Calculate in your browser. No install, account or API key. Your inputs are not uploaded.')}</small></div>
     ${report(lang, {src:prefix + 'assets/xiaoling-128.png', alt:c.mascot}, inner(2))}

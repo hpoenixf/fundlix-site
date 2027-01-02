@@ -9,10 +9,10 @@ export const tools = [
     zh: {
       title: '家庭应急备用金计算器', question: '存款能撑几个月？',
       description: '从存款中扣除已经有用途的钱，再按每月净支出计算能维持几个整月，以及离目标还差多少钱。',
-      fields: ['可动用现金总额（元）','其中已预留的金额（元）','每月净支出（元）','目标月数'],
+      fields: ['可动用现金总额（元）','其中已预留的金额（元）','每月现金缺口（元，须大于零）','目标月数'],
       results: ['可维持的整月数','还需补足','实际可用','目标备用金'],
       error: '金额请填非负数，最多两位小数。预留金额不能超过现金总额，每月净支出须大于零，目标为 1 至 120 个整月。',
-      hint: '净支出等于必要生活费减去仍能收到的稳定收入。若收入已覆盖支出，就没有每月固定的现金缺口。',
+      hint: '每月现金缺口 = 必要生活费 − 仍能收到的稳定收入。此计算器只计算正的现金缺口。如果收入已覆盖支出，就没有固定月度耗尽时点，无需填写任意正数；可看下方现金日历教程，检查单笔账单的到期时间。',
       example: '家里有 6 万元，其中 2 万元要交学费。剩下的 4 万元每月支出 9,000 元，能维持 4 个整月，还剩 4,000 元。要撑满半年，需要 54,000 元，还差 14,000 元。',
       limit: '如果学费已经单独预留，每月支出就别再算一次。这项估算假设支出不变，不能判断某笔账单到期当天现金是否足够。',
       reading: '用现金日历检查账单到期日'
@@ -20,10 +20,10 @@ export const tools = [
     en: {
       title: 'Emergency fund calculator', question: 'How long will your savings last?',
       description: 'Set aside committed cash, then use monthly net expenses to find how many full months you can cover and how much more you need.',
-      fields: ['Cash on hand (CNY)','Already earmarked (CNY)','Monthly net expenses (CNY)','Target months'],
+      fields: ['Cash on hand (CNY)','Already earmarked (CNY)','Monthly cash gap (CNY, above zero)','Target months'],
       results: ['Full months covered','Shortfall','Available cash','Target reserve'],
       error: 'Use nonnegative amounts with up to two decimals. Earmarked cash cannot exceed cash on hand. Net expenses must be positive. Enter 1 to 120 whole months.',
-      hint: 'Subtract reliable income from essential monthly bills. If income covers those bills, there is no recurring cash gap to fund.',
+      hint: 'Monthly cash gap = essential expenses − reliable income. This calculator requires a positive gap. If income covers those bills, there is no fixed monthly depletion point; do not invent a positive number. Use the cash-calendar guide below to check bill due dates.',
       example: 'Of ¥60,000 in savings, ¥20,000 is due for tuition. The remaining ¥40,000 covers four full months at ¥9,000 a month, with ¥4,000 left. Six months cost ¥54,000, leaving a ¥14,000 gap.',
       limit: 'Exclude tuition from monthly expenses if you already set it aside. A steady monthly estimate can miss a bill that falls due before payday.',
       reading: 'Check bill dates with a cash calendar'

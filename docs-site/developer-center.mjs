@@ -241,6 +241,10 @@ function channelContent(lang,key,row,cfg,multi){
     '<pre><code>'+esc(['mkdir pass-preview && cd pass-preview','npm init -y',
       'npm install --save-exact --ignore-scripts @fundlix/pass@'+packageVersion,
       './node_modules/.bin/fundlix-pass --help'].join('\n'))+'</code></pre>'+briefingGuide):'';
+  const browserEval=key==='eval'?card(t('Try in the browser (no installation)','不安装，先在浏览器试一次'),
+    p(t('Open the Chinese offline workbench with the six built-in fictional cases. Freeze the selection and score the bundled answers. You can inspect the four outcome counts without a model or API key; return here for npm and SDK integration.',
+        '打开离线工作台，使用内置六道虚构题，先冻结范围再给预制答案打分。无需模型或 API Key 就能看到四类判定；需要接入 npm 或 SDK 时再回到本页。'))+
+    '<p>'+a(relative(developerPath(lang,key),'eval/workbench/'),t('Open offline workbench (Chinese) →','打开离线工作台 →'))+'</p>'):'';
   const first=firstRunGuide(lang,key,row,cfg,row.guides[0],blob);
   const guides=row.guides.map((g,n)=>{
     if(n===0&&(first||key==='suite')){
@@ -257,7 +261,7 @@ function channelContent(lang,key,row,cfg,multi){
       '<p>'+a(blob+g.path,t('Full versioned tutorial ↗','完整版本教程 ↗'))+'</p>');
   }).join('');
   const guide=heading(prefix+'-start',t('Quick start & initialization','快速开始与初始化'),
-    plugins+(previewInstall?'<div id="pass-sdk-quick-start">'+previewInstall+'</div>':'')+checkout+guides);
+    browserEval+plugins+(previewInstall?'<div id="pass-sdk-quick-start">'+previewInstall+'</div>':'')+checkout+guides);
   const packageAPI=pkg?card(pkg.name,
       '<p class="evidence">'+esc(pkg.evidence==='verified-tarball'
         ?((pkg.apiDeclarations??[]).length?t('Verified archive bytes and API declarations','压缩包字节及 API 声明已核验'):
@@ -308,8 +312,8 @@ function packageShelf(lang,data) {
   const cells=entries.map(([key,version,title,summary,guide])=>{
     const name='@fundlix/'+key;
     return '<article class="doc-card" id="npm-'+esc(key)+'"><h3>'+esc(title)+'</h3><div class="symbols"><code>'+esc(name)+'</code> <span class="pill">'+esc((key==='pass'?t('Preview · ','预览 · '):'')+version)+'</span></div>'+p(summary)+
-      '<div class="intro-links">'+a(guide,t('Getting started →','查看上手指南 →'))+
-      a('https://www.npmjs.com/package/'+name+'/v/'+version,'npm ↗')+'</div></article>';
+      '<div class="intro-links"><a href="'+esc(guide)+'" aria-label="'+esc(t('Getting started','查看上手指南')+' · '+name)+'">'+t('Getting started →','查看上手指南 →')+'</a>'+
+      '<a href="'+esc('https://www.npmjs.com/package/'+name+'/v/'+version)+'" aria-label="'+esc('npm · '+name+' '+version)+'">npm ↗</a></div></article>';
   });
   return '<section id="npm-packages" class="doc-section" aria-labelledby="npm-packages-title"><h2 id="npm-packages-title">'+t('Choose an npm package by task','按要做的事选 npm 包')+'</h2>'+
     p(t('Start with one guide. You do not need to install the full Fundlix stack.','只选当前任务所需的包，无须安装整套 Fundlix。'))+

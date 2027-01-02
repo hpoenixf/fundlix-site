@@ -21,6 +21,7 @@ BASE = os.environ.get('FUNDLIX_VIEWPORT_BASE', '/')
 if BASE not in ('/', '/fundlix/'):
     raise ValueError('Only brand root and legacy product mount are supported')
 PAGES = [f'{BASE}{lang}{route}' for lang in ('', 'zh-CN/') for route in ('', 'product/', 'suite/', 'try/', 'engineering/', 'developers/', 'developers/agent/', 'developers/data/', 'developers/pass/')]
+NPM_GUIDE_PAGES = [f'{BASE}{lang}developers/{pkg}/' for lang in ('', 'zh-CN/') for pkg in ('cli','eval','suite')]
 MENU_PAGES = [f'{BASE}{lang}{route}' for lang in ('', 'zh-CN/') for route in ('', 'roadmap/', 'data/', 'engineering/', 'learn/', 'learn/compound-returns/', 'learn/account-returns/', 'learn/cash-calendar/', 'learn/statement-integrity/', 'learn/kelly-growth/', 'learn/retirement-sequence/', 'learn/insurance-policy-records/', 'learn/fund-distributions/', 'learn/financial-data-handoff/', 'learn/currency-returns/', 'learn/retirement-available-principal/', 'learn/insurance-surrender-value/', 'learn/encrypted-backup-recovery/', 'learn/subscription-costs/', 'learn/household-saving-rate/', 'learn/fund-share-class-costs/', 'learn/medical-deductible/')]
 KEYS = {'Tab': '\ue004', 'Enter': '\ue007', 'Escape': '\ue00c'}
 METRICS = """
@@ -61,7 +62,7 @@ return {count:targets.length,
 
 
 def developer_tabs_fit(result, expected_active):
-    return (result['count'] == 6 and result['fit'] and result['bodyFit'] and
+    return (result['count'] == 7 and result['fit'] and result['bodyFit'] and
             result['active'] == expected_active and result['allTargetsVisible'] and
             result['usableTargets'] and result['navScrollWidth'] <= result['navClientWidth'] + 1)
 
@@ -98,8 +99,8 @@ def public_fixture():
     return (http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler), files)
 
 def run(out, scope="all"):
-    pages = MENU_PAGES if scope == "menu" else PAGES
-    sizes = ((320, 800), (360, 800), (390, 844), (430, 900), (1280, 800), (1363, 936)) if scope == "menu" else ((360, 800), (390, 844), (1280, 800))
+    pages = NPM_GUIDE_PAGES if scope == "npm-guides" else MENU_PAGES if scope == "menu" else PAGES
+    sizes = ((320, 800),) if scope == "npm-guides" else ((320, 800), (360, 800), (390, 844), (430, 900), (1280, 800), (1363, 936)) if scope == "menu" else ((360, 800), (390, 844), (1280, 800))
     browser = os.environ.get('CHROME_BIN') or shutil.which('google-chrome') or shutil.which('chromium')
     driver = os.environ.get('CHROMEDRIVER') or shutil.which('chromedriver')
     if not (browser and driver):
@@ -191,6 +192,86 @@ nonblank:masks.every(mask=>/[1-9]/.test(mask))};
                             raise ValueError('requested CSS viewport not rendered')
                         if not row['h1'] or row['rootWidth'] > row['width'] + 1 or row['bodyWidth'] > row['width'] + 1 or row['overflowingControls'] or row['loopbackLinks'] or row['offOriginResources']:
                             raise ValueError('layout/link/resource check failed; see metrics')
+
+                        if scope == 'npm-guides':
+                            # Only six localized 320px package-guide pages; never install or execute npm examples.
+                            npm = js("""
+const code=document.getElementById('first-run-command'),button=document.querySelector('[data-copy-first-run]');
+const r=e=>{const x=e.getBoundingClientRect();return {left:x.left,right:x.right,height:x.height,width:x.width};};
+const blocks=[...document.querySelectorAll('#content pre')].map(e=>({ ...r(e),scroll:e.scrollWidth,client:e.clientWidth,overflow:getComputedStyle(e).overflowX,selectable:[e,e.querySelector('code')].filter(Boolean).every(n=>getComputedStyle(n).userSelect!=='none') }));
+return {command:code?.textContent.trim()||'',copyHook:button?.dataset.copied||'',fallbackHook:button?.dataset.manual||'',blocks};
+""")
+                            row['npmGuide'] = npm
+                            pkg = path.split('/')[-2]
+                            if not npm['command'] or not npm['copyHook'] or not npm['fallbackHook'] or not npm['blocks'] or any(
+                                b['left'] < -1 or b['right'] > row['width']+1 or not b['selectable'] or
+                                (b['scroll']>b['client']+1 and b['overflow'] not in ('auto','scroll')) for b in npm['blocks']):
+                                raise ValueError('first-run command, copy control or selectable command block missing or overflowing')
+                            tabs = js(DEVELOPER_TABS_METRICS)
+                            if not developer_tabs_fit(tabs,1):
+                                raise ValueError('seven developer tabs do not fit or the current guide is not active')
+                            row['developerTabs'] = tabs
+                            expected_prefix = {'cli':'@fundlix/cli@', 'eval':'@fundlix/eval@', 'suite':'@fundlix/suite@'}[pkg]
+                            if expected_prefix not in npm['command']:
+                                raise ValueError('example missing its exact package selector')
+                            if pkg == 'suite':
+                                # Separate cards and separate commands, not a bundled install or init.
+                                separation = js(r"""
+const first=document.getElementById('first-run-command'), section=first.closest('section');
+const initializers=[...section.querySelectorAll('.doc-card pre code')].filter(c=>/(?:^|\s)init(?:\s|$)/m.test(c.textContent));
+return {demoOnly:/\s+demo\s*$/.test(first.textContent)&&!first.textContent.includes(' init'), distinct:initializers.length>0&&initializers.every(c=>c.closest('.doc-card')!==first.closest('.doc-card')), initHelp:initializers.some(c=>c.textContent.includes('init --help')), init:initializers.some(c=>/(?:^|\n)[^\n]*\sinit\s*(?:\n|$)/m.test(c.textContent))};
+""")
+                                if not all(separation.values()):
+                                    raise ValueError('Suite demo and optional project initialization are not separate')
+                                npm['suiteSeparation'] = separation
+                            def focus_main(selector):
+                                count = tab_to(selector)
+                                target = js("""
+const e=document.activeElement,r=e.getBoundingClientRect(),style=getComputedStyle(e);
+return {focused:e.matches(arguments[0]),focusVisible:e.matches(':focus-visible'),outline:style.outlineStyle!=='none'&&parseFloat(style.outlineWidth)>0,
+visible:e.checkVisibility({checkVisibilityCSS:true})&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1&&r.width>0&&r.height>0,
+width:r.width,height:r.height};
+""",selector)
+                                if not all(target[k] for k in ('focused','focusVisible','outline','visible')):
+                                    raise ValueError('main operation not visibly keyboard focused: '+selector)
+                                return {'tabs':count,**target}
+                            npm['copyFocus'] = focus_main('[data-copy-first-run]')
+                            # Local in-page test double, not system clipboard permissions or a real copy of user data.
+                            js("""
+window.__npmGuideCopy={payload:null,fail:false};
+Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{if(window.__npmGuideCopy.fail)throw new Error('synthetic clipboard denial');window.__npmGuideCopy.payload=text;}}});
+""")
+                            key('Enter')
+                            copied = js("""
+const c=document.getElementById('first-run-command'),status=document.getElementById('first-run-copy-status');
+return {same:window.__npmGuideCopy.payload===c.textContent,status:status.textContent,live:status.getAttribute('role')};
+""")
+                            if not copied['same'] or copied['status'] != npm['copyHook'] or copied['live']!='status':
+                                raise ValueError('keyboard copy did not deliver exact command to the synthetic clipboard or announce success')
+                            js("window.__npmGuideCopy.fail=true")
+                            key('Enter')
+                            fallback = js("""
+const c=document.getElementById('first-run-command'),s=window.getSelection();
+return {exact:s.toString()===c.textContent,status:document.getElementById('first-run-copy-status').textContent};
+""")
+                            if not fallback['exact'] or fallback['status'] != npm['fallbackHook']:
+                                raise ValueError('clipboard-denial fallback did not select the exact manual-copy text')
+                            npm['clipboardTestDouble'] = copied
+                            npm['manualSelectionFallback'] = fallback
+                            if pkg == 'eval':
+                                # Both localized guides intentionally lead to the one existing Chinese offline workbench.
+                                post('/url', {'url': origin + path})
+                                npm['workbenchFocus'] = focus_main('#developer-eval-start a[href$="eval/workbench/"]')
+                                key('Enter')
+                                workbench = js("""
+const pack=document.getElementById('pack'),freeze=document.getElementById('freeze');
+return {path:location.pathname,title:!!document.getElementById('prepare-title'),packOptions:pack?.options.length||0,freeze:!!freeze&&!freeze.disabled,bodyFits:document.documentElement.scrollWidth<=document.documentElement.clientWidth+1};
+""")
+                                if workbench['path'] != BASE+'eval/workbench/' or not workbench['title'] or not workbench['packOptions'] or not workbench['freeze'] or not workbench['bodyFits']:
+                                    raise ValueError('Eval offline workbench did not land with a ready, fitting public prepare screen')
+                                npm['workbench'] = workbench
+                            row['status'] = 'pass'
+                            continue
                         if scope == 'menu' and path.endswith('/engineering/'):
                             result=js("""const width=document.documentElement.clientWidth;
 const visible=e=>e.checkVisibility({checkVisibilityCSS:true})&&e.getClientRects().length;
@@ -384,6 +465,6 @@ return {scenario,empty,zero,shortage,reset,initial,storage,count,
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
-    parser.add_argument('--scope', choices=('all','menu'), default='all')
+    parser.add_argument('--scope', choices=('all','menu','npm-guides'), default='all')
     args=parser.parse_args()
     raise SystemExit(run(args.output,args.scope))
