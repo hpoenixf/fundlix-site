@@ -1,29 +1,41 @@
-// fundlix-eval public workbench source 68521fbb74cb781f3339a036b5936c2e98bd73c3 (independent of npm publication)
-// https://github.com/hpoenixf/fundlix-eval/actions/runs/53134886544/artifacts/18399617039
-// ZIP SHA-256 5595e4a335665d2a7cb5b9bf2d6696cdaa6af03fd537c3abe40e1775801f6f73
-// Copy only the listed static files from eval/ and verify the independent content pin
-// before either checking the site or refreshing source-lock.json.
+// The reviewed Package pin stays independent of the hashes refreshed by the site.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 
-const names = [
-  'app.mjs', 'browser-plan.mjs', 'calibration-rows.mjs', 'comparison.html',
-  'environment-comparison.mjs', 'evaluate.mjs', 'index.html', 'packets.mjs',
-  'pass-audit.mjs', 'scored-plan.mjs', 'selection-plan.mjs', 'style.css'
-];
+const { product } = JSON.parse(readFileSync(new URL('../source-lock.json', import.meta.url)));
+const pin = product.evalWorkbench;
+assert.equal(pin.repository, 'hpoenixf/fundlix-eval');
+assert.match(pin.commit, /^[a-f0-9]{40}$/);
+for (const value of [pin.runId, pin.runAttempt, pin.artifactId])
+  assert.ok(Number.isSafeInteger(value) && value > 0, 'Invalid Eval Package origin');
+assert.match(pin.archiveSha256, /^[a-f0-9]{64}$/);
+assert.match(pin.contentSha256, /^[a-f0-9]{64}$/);
+
+const prefix = 'eval/workbench/';
+export const workbenchFiles = Object.keys(product.files).filter(path => path.startsWith(prefix)).sort();
+const names = workbenchFiles.map(path => path.slice(prefix.length));
+const base = new URL('public/eval/workbench/', import.meta.url);
+for (const dir of ['../../', '../', './'])
+  assert.ok(lstatSync(new URL(dir, base)).isDirectory(), 'Expected a regular workbench directory');
+assert.deepEqual(readdirSync(base).sort(), names, 'Eval workbench file set differs from the lock');
 const hash = data => createHash('sha256').update(data).digest('hex');
-export const workbenchFiles = names.map(name => 'eval/workbench/' + name);
-const manifest = workbenchFiles.map((path, i) => {
-  const bytes = readFileSync(new URL('public/' + path, import.meta.url));
-  return { byteLength: bytes.length, name: names[i], sha256: hash(bytes) };
+const manifest = names.map(name => {
+  assert.ok(/^[a-z0-9][a-z0-9._-]*\.(?:html|css|mjs)$/.test(name) && !name.includes('..'), 'Invalid Eval asset');
+  const file = new URL(name, base);
+  assert.ok(lstatSync(file).isFile(), 'Expected a regular Eval asset');
+  const bytes = readFileSync(file);
+  const sha256 = hash(bytes);
+  assert.equal(sha256, product.files[prefix + name], 'Eval asset differs from the lock');
+  return { byteLength: bytes.length, name, sha256 };
 });
-assert.equal(hash(JSON.stringify(manifest)), '70d7ae2b74730debcfb44fda26d0b0d0fef3bdf5ce5f282a764223a5d9d0b512',
+assert.equal(hash(JSON.stringify(manifest)), pin.contentSha256,
   'Eval workbench differs from the pinned public package');
 
 // The public artifact is an offline UI; the only Star navigation is explicit.
 for (const name of ['index.html', 'comparison.html']) {
-  const header = readFileSync(new URL('public/eval/workbench/' + name, import.meta.url), 'utf8').split('</header>')[0];
+  assert.ok(names.includes(name), 'Missing Eval entry page');
+  const header = readFileSync(new URL(name, base), 'utf8').split('</header>')[0];
   const stars = [...header.matchAll(/<a class="github-star" href="([^"]+)"[^>]*>/g)];
   assert.equal(stars.length, 1, name + ' prominent Eval Star');
   assert.equal(stars[0][1], 'https://github.com/hpoenixf/fundlix-eval');
