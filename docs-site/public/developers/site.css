@@ -80,3 +80,18 @@
   #npm-packages .doc-card{padding:1rem}
   #npm-packages .intro-links a{min-height:44px}
 }
+
+/* Keep the two guide actions comfortable to tap on compact screens. */
+@media(max-width:540px){
+  .copy-first-run button{min-width:44px;min-height:44px}
+  #developer-eval-start a[href$="eval/workbench/"]{display:inline-flex;align-items:center;min-width:44px;min-height:44px}
+}
+
+/* Small developer headers keep the complete English name beside utilities. */
+@media(max-width:365px){
+  .docs-header:has(.product-tabs) .docs-brand:lang(en){flex-direction:column;align-items:flex-start;gap:.15rem}
+  .docs-header:has(.product-tabs) .docs-brand:lang(en) span{padding-left:0;border-left:0;white-space:nowrap;overflow-wrap:normal}
+  /* Keep the full bilingual privacy notice, its controls, and its default state. */
+  section[aria-label="Analytics privacy / 访问统计隐私"]:has(> p){left:8px!important;bottom:8px!important;max-width:calc(100vw - 16px)!important;padding:8px!important;font:14px/1.4 system-ui!important}
+  section[aria-label="Analytics privacy / 访问统计隐私"]:has(> p) > button{min-height:44px;min-width:44px}
+}
