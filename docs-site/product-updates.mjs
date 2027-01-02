@@ -9,9 +9,6 @@ export const repositories = Object.freeze(Object.fromEntries(
   Object.entries(repoNames).map(([key,name]) => [key, 'https://github.com/hpoenixf/'+name])
 ));
 export const sourceActivity = Object.freeze({
-  agent: {commit:'e79183e92b63b29fd0eec7346909783b17201c30',
-    en:'Compare monthly and annual subscription costs in synthetic planning examples.',
-    zh:'新增月付、年付订阅成本的合成规划对比。'},
   data: {commit:'a5b6ad66c149fdbbb4ce37fcf743e307a5f79fcf',
     en:'Fund comparison inputs now distinguish measurement bases in source CLI and MCP.',
     zh:'源码 CLI 与 MCP 新增基金比较口径的核对。'},
@@ -45,7 +42,18 @@ export function availableVersion(lang,key) {
   return zh?'公开源码预览 · 非托管服务':'Public source preview · no hosted service';
 }
 export function updateNote(lang,key,{version=false}={}) {
-  const row=sourceActivity[key],zh=lang==='zh';
+  const zh=lang==='zh';
+  // Agent has a separately qualified server Release. Do not label an absorbed
+  // source change as unreleased, or imply the independently published CLI or
+  // any hosted production instance was updated by the server release.
+  if(key==='agent'){
+    const release=contracts.products.agent;
+    return '<p class="product-update" data-release-update="agent">'+
+      '<strong class="version-note">'+(version?availableVersion(lang,key):(zh?'服务端正式版 ':'Server release ')+release.version)+'</strong> · '+
+      (zh?'正式 GitHub Release，不代表已核实托管生产部署；CLI 独立发行。':'Formal GitHub release, not a verified hosted deployment; the CLI is released separately.')+
+      ' <a href="'+repositories.agent+'/releases/tag/'+release.tag+'">'+(zh?'查看正式发行说明 ↗':'Read the release notes ↗')+'</a></p>';
+  }
+  const row=sourceActivity[key];
   if(!row)throw Error('Unknown product activity');
   return '<p class="product-update" data-source-update="'+key+'">'+
     (version?'<strong class="version-note">'+availableVersion(lang,key)+'</strong> · ':'')+

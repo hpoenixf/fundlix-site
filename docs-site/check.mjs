@@ -71,8 +71,15 @@ for (const [page, html] of docs) {
       assert.ok(html.includes(repositories[key]+'/commit/'+sourceActivity[key].commit),page+' source-only change '+key);
     }
   }else if(special.startsWith('developers/')&&productKey!=='site'||['product/','data/','eval/','suite/'].includes(special)){
-    assert.ok(html.includes(repositories[productKey]+'/commit/'+sourceActivity[productKey].commit),page+' exact source-only change');
-    assert.ok(html.includes(page.startsWith('zh-CN/')?'源码进展（未随上述发行上线）':'Source update (not a new release)'),page+' source activity explicitly not release');
+    if(productKey==='agent'){
+      const release=validateContracts().products.agent;
+      assert.ok(html.includes('data-release-update="agent"')&&html.includes(repositories.agent+'/releases/tag/'+release.tag),page+' exact server release notes');
+      assert.ok(html.includes(page.startsWith(zh)?'不代表已核实托管生产部署；CLI 独立发行':'not a verified hosted deployment; the CLI is released separately'),page+' separates release, hosted deployment and CLI');
+      assert.ok(!html.includes('data-source-update="agent"'),page+' no stale source-only activity label');
+    }else{
+      assert.ok(html.includes(repositories[productKey]+'/commit/'+sourceActivity[productKey].commit),page+' exact source-only change');
+      assert.ok(html.includes(page.startsWith(zh)?'源码进展（未随上述发行上线）':'Source update (not a new release)'),page+' source activity explicitly not release');
+    }
   }
   if(special.startsWith('developers/')||special==='engineering/'){
     const chinese=page.startsWith(zh),label=base+page;
