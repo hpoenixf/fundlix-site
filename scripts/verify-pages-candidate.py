@@ -196,11 +196,16 @@ def verify_tar(tar_path, candidate):
                 pass_paths.add(target)
         else:
             require("pass" not in lock and "pass" not in receipt, "Unexpected disabled Pass")
-        roots = {"home/index.html", "robots.txt", "sitemap.xml"}
+        # One intentionally added reader compatibility route, pinned to its
+        # exact reviewed static body (no generic blog prefix is admitted).
+        legacy_devops_path = "blog/fundlix-devops-intro/index.html"
+        legacy_devops_sha256 = "f4e2db384bfd4c80f99f112a87f836b4f247f36634b53f974bc4f376d43fe712"
+        roots = {"home/index.html", "robots.txt", "sitemap.xml", legacy_devops_path}
         require(len(receipt["rootFiles"]) == len(roots) and
                 {entry["path"] for entry in receipt["rootFiles"]} == roots, "Unexpected root paths")
         for entry in receipt["rootFiles"]:
             check_hash(entry["path"], entry["sha256"])
+        check_hash(legacy_devops_path, legacy_devops_sha256)
         article = receipt["article"]
         require(article["sourceCommit"] == lock["article"]["commit"] and
                 article["sourceTree"] == lock["article"]["tree"], "Wrong Article source pin")
