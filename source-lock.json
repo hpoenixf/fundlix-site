@@ -3,6 +3,15 @@
   "profile": "brand",
   "product": {
     "repository": "hpoenixf/fundlix-site",
+    "evalWorkbench": {
+      "repository": "hpoenixf/fundlix-eval",
+      "commit": "68521fbb74cb781f3339a036b5936c2e98bd73c3",
+      "runId": 53134886544,
+      "runAttempt": 1,
+      "artifactId": 18399617039,
+      "archiveSha256": "5595e4a335665d2a7cb5b9bf2d6696cdaa6af03fd537c3abe40e1775801f6f73",
+      "contentSha256": "70d7ae2b74730debcfb44fda26d0b0d0fef3bdf5ce5f282a764223a5d9d0b512"
+    },
     "files": {
       "analytics.js": "d7ef2d1b97d91316a911e6abe787f45663478823bc4a830567ce815623992801",
       "assets/fundlix-logo.svg": "2ad5705c112bef5d21c155579d53075c656a25d5b5ecb62e9c4fb425d7256a46",
