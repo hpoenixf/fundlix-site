@@ -7,7 +7,7 @@ on:
       scope:
         description: Optional evidence scope
         type: choice
-        options: [all, menu]
+        options: [all, menu, first-impression]
         default: all
 
 permissions:
