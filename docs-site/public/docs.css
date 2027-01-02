@@ -315,10 +315,9 @@ thead th{font-size:.88rem}
   .sample{padding:.75rem}
 }
 @media(prefers-reduced-motion:no-preference){
-  @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
   @keyframes reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-  .chart polyline{stroke-dasharray:1;animation:draw .64s ease-out}
-  .scene,.report{animation:reveal .32s ease-out}
+  /* The report and its chart are complete at first paint, even with motion enabled. */
+  .scene{animation:reveal .32s ease-out}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
@@ -371,6 +370,8 @@ thead th{font-size:.88rem}
 .star-compact{display:none}
 .product-update{border-left:3px solid #b4d5c9;padding:.65rem .85rem;background:var(--sky);font-size:.88rem;line-height:1.6;margin:0 0 1.15rem;color:var(--sub)}
 .product-update strong{color:var(--ink)}
+/* Keep the version and source note visually separate from the dark hero. */
+main>.intro+.sections>.product-update{margin-top:1.15rem;overflow-wrap:anywhere}
 .version-note{white-space:normal}
 @media(max-width:1080px){.head{gap:.7rem}.utilities{gap:.6rem}}
 @media(max-width:940px){.utilities .site-star{order:2}}
@@ -389,7 +390,15 @@ thead th{font-size:.88rem}
 .lesson-path{padding-block:.8rem;font-size:.9rem}.lesson-path [aria-current]{color:inherit;text-decoration:none}
 
 /* The calculator and its worked example use the same figures on first paint. */
+/* Nine equal destinations: three complete rows on desktop, a balanced last
+   row on tablets, and one readable column on small phones. */
 .tool-links>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1rem}
+.tool-links>div:has(>a:nth-child(9):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:561px) and (max-width:839px){
+  .tool-links>div:has(>a:nth-child(9):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tool-links>div>a:nth-child(9):last-child{grid-column:1/-1}
+}
+@media(max-width:560px){.tool-links>div:has(>a:nth-child(9):last-child){grid-template-columns:1fr}}
 .tool-links a{display:flex;flex-direction:column;gap:.6rem;padding:1.15rem 1.3rem;border:1px solid var(--line);background:var(--sky);border-radius:14px;text-decoration:none;line-height:1.45}
 .tool-links a:hover,.tool-links a:focus-visible{border-color:var(--leaf);background:var(--pale)}
 .tool-links strong{font-size:1.08rem}

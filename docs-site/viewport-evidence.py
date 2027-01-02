@@ -21,9 +21,10 @@ BASE = os.environ.get('FUNDLIX_VIEWPORT_BASE', '/')
 if BASE not in ('/', '/fundlix/'):
     raise ValueError('Only brand root and legacy product mount are supported')
 PAGES = [f'{BASE}{lang}{route}' for lang in ('', 'zh-CN/') for route in ('', 'product/', 'suite/', 'try/', 'engineering/', 'developers/', 'developers/agent/', 'developers/data/', 'developers/pass/')]
+FIRST_IMPRESSION_PAGES = [f'{BASE}{lang}{route}' for lang in ('', 'zh-CN/') for route in ('', 'data/', 'eval/', 'suite/')]
 NPM_GUIDE_PAGES = [f'{BASE}{lang}developers/{pkg}/' for lang in ('', 'zh-CN/') for pkg in ('cli','eval','suite')]
 MENU_PAGES = [f'{BASE}{lang}{route}' for lang in ('', 'zh-CN/') for route in ('', 'roadmap/', 'data/', 'engineering/', 'learn/', 'learn/compound-returns/', 'learn/account-returns/', 'learn/cash-calendar/', 'learn/statement-integrity/', 'learn/kelly-growth/', 'learn/retirement-sequence/', 'learn/insurance-policy-records/', 'learn/fund-distributions/', 'learn/financial-data-handoff/', 'learn/currency-returns/', 'learn/retirement-available-principal/', 'learn/insurance-surrender-value/', 'learn/encrypted-backup-recovery/', 'learn/subscription-costs/', 'learn/household-saving-rate/', 'learn/fund-share-class-costs/', 'learn/medical-deductible/')]
-KEYS = {'Tab': '\ue004', 'Enter': '\ue007', 'Escape': '\ue00c'}
+KEYS = {'Tab': '\ue004', 'Enter': '\ue007', 'Escape': '\ue00c', 'ArrowRight': '\ue014'}
 METRICS = """
 const visible = e => e.checkVisibility({checkVisibilityCSS:true}) && e.getClientRects().length;
 const width = document.documentElement.clientWidth;
@@ -44,6 +45,35 @@ return {width,rootWidth:document.documentElement.scrollWidth,bodyWidth:document.
   sameGroupRepeatedLinks:duplicateLinks,h1:document.querySelector('h1')?.textContent.trim()||null,
   loopbackLinks:Array.from(document.links).filter(a=>a.hostname==='localhost'||a.hostname==='127.0.0.1'||a.hostname==='[::1]').filter(a=>a.origin!==location.origin).length,
   offOriginResources:performance.getEntriesByType('resource').map(e=>e.name).filter(s=>new URL(s,location.href).origin!==location.origin)};
+"""
+
+
+FIRST_IMPRESSION_GRID = r"""
+const layout=document.querySelector('.tool-links>div'),cards=[...layout.querySelectorAll(':scope>a')];
+const box=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,href:e.getAttribute('href')}};
+return {grid:box(layout),cards:cards.map(box),columns:getComputedStyle(layout).gridTemplateColumns.split(/\s+/).length,viewport:document.documentElement.clientWidth};
+"""
+
+FIRST_IMPRESSION_CHART = """
+const chart=document.querySelector('.chart'),report=chart.closest('.report'),active=chart.querySelector('input:checked');
+const plot=chart.querySelector(active.value==='gain'?'.view-0':'.view-1');
+const lines=[...plot.querySelectorAll('polyline')];
+return {metric:active.value,visible:getComputedStyle(plot).display!=='none',
+ reportAnimation:getComputedStyle(report).animationName,reportOpacity:getComputedStyle(report).opacity,
+ lines:lines.map(e=>({animation:getComputedStyle(e).animationName,dash:getComputedStyle(e).strokeDasharray,points:e.points.numberOfItems,length:e.getTotalLength()})),
+ circles:plot.querySelectorAll('circle').length,focused:active.matches(':focus-visible'),
+ outline:getComputedStyle(active.parentElement).outlineStyle};
+"""
+
+FIRST_IMPRESSION_RIBBON = """
+const hero=document.querySelector('main>.intro'),note=document.querySelector('main>.sections>.product-update');
+const r=note.getBoundingClientRect(),hr=hero.getBoundingClientRect(),a=note.querySelector('a'),ar=a.getBoundingClientRect();
+const hit=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&(note===e||note.contains(e))};
+return {gap:r.top-hr.bottom,client:note.clientWidth,scroll:note.scrollWidth,
+ height:r.height,visible:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&r.height>0,
+ contentFits:note.scrollHeight<=note.clientHeight+1,edgeHits:hit(r.left+8,r.top+8)&&hit(r.right-8,r.bottom-8),
+ linkFits:ar.left>=r.left&&ar.right<=r.right&&ar.top>=r.top&&ar.bottom<=r.bottom,
+ version:note.querySelector('.version-note')?.textContent.trim(),href:a.getAttribute('href')};
 """
 
 
@@ -99,8 +129,8 @@ def public_fixture():
     return (http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler), files)
 
 def run(out, scope="all"):
-    pages = NPM_GUIDE_PAGES if scope == "npm-guides" else MENU_PAGES if scope == "menu" else PAGES
-    sizes = ((320, 800),) if scope == "npm-guides" else ((320, 800), (360, 800), (390, 844), (430, 900), (1280, 800), (1363, 936)) if scope == "menu" else ((360, 800), (390, 844), (1280, 800))
+    pages = FIRST_IMPRESSION_PAGES if scope == "first-impression" else NPM_GUIDE_PAGES if scope == "npm-guides" else MENU_PAGES if scope == "menu" else PAGES
+    sizes = ((320, 800), (760, 900), (1363, 936)) if scope == "first-impression" else ((320, 800),) if scope == "npm-guides" else ((320, 800), (360, 800), (390, 844), (430, 900), (1280, 800), (1363, 936)) if scope == "menu" else ((360, 800), (390, 844), (1280, 800))
     browser = os.environ.get('CHROME_BIN') or shutil.which('google-chrome') or shutil.which('chromium')
     driver = os.environ.get('CHROMEDRIVER') or shutil.which('chromedriver')
     if not (browser and driver):
@@ -193,6 +223,61 @@ nonblank:masks.every(mask=>/[1-9]/.test(mask))};
                         if not row['h1'] or row['rootWidth'] > row['width'] + 1 or row['bodyWidth'] > row['width'] + 1 or row['overflowingControls'] or row['loopbackLinks'] or row['offOriginResources']:
                             raise ValueError('layout/link/resource check failed; see metrics')
 
+                        if scope == 'first-impression':
+                            if path in (BASE, BASE+'zh-CN/'):
+                                chart = js(FIRST_IMPRESSION_CHART)
+                                def complete_plot(result):
+                                    return (result['visible'] and result['reportAnimation']=='none' and float(result['reportOpacity'])==1 and
+                                            len(result['lines'])==2 and result['circles']==8 and
+                                            all(l['animation']=='none' and l['dash']=='none' and l['points']==4 and l['length']>0 for l in result['lines']))
+                                if chart['metric']!='gain' or not complete_plot(chart):
+                                    raise ValueError('initial Return chart is incomplete or has delayed reveal')
+                                row['chartDefault'] = chart
+                                row['chartTabs'] = tab_to('.chart input[value=gain]')
+                                focused = js(FIRST_IMPRESSION_CHART)
+                                if not focused['focused'] or focused['outline']=='none':
+                                    raise ValueError('chart radio must have visibly focused keyboard state')
+                                key('ArrowRight')
+                                alternate=js(FIRST_IMPRESSION_CHART)
+                                if alternate['metric']!='drawdown' or not complete_plot(alternate):
+                                    raise ValueError('keyboard Drawdown chart did not display full data')
+                                row['chartKeyboard'] = alternate
+                                cdp('Emulation.setEmulatedMedia', {'features':[{'name':'prefers-reduced-motion','value':'reduce'}]})
+                                try:
+                                    post('/url', {'url':origin+path})
+                                    reduced=js(FIRST_IMPRESSION_CHART)
+                                    if reduced['metric']!='gain' or not complete_plot(reduced):
+                                        raise ValueError('reduced-motion chart is not complete')
+                                    row['chartReducedMotion']=reduced
+                                finally:
+                                    cdp('Emulation.setEmulatedMedia', {'features':[]})
+                                js("document.querySelector('.report').scrollIntoView({block:'center',behavior:'instant'})")
+                                (out/f'{file[:-4]}-chart.png').write_bytes(base64.b64decode(json_api(session+'/screenshot')))
+                                js("document.querySelector('.tool-links').scrollIntoView({block:'start',behavior:'instant'})")
+                                grid=js(FIRST_IMPRESSION_GRID)
+                                cards=grid['cards']
+                                expected=1 if width<=560 else 2 if width<840 else 3
+                                if grid['columns']!=expected or len(cards)!=9 or len(set(c['href'] for c in cards))!=9 or any(c['left']<0 or c['right']>grid['viewport']+1 for c in cards):
+                                    raise ValueError('nine distinct calculator cards do not fit the expected responsive grid')
+                                tops=[]
+                                for card in cards:
+                                    if not tops or abs(card['top']-tops[-1][0])>1:
+                                        tops.append([card['top'],0])
+                                    tops[-1][1]+=1
+                                expected_rows=[1]*9 if expected==1 else [2,2,2,2,1] if expected==2 else [3,3,3]
+                                if [count for _,count in tops]!=expected_rows or (expected==2 and abs(cards[-1]['width']-grid['grid']['width'])>1):
+                                    raise ValueError('last calculator card leaves an unintended column gap')
+                                row['calculatorGrid']=grid
+                                (out/f'{file[:-4]}-calculators.png').write_bytes(base64.b64decode(json_api(session+'/screenshot')))
+                            else:
+                                js("document.querySelector('.product-update').scrollIntoView({block:'center',behavior:'instant'})")
+                                ribbon=js(FIRST_IMPRESSION_RIBBON)
+                                if ribbon['gap']<8 or ribbon['scroll']>ribbon['client']+1 or not all(ribbon[k] for k in ('visible','contentFits','edgeHits','linkFits','version','href')):
+                                    raise ValueError('product version or source note meets the hero, overflows or is obscured')
+                                row['ribbon']=ribbon
+                                (out/f'{file[:-4]}-version.png').write_bytes(base64.b64decode(json_api(session+'/screenshot')))
+                            row['status']='pass'
+                            continue
                         if scope == 'npm-guides':
                             # Only six localized 320px package-guide pages; never install or execute npm examples.
                             npm = js("""
@@ -465,6 +550,6 @@ return {scenario,empty,zero,shortage,reset,initial,storage,count,
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
-    parser.add_argument('--scope', choices=('all','menu','npm-guides'), default='all')
+    parser.add_argument('--scope', choices=('all','menu','npm-guides','first-impression'), default='all')
     args=parser.parse_args()
     raise SystemExit(run(args.output,args.scope))
