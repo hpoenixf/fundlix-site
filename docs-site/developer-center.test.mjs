@@ -6,6 +6,7 @@ import contracts from './developer-contracts.json' with { type: 'json' };
 import catalog from './developer-catalog.json' with { type: 'json' };
 import {validateContracts,renderDeveloperCenter,developerProducts,developerRoutes,developerPath} from './developer-center.mjs';
 import {renderEngineeringCenter} from './engineering-center.mjs';
+import {updateNote} from './product-updates.mjs';
 
 const base='https://hpoenixf.com/fundlix/';
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -350,3 +351,22 @@ test('Eval links directly to the shared offline workbench; package links have di
     assert.ok(evalPage.includes(en?'Open offline workbench (Chinese)':'打开离线工作台'));
   }
 });
+
+
+test('Agent release note follows the qualified server tag and never upgrades CLI or claims deployment',()=>{
+  const {agent,cli,data}=contracts.products;
+  for(const lang of ['en','zh']){
+    const note=updateNote(lang,'agent',{version:true});
+    assert.ok(note.includes('Server release '+agent.version)||note.includes('服务端正式版 '+agent.version));
+    assert.ok(note.includes('CLI npm '+cli.version));
+    assert.ok(note.includes('/releases/tag/'+agent.tag));
+    assert.ok(note.includes(lang==='zh'?'不代表已核实托管生产部署；CLI 独立发行':'not a verified hosted deployment; the CLI is released separately'));
+    assert.doesNotMatch(note,/data-source-update="agent"|Source update \(not a new release\)|源码进展/);
+    const cliPage=renderDeveloperCenter(lang,'cli');
+    assert.ok(cliPage.includes('data-release-update="agent"'));
+    assert.ok(cliPage.includes('@fundlix/cli@'+cli.version));
+    assert.ok(cliPage.includes('/releases/tag/'+agent.tag));
+    assert.ok(updateNote(lang,'data',{version:true}).includes('data-source-update="data"'));
+    assert.ok(updateNote(lang,'data',{version:true}).includes('npm '+data.version));
+  }
+})

@@ -5,10 +5,10 @@
       "repository": "hpoenixf/fundlix",
       "repositoryId": 1434437757,
       "kind": "release",
-      "commit": "6a835e947db57cf855c30d1558a39d297e27c0b9",
-      "tree": "47051ad80f048ea6d26752b49cf52001eca5cb5d",
+      "commit": "256081361abf9242a1b36fab603bbf79e572585a",
+      "tree": "5f5e17f261a8c318a0fc802733e61dc263c8ad02",
       "documents": {
-        "docs/module-status.json": "d4360cd2303aae0df4f155edcfe60b9abd405a8f",
+        "docs/module-status.json": "0e56c85bd4d6ab989ffa56d5286e7e4d638a3e64",
         "docs/composition.md": "d013f3fd80372b29c3bf2242847b6333e38cd966",
         "docs/research-project.md": "b99becda74ce58b6e8c2da3e24714bc367e6f716",
         "docs/local-gui.md": "8492226668bcf9c480bc6c0ac7f9070899db2865",
@@ -46,9 +46,9 @@
           ]
         }
       ],
-      "version": "2.4.0",
-      "tag": "v2.4.0",
-      "releaseCommit": "6a835e947db57cf855c30d1558a39d297e27c0b9",
+      "version": "2.4.1",
+      "tag": "v2.4.1",
+      "releaseCommit": "256081361abf9242a1b36fab603bbf79e572585a",
       "layers": [
         {
           "en": "Inputs & triggers",
